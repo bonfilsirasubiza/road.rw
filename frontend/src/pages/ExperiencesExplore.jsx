@@ -53,7 +53,7 @@ const LEAD    = 'text-base leading-relaxed text-[#4A4A4A]'
 const SECTION = `${WRAP} py-6`
 
 /* ==========================================================================
- * CSS (Matching Landing.jsx / MarketPage.jsx)
+ * CSS (Matching Landing.jsx / MarketPage.jsx, White Backgrounds, 3D Cards)
  * ======================================================================== */
 const MKP_CSS = `
 .mkp {
@@ -61,7 +61,7 @@ const MKP_CSS = `
   --ink: #0E0E0E; --line: #EAE6E1;
   -webkit-font-smoothing: antialiased; overflow-x: clip;
   font-family: 'Inter', ui-sans-serif, system-ui, sans-serif;
-  background: radial-gradient(70% 36% at 88% 0%, #FDF1F2 0%, transparent 70%), radial-gradient(60% 30% at 0% 52%, #FDF7F8 0%, transparent 70%), #fff;
+  background: #ffffff;
 }
 .mkp .font-serif { font-family: 'Playfair Display', Georgia, serif; }
 
@@ -81,7 +81,7 @@ const MKP_CSS = `
 .mkp .mkp-card-wrap { perspective: 1100px; height: 100%; }
 .mkp .mkp-card-3d {
   --rx: 0deg; --ry: 0deg; --mx: 50%; --my: 50%;
-  position: relative; transform-style: preserve-3d; height: 100%; background: #fff;
+  position: relative; transform-style: preserve-3d; height: 100%; background: #ffffff;
   transition: transform .55s cubic-bezier(.2,.7,.2,1), box-shadow .55s ease, border-color .3s ease;
   box-shadow: 0 10px 30px -10px rgba(0,0,0,.08), 0 2px 0 #fff inset;
 }
@@ -306,7 +306,7 @@ function IconTile({ Icon, round = false, big = false }) {
 }
 
 /* ==========================================================================
- * ABOVE-THE-FOOTER CTA (Clean, matching Landing.jsx)
+ * CTA BAND
  * ======================================================================== */
 function CtaBand({ title, accent, text, label, onClick }) {
   return (
@@ -372,7 +372,7 @@ function HowItWorks() {
       <SectionHead eyebrow="Simple booking" title="How booking" accent="works." text="Three steps from discovery to a booked experience." className="mb-8" />
       <div data-animate-stagger data-stagger-step="100" className="grid gap-5 md:grid-cols-3">
         {HOW_IT_WORKS.map(({ Icon, title, text }) => (
-          <Card key={title} tone="pink" className="flex flex-col items-center !p-6 text-center">
+          <Card key={title} tone="plain" className="flex flex-col items-center !p-6 text-center">
             <IconTile Icon={Icon} round big />
             <h3 className="mt-4 font-serif text-lg font-bold text-[#0E0E0E]">{title}</h3>
             <p className="mt-1.5 max-w-[26ch] text-sm text-[#555]">{text}</p>
@@ -523,21 +523,23 @@ export default function ExperiencesExplore() {
           )}
         </section>
 
-        {/* 5. TOP PROVIDERS */}
+        {/* 5. TOP PROVIDERS — White background design */}
         <section className={SECTION}>
-          <div data-animate="flip-up" className="relative overflow-hidden rounded-[2rem] border border-[#F3D3D6] bg-[#FDF1F2] p-5 sm:p-10">
-            <Dreamscape orbs={[['-right-10 -top-12', 190, 1]]} hearts={[['right-6 top-5 hidden md:block', 18, 1]]} />
+          <div data-animate="flip-up" className="relative overflow-hidden rounded-[2.5rem] border border-[#EAE6E1] bg-white p-6 sm:p-12 shadow-[0_20px_50px_-20px_rgba(0,0,0,0.05)]">
+            <Dreamscape orbs={[['-right-10 -top-12', 190, 1]]} hearts={[['right-10 top-10 hidden md:block', 18, 1]]} />
             <div className="relative z-[1]">
               <SectionHead eyebrow="Trusted by thousands" title="Top rated" accent="providers." text="Verified hosts across Rwanda." />
               <div data-animate-stagger data-stagger-step="80" className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
                 {TOP_PROVIDERS.map((p) => (
                   <Card key={p.id} tone="plain" className="flex flex-col items-center !p-6 text-center">
                     <div className="mb-3">
-                      <div className="mkp-icon grid h-16 w-16 place-items-center rounded-full border border-[#F3D3D6] font-serif text-2xl font-bold text-[#D11F2E]">{p.name.charAt(0)}</div>
+                      <div className="mkp-icon grid h-16 w-16 place-items-center rounded-full border border-[#F3D3D6] font-serif text-2xl font-bold text-[#D11F2E]">
+                        {p.name.charAt(0)}
+                      </div>
                     </div>
                     <h3 className="text-base font-extrabold">{p.name}</h3>
                     <p className="mt-1 text-xs font-medium text-[#555]">{p.type}</p>
-                    <div className="mt-3 inline-flex items-center gap-1.5 rounded-full border border-[#F3D3D6] bg-[#FDF1F2] px-3 py-1 text-xs font-extrabold text-[#A8121F]">
+                    <div className="mt-4 inline-flex items-center gap-1.5 rounded-full border border-[#F3D3D6] bg-[#FDF1F2] px-3 py-1 text-xs font-extrabold text-[#A8121F]">
                       <Star className="h-3.5 w-3.5 fill-[#D11F2E] text-[#D11F2E]" aria-hidden="true" /> {p.rating}
                     </div>
                   </Card>
