@@ -1,942 +1,949 @@
-import { useState, useMemo } from 'react'
-import { 
-  Heart, MapPin, CheckCircle2, X, ArrowRight, Sparkles, 
-  Search, SlidersHorizontal, MessageCircle, Star, Briefcase, 
-  GraduationCap, Ruler, Languages, ShieldCheck, Quote,
-  ChevronRight, Send, Eye, Flame, Gift, HeartHandshake,
-  Sun, Zap, BookOpen
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { Link } from 'react-router-dom'
+import {
+  Heart, MapPin, BadgeCheck, X, Sparkles, Search, SlidersHorizontal, MessageCircle,
+  Briefcase, GraduationCap, Ruler, Languages, Quote, ChevronLeft, ChevronRight,
+  Users, AlertCircle, RefreshCw, Compass, Leaf, ShieldCheck
 } from 'lucide-react'
 
-const DISCOVER_CSS = `
-.disc-page {
-  background: linear-gradient(180deg, #FFF9FB 0%, #FAFAFA 30%, #FDF6F8 100%);
-  font-family: 'Inter', system-ui, sans-serif;
-  min-height: 100vh;
-  width: 100%;
-  position: relative;
+/* ------------------------------------------------------------------ *
+ * API CONFIG
+ * ------------------------------------------------------------------ */
+const API = {
+  profiles: '/api/discover',
+  like: (id) => `/api/discover/${id}/like`,
+  pass: (id) => `/api/discover/${id}/pass`,
+  message: (id) => `/messages/${id}`,
 }
 
-/* === HIDE ALL SCROLLBARS === */
-.disc-page,
-.disc-page * {
-  scrollbar-width: none !important;
-  -ms-overflow-style: none !important;
-}
-.disc-page *::-webkit-scrollbar {
-  display: none !important;
-  width: 0 !important;
-  height: 0 !important;
-}
-.disc-page::-webkit-scrollbar {
-  display: none !important;
-  width: 0 !important;
-  height: 0 !important;
-}
-
-/* === FLOATING RED HEARTS BACKGROUND === */
-.disc-hearts-bg {
-  position: fixed;
-  inset: 0;
-  pointer-events: none;
-  overflow: hidden;
-  z-index: 0;
-}
-
-.floating-heart {
-  position: absolute;
-  animation: floatUp linear infinite;
-  will-change: transform, opacity;
-  filter: drop-shadow(0 4px 8px rgba(220, 38, 38, 0.25));
-}
-.floating-heart svg {
-  display: block;
-}
-
-@keyframes floatUp {
-  0% {
-    transform: translateY(110vh) translateX(0) rotate(-15deg) scale(0.4);
-    opacity: 0;
-  }
-  8% { opacity: 1; }
-  50% {
-    transform: translateY(50vh) translateX(30px) rotate(15deg) scale(1);
-    opacity: 0.9;
-  }
-  92% { opacity: 0.8; }
-  100% {
-    transform: translateY(-15vh) translateX(-20px) rotate(-25deg) scale(0.6);
-    opacity: 0;
-  }
-}
-
-/* === SPARKLE PARTICLES === */
-.sparkle-particle {
-  position: absolute;
-  width: 4px;
-  height: 4px;
-  border-radius: 50%;
-  background: radial-gradient(circle, #EF4444, rgba(239,68,68,0.3));
-  box-shadow: 0 0 6px rgba(239,68,68,0.6);
-  animation: twinkle 2.5s ease-in-out infinite;
-}
-@keyframes twinkle {
-  0%, 100% { opacity: 0.3; transform: scale(0.7); }
-  50% { opacity: 1; transform: scale(1.5); }
-}
-
-/* === SOFT RED GLOW BLOBS === */
-.disc-glow {
-  position: fixed;
-  border-radius: 50%;
-  filter: blur(100px);
-  pointer-events: none;
-  z-index: 0;
-  opacity: 0.35;
-}
-.glow-1 {
-  top: -100px; left: -80px;
-  width: 400px; height: 400px;
-  background: radial-gradient(circle, #FFB3C6, transparent 70%);
-  animation: glowFloat 18s ease-in-out infinite;
-}
-.glow-2 {
-  bottom: 10%; right: -100px;
-  width: 450px; height: 450px;
-  background: radial-gradient(circle, #FFC2D1, transparent 70%);
-  animation: glowFloat 22s ease-in-out infinite reverse;
-}
-@keyframes glowFloat {
-  0%, 100% { transform: translate(0, 0) scale(1); }
-  50% { transform: translate(40px, -30px) scale(1.1); }
-}
-
-/* === PROFILE CARD === */
-.disc-profile-card {
-  transition: transform 0.4s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.4s ease;
-  position: relative;
-}
-.disc-profile-card:hover {
-  transform: translateY(-8px) scale(1.01);
-  box-shadow: 0 24px 48px -16px rgba(216,15,69,0.2);
-}
-.disc-profile-card.top-match {
-  border: 1.5px solid rgba(216,15,69,0.15);
-}
-.disc-profile-card.top-match::after {
-  content: '';
-  position: absolute;
-  inset: -2px;
-  border-radius: 16px;
-  background: linear-gradient(135deg, rgba(216,15,69,0.1), transparent 50%);
-  z-index: -1;
-  pointer-events: none;
-}
-
-.disc-img-zoom {
-  transition: transform 0.8s cubic-bezier(0.2, 0.8, 0.2, 1);
-}
-.disc-profile-card:hover .disc-img-zoom {
-  transform: scale(1.08);
-}
-
-/* === HEART PULSE === */
-@keyframes heartPulse {
-  0%, 100% { transform: scale(1); }
-  50% { transform: scale(1.15); }
-}
-.heart-pulse {
-  animation: heartPulse 1.8s ease-in-out infinite;
-}
-
-/* === SHIMMER TEXT === */
-@keyframes shimmer {
-  0% { background-position: -200% center; }
-  100% { background-position: 200% center; }
-}
-.shimmer-text {
-  background: linear-gradient(90deg, #D80F45 0%, #FF6B9D 25%, #D80F45 50%, #FF6B9D 75%, #D80F45 100%);
-  background-size: 200% auto;
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
-  animation: shimmer 3s linear infinite;
-}
-
-/* === BUTTONS === */
-.btn-romantic {
-  background: linear-gradient(135deg, #D80F45 0%, #FF4D7A 50%, #D80F45 100%);
-  background-size: 200% auto;
-  transition: all 0.4s ease;
-  box-shadow: 0 4px 15px rgba(216,15,69,0.3);
-  position: relative;
-  overflow: hidden;
-}
-.btn-romantic:hover {
-  background-position: right center;
-  box-shadow: 0 6px 22px rgba(216,15,69,0.45);
-  transform: translateY(-1px);
-}
-.btn-romantic::before {
-  content: '';
-  position: absolute;
-  top: 0; left: -100%;
-  width: 100%; height: 100%;
-  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
-  transition: left 0.6s ease;
-}
-.btn-romantic:hover::before {
-  left: 100%;
-}
-
-/* === GLASS CARD === */
-.glass-card {
-  background: rgba(255, 255, 255, 0.75);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-}
-
-/* === MATCH RING === */
-@keyframes ringPulse {
-  0% { box-shadow: 0 0 0 0 rgba(216,15,69,0.4); }
-  70% { box-shadow: 0 0 0 10px rgba(216,15,69,0); }
-  100% { box-shadow: 0 0 0 0 rgba(216,15,69,0); }
-}
-.match-ring {
-  animation: ringPulse 2s ease-out infinite;
-}
-
-/* === INTEREST TAG === */
-.interest-tag {
-  transition: all 0.25s ease;
-}
-.interest-tag:hover {
-  background: linear-gradient(135deg, #FFF0F4, #FFE6EE);
-  color: #D80F45;
-  transform: translateY(-2px);
-  box-shadow: 0 4px 12px rgba(216,15,69,0.12);
-}
-
-/* === PHOTO DOTS === */
-.photo-dot {
-  transition: all 0.3s ease;
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: rgba(255,255,255,0.5);
-}
-.photo-dot.active {
-  background: white;
-  width: 18px;
-  border-radius: 3px;
-}
-
-/* === ONLINE DOT === */
-@keyframes onlinePulse {
-  0%, 100% { opacity: 1; transform: scale(1); }
-  50% { opacity: 0.6; transform: scale(1.1); }
-}
-.online-dot {
-  animation: onlinePulse 1.5s ease-in-out infinite;
-}
-
-/* === ENTRANCE ANIMATIONS === */
-@keyframes fadeInUp {
-  from { opacity: 0; transform: translateY(16px); }
-  to { opacity: 1; transform: translateY(0); }
-}
-.fade-in-up {
-  animation: fadeInUp 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
-}
-
-@keyframes fadeInScale {
-  from { opacity: 0; transform: scale(0.94); }
-  to { opacity: 1; transform: scale(1); }
-}
-.fade-in-scale {
-  animation: fadeInScale 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
-}
-
-.stagger-1 { animation-delay: 0.05s; }
-.stagger-2 { animation-delay: 0.1s; }
-.stagger-3 { animation-delay: 0.15s; }
-.stagger-4 { animation-delay: 0.2s; }
-
-/* === GRADIENT BORDER === */
-.gradient-border {
-  position: relative;
-  background: white;
-  border-radius: 16px;
-}
-.gradient-border::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  border-radius: 16px;
-  padding: 1.5px;
-  background: linear-gradient(135deg, rgba(216,15,69,0.3), rgba(255,107,157,0.1), rgba(216,15,69,0.3));
-  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
-  -webkit-mask-composite: xor;
-  mask-composite: exclude;
-  pointer-events: none;
-}
-
-/* === BOTTOM CTA === */
-.cta-white {
-  background: #FFFFFF;
-  border: 1.5px solid rgba(216,15,69,0.12);
-  box-shadow: 0 12px 40px -12px rgba(216,15,69,0.15);
-  position: relative;
-  overflow: hidden;
-}
-.cta-white::before {
-  content: '';
-  position: absolute;
-  top: -50%; left: -50%;
-  width: 200%; height: 200%;
-  background: conic-gradient(from 0deg, transparent, rgba(216,15,69,0.04), transparent, rgba(255,107,157,0.04), transparent);
-  animation: rotateGlow 12s linear infinite;
-  pointer-events: none;
-}
-@keyframes rotateGlow {
-  0% { transform: rotate(0deg); }
-  100% { transform: rotate(360deg); }
-}
-
-/* === NO SCROLLBAR === */
-.no-scrollbar {
-  scrollbar-width: none !important;
-  -ms-overflow-style: none !important;
-}
-.no-scrollbar::-webkit-scrollbar {
-  display: none !important;
-  width: 0 !important;
-  height: 0 !important;
-}
-`
-
-/* === FLOATING RED HEARTS BACKGROUND === */
-function FloatingHearts() {
-  const hearts = useMemo(() => {
-    return Array.from({ length: 22 }).map((_, i) => {
-      const size = 12 + Math.random() * 26
-      const duration = 10 + Math.random() * 14
-      const delay = Math.random() * 16
-      const left = Math.random() * 100
-      // Mix of solid red and gradient-like red shades
-      const shades = ['#EF4444', '#DC2626', '#F43F5E', '#E11D48', '#F87171']
-      const color = shades[Math.floor(Math.random() * shades.length)]
-      const opacity = 0.35 + Math.random() * 0.4
-      return { id: i, size, duration, delay, left, color, opacity }
-    })
-  }, [])
-
-  const sparkles = useMemo(() => {
-    return Array.from({ length: 30 }).map((_, i) => ({
-      id: i,
-      left: Math.random() * 100,
-      top: Math.random() * 100,
-      delay: Math.random() * 3,
-      size: 2 + Math.random() * 3,
-    }))
-  }, [])
-
-  return (
-    <>
-      <div className="disc-glow glow-1"></div>
-      <div className="disc-glow glow-2"></div>
-
-      <div className="disc-hearts-bg">
-        {hearts.map(h => (
-          <div
-            key={h.id}
-            className="floating-heart"
-            style={{
-              left: `${h.left}%`,
-              animationDuration: `${h.duration}s`,
-              animationDelay: `${h.delay}s`,
-              opacity: h.opacity,
-              color: h.color,
-            }}
-          >
-            <Heart size={h.size} fill={h.color} strokeWidth={0} />
-          </div>
-        ))}
-        {sparkles.map(s => (
-          <div
-            key={s.id}
-            className="sparkle-particle"
-            style={{
-              left: `${s.left}%`,
-              top: `${s.top}%`,
-              animationDelay: `${s.delay}s`,
-              width: `${s.size}px`,
-              height: `${s.size}px`,
-            }}
-          />
-        ))}
-      </div>
-    </>
-  )
-}
+/* ------------------------------------------------------------------ *
+ * MOCK DATA — flip USE_MOCK to true for instant demo mode.
+ * ------------------------------------------------------------------ */
+const USE_MOCK = false
 
 const MOCK_PROFILES = [
   {
-    id: 1,
-    name: 'Aline Uwimana',
-    age: 24,
-    location: 'Kigali, Rwanda',
-    distance: '2 km away',
-    match: 94,
-    img: 'https://images.unsplash.com/photo-1531123897727-8f129e1688ce?q=80&w=800&auto=format&fit=crop',
-    bio: 'Coffee enthusiast, weekend hiker, and lover of live music. Looking for someone to share sunsets and deep conversations with.',
-    tags: ['Music', 'Travel', 'Fitness'],
-    occupation: 'Marketing Manager',
-    education: 'University of Rwanda',
-    height: '5 ft 6 in',
-    languages: 'English, Kinyarwanda',
-    verified: true,
-    lifestyle: 'Active, Social',
-    online: true,
-    lastActive: 'Active now',
-    responseRate: 98,
-    personality: 'Adventurous & Warm',
-    lookingFor: 'Something real',
-    loveLanguage: 'Quality Time',
-    icebreaker: 'What is the last song that gave you goosebumps?'
+    id: 'u_amara', name: 'Amara Uwase', age: 27, location: 'Kigali, Rwanda', distanceKm: 3.4,
+    photos: [
+      'https://images.unsplash.com/photo-1531123897727-8f129e1688ce?w=900&q=80',
+      'https://images.unsplash.com/photo-1524504388940-b1c1722653e1?w=900&q=80',
+    ],
+    verified: true, online: true, lastActive: 'Just now', isNew: true,
+    createdAt: Date.now() - 3 * 864e5, compatibility: 0.87,
+    bio: 'Product designer by day, playlist curator by night. I love long conversations over coffee, spontaneous road trips to Musanze, and people who laugh easily.',
+    interests: ['Music', 'Travel', 'Coffee', 'Photography', 'Design'],
+    sharedInterests: ['Music', 'Coffee'],
+    occupation: 'Product Designer', education: 'University of Rwanda',
+    height: '5\'6"', languages: ['Kinyarwanda', 'English', 'French'],
+    lifestyle: 'Active · Non-smoker', personality: 'Curious, warm, ambitious',
+    lookingFor: 'Something meaningful', loveLanguage: 'Quality time',
+    icebreaker: 'What’s the last song that gave you goosebumps?',
   },
   {
-    id: 2,
-    name: 'Diane Mukamana',
-    age: 25,
-    location: 'Kigali, Rwanda',
-    distance: '5 km away',
-    match: 88,
-    img: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?q=80&w=800&auto=format&fit=crop',
-    bio: 'Art curator. Always looking for the next great gallery opening. Let us discuss art, life, and everything in between.',
-    tags: ['Art', 'Travel', 'Books'],
-    occupation: 'Art Curator',
-    education: 'School of Arts',
-    height: '5 ft 4 in',
-    languages: 'English, French',
-    verified: true,
-    lifestyle: 'Creative, Calm',
-    online: false,
-    lastActive: '2h ago',
-    responseRate: 92,
-    personality: 'Thoughtful & Creative',
-    lookingFor: 'A genuine connection',
-    loveLanguage: 'Deep Conversations',
-    icebreaker: 'If your life were a painting, what colors would dominate?'
+    id: 'u_kevin', name: 'Kevin Mugisha', age: 30, location: 'Kigali, Rwanda', distanceKm: 6.1,
+    photos: [
+      'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=900&q=80',
+      'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=900&q=80',
+    ],
+    verified: true, online: false, lastActive: '2h ago', createdAt: Date.now() - 20 * 864e5,
+    compatibility: 0.72,
+    bio: 'Software engineer, fitness enthusiast, and amateur chef. I believe good food and good code both need patience. Currently training for my first half-marathon.',
+    interests: ['Fitness', 'Tech', 'Hiking', 'Books', 'Cooking'],
+    sharedInterests: ['Tech', 'Books'],
+    occupation: 'Software Engineer', education: 'Carnegie Mellon Africa',
+    height: '5\'11"', languages: ['Kinyarwanda', 'English'],
+    lifestyle: 'Very active · Non-smoker', personality: 'Focused, calm, dry humor',
+    lookingFor: 'A serious relationship', loveLanguage: 'Acts of service',
+    icebreaker: 'Tabs or spaces? Be honest.',
   },
   {
-    id: 3,
-    name: 'Grace Niyonsaba',
-    age: 27,
-    location: 'Nairobi, Kenya',
-    distance: '12 km away',
-    match: 91,
-    img: 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?q=80&w=800&auto=format&fit=crop',
-    bio: 'Foodie and amateur chef. Let me cook for you. I believe the best memories are made around a dining table.',
-    tags: ['Food', 'Cooking', 'Wine'],
-    occupation: 'Chef',
-    education: 'Culinary Institute',
-    height: '5 ft 7 in',
-    languages: 'English, Swahili',
-    verified: false,
-    lifestyle: 'Foodie, Social',
-    online: true,
-    lastActive: 'Active now',
-    responseRate: 89,
-    personality: 'Nurturing & Fun',
-    lookingFor: 'Someone to share meals with',
-    loveLanguage: 'Acts of Service',
-    icebreaker: 'What is your comfort food, and what memory is it tied to?'
+    id: 'u_chantal', name: 'Chantal Ineza', age: 25, location: 'Huye, Rwanda', distanceKm: 128,
+    photos: [
+      'https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=900&q=80',
+      'https://images.unsplash.com/photo-1524250502761-1ac6f2e30d43?w=900&q=80',
+      'https://images.unsplash.com/photo-1517841905240-472988babdf9?w=900&q=80',
+    ],
+    verified: false, online: true, lastActive: 'Active now', isNew: true,
+    createdAt: Date.now() - 1 * 864e5, compatibility: 0.91,
+    bio: 'Art history student and film buff. Ask me about my favorite Kurosawa film — I promise I will not stop talking.',
+    interests: ['Art', 'Film', 'Books', 'Nature', 'Museums'],
+    sharedInterests: ['Art', 'Books'],
+    occupation: 'Art History Student', education: 'University of Rwanda',
+    height: '5\'4"', languages: ['Kinyarwanda', 'English'],
+    lifestyle: 'Creative · Vegetarian', personality: 'Dreamy, thoughtful, playful',
+    lookingFor: 'Someone to explore with', loveLanguage: 'Words of affirmation',
+    icebreaker: 'If you could live inside any painting, which would it be?',
   },
   {
-    id: 4,
-    name: 'Sarah Uwera',
-    age: 23,
-    location: 'Kigali, Rwanda',
-    distance: '3 km away',
-    match: 85,
-    img: 'https://images.unsplash.com/photo-1524504388940-b1c1722653e1?q=80&w=800&auto=format&fit=crop',
-    bio: 'Yoga instructor. Finding balance in life and love. Looking for a grounded partner to share peaceful moments with.',
-    tags: ['Yoga', 'Wellness', 'Nature'],
-    occupation: 'Yoga Instructor',
-    education: 'Wellness Academy',
-    height: '5 ft 5 in',
-    languages: 'English, Kinyarwanda',
-    verified: true,
-    lifestyle: 'Wellness, Outdoors',
-    online: false,
-    lastActive: '5h ago',
-    responseRate: 95,
-    personality: 'Calm & Grounded',
-    lookingFor: 'Peaceful partnership',
-    loveLanguage: 'Physical Touch',
-    icebreaker: 'What does your perfect Sunday morning look like?'
+    id: 'u_eric', name: 'Eric Nshimiyimana', age: 29, location: 'Musanze, Rwanda', distanceKm: 96,
+    photos: [
+      'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=900&q=80',
+      'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=900&q=80',
+    ],
+    verified: true, online: false, lastActive: 'Yesterday', createdAt: Date.now() - 45 * 864e5,
+    compatibility: 0.68,
+    bio: 'Tour guide and photographer. If you love the outdoors and don’t mind a 5am start, we’ll get along.',
+    interests: ['Travel', 'Nature', 'Photography', 'Food', 'Hiking'],
+    sharedInterests: ['Photography', 'Nature'],
+    occupation: 'Tour Guide & Photographer', education: 'Kigali Independent University',
+    height: '5\'10"', languages: ['Kinyarwanda', 'English', 'Swahili'],
+    lifestyle: 'Outdoorsy · Non-smoker', personality: 'Adventurous, easygoing',
+    lookingFor: 'Someone who loves the outdoors', loveLanguage: 'Quality time',
+    icebreaker: 'Sunrise or sunset — which do you pick?',
   },
   {
-    id: 5,
-    name: 'Claudine Iradukunda',
-    age: 26,
-    location: 'Kigali, Rwanda',
-    distance: '4 km away',
-    match: 93,
-    img: 'https://images.unsplash.com/photo-1529626455594-4ff0802cfb7e?q=80&w=800&auto=format&fit=crop',
-    bio: 'Architect by day, stargazer by night. I believe in building dreams — both in concrete and in love. Looking for someone who appreciates quiet moments and big ideas.',
-    tags: ['Design', 'Astronomy', 'Coffee'],
-    occupation: 'Architect',
-    education: 'Kigali Institute of Science',
-    height: '5 ft 6 in',
-    languages: 'English, Kinyarwanda, French',
-    verified: true,
-    lifestyle: 'Creative, Thoughtful',
-    online: true,
-    lastActive: 'Active now',
-    responseRate: 96,
-    personality: 'Dreamy & Ambitious',
-    lookingFor: 'A co-creator of memories',
-    loveLanguage: 'Words of Affirmation',
-    icebreaker: 'If you could design your dream home, what would it have?'
-  }
+    id: 'u_grace', name: 'Grace Mutoni', age: 26, location: 'Kigali, Rwanda', distanceKm: 2.2,
+    photos: [
+      'https://images.unsplash.com/photo-1524504388940-b1c1722653e1?w=900&q=80',
+      'https://images.unsplash.com/photo-1531123897727-8f129e1688ce?w=900&q=80',
+    ],
+    verified: true, online: true, lastActive: 'Active now', createdAt: Date.now() - 10 * 864e5,
+    compatibility: 0.83,
+    bio: 'Radio producer, coffee snob, and vinyl collector. Let’s argue about the best genre of music.',
+    interests: ['Music', 'Coffee', 'Travel', 'Film', 'Writing'],
+    sharedInterests: ['Music', 'Film', 'Coffee'],
+    occupation: 'Radio Producer', education: 'University of Rwanda',
+    height: '5\'5"', languages: ['Kinyarwanda', 'English'],
+    lifestyle: 'Social · Occasional drinker', personality: 'Expressive, witty, warm',
+    lookingFor: 'A genuine connection', loveLanguage: 'Words of affirmation',
+    icebreaker: 'What’s one song you’d play on repeat forever?',
+  },
+  {
+    id: 'u_diane', name: 'Diane Mukamana', age: 31, location: 'Kigali, Rwanda', distanceKm: 8.7,
+    photos: ['https://images.unsplash.com/photo-1517841905240-472988babdf9?w=900&q=80'],
+    verified: true, online: false, lastActive: '4h ago', createdAt: Date.now() - 60 * 864e5,
+    compatibility: 0.59,
+    bio: 'Doctor, runner, and amateur baker. I spend most of my free time outdoors or in the kitchen.',
+    interests: ['Running', 'Cooking', 'Reading', 'Health'],
+    sharedInterests: ['Cooking'],
+    occupation: 'Physician', education: 'University of Rwanda — Medicine',
+    height: '5\'7"', languages: ['Kinyarwanda', 'English', 'French'],
+    lifestyle: 'Active · Non-smoker', personality: 'Grounded, kind, driven',
+    lookingFor: 'A long-term partner', loveLanguage: 'Acts of service',
+    icebreaker: 'What’s the last thing you cooked that you were proud of?',
+  },
+  {
+    id: 'u_yves', name: 'Yves Habimana', age: 28, location: 'Kigali, Rwanda', distanceKm: 12.3,
+    photos: ['https://images.unsplash.com/photo-1531891437562-4301cf35b7e4?w=900&q=80'],
+    verified: false, online: true, lastActive: 'Active now', isNew: true,
+    createdAt: Date.now() - 2 * 864e5, compatibility: 0.77,
+    bio: 'Startup founder, part-time DJ, full-time dog person. I love building things and meeting people who think differently.',
+    interests: ['Music', 'Startups', 'Dogs', 'Travel', 'Coffee'],
+    sharedInterests: ['Music', 'Coffee'],
+    occupation: 'Startup Founder', education: 'African Leadership University',
+    height: '6\'0"', languages: ['Kinyarwanda', 'English', 'French'],
+    lifestyle: 'Busy · Social drinker', personality: 'Ambitious, playful, direct',
+    lookingFor: 'Someone with their own thing going on', loveLanguage: 'Quality time',
+    icebreaker: 'What’s a project you’re weirdly proud of?',
+  },
+  {
+    id: 'u_sandrine', name: 'Sandrine Umutoni', age: 24, location: 'Kigali, Rwanda', distanceKm: 5.5,
+    photos: [
+      'https://images.unsplash.com/photo-1524250502761-1ac6f2e30d43?w=900&q=80',
+      'https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=900&q=80',
+    ],
+    verified: true, online: false, lastActive: '30m ago', createdAt: Date.now() - 5 * 864e5,
+    compatibility: 0.81,
+    bio: 'Marketing student who loves dancing, film photography, and trying every new restaurant in town.',
+    interests: ['Dancing', 'Photography', 'Food', 'Film', 'Music'],
+    sharedInterests: ['Photography', 'Music'],
+    occupation: 'Marketing Student', education: 'University of Rwanda',
+    height: '5\'5"', languages: ['Kinyarwanda', 'English'],
+    lifestyle: 'Social · Non-smoker', personality: 'Bubbly, spontaneous',
+    lookingFor: 'Someone fun to grow with', loveLanguage: 'Physical touch',
+    icebreaker: 'What’s a food you’d travel across the country for?',
+  },
+  {
+    id: 'u_patrick', name: 'Patrick Nkurunziza', age: 33, location: 'Kigali, Rwanda', distanceKm: 15.8,
+    photos: ['https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?w=900&q=80'],
+    verified: true, online: false, lastActive: '2 days ago', createdAt: Date.now() - 120 * 864e5,
+    compatibility: 0.55,
+    bio: 'Civil engineer, weekend hiker, lifelong learner. I enjoy thoughtful conversations more than small talk.',
+    interests: ['Hiking', 'Engineering', 'Reading', 'History'],
+    sharedInterests: ['Reading'],
+    occupation: 'Civil Engineer', education: 'University of Rwanda',
+    height: '5\'11"', languages: ['Kinyarwanda', 'English', 'Swahili'],
+    lifestyle: 'Quiet · Non-smoker', personality: 'Calm, thoughtful, reliable',
+    lookingFor: 'A serious relationship', loveLanguage: 'Quality time',
+    icebreaker: 'What’s a book that changed how you think?',
+  },
+  {
+    id: 'u_liliane', name: 'Liliane Uwera', age: 29, location: 'Kigali, Rwanda', distanceKm: 7.1,
+    photos: ['https://images.unsplash.com/photo-1509967419530-da38b4704bc6?w=900&q=80'],
+    verified: true, online: true, lastActive: 'Active now', createdAt: Date.now() - 14 * 864e5,
+    compatibility: 0.86,
+    bio: 'Architect with a soft spot for old buildings, new coffee shops, and people who ask good questions.',
+    interests: ['Architecture', 'Coffee', 'Art', 'Travel', 'Photography'],
+    sharedInterests: ['Coffee', 'Art', 'Photography'],
+    occupation: 'Architect', education: 'University of Rwanda',
+    height: '5\'6"', languages: ['Kinyarwanda', 'English', 'French'],
+    lifestyle: 'Creative · Social drinker', personality: 'Observant, warm, curious',
+    lookingFor: 'Something meaningful', loveLanguage: 'Words of affirmation',
+    icebreaker: 'What’s a building you’ve fallen in love with?',
+  },
 ]
 
-const COMPATIBILITY_TRAITS = [
-  { icon: Heart, label: 'Emotional', color: 'text-pink-500' },
-  { icon: Sun, label: 'Optimistic', color: 'text-amber-500' },
-  { icon: Zap, label: 'Adventurous', color: 'text-orange-500' },
-  { icon: BookOpen, label: 'Thoughtful', color: 'text-blue-500' },
-]
+const authHeaders = () => {
+  const t = typeof localStorage !== 'undefined' && localStorage.getItem('token')
+  return t ? { Authorization: `Bearer ${t}` } : {}
+}
 
-export default function DiscoverPeople() {
-  const [activeFilter, setActiveFilter] = useState('All')
-  const [likedProfiles, setLikedProfiles] = useState([])
-  const [activePhotoIndex, setActivePhotoIndex] = useState(0)
-  const [hoveredCard, setHoveredCard] = useState(null)
-  const [showAll, setShowAll] = useState(false)
+async function request(url, opts = {}) {
+  const res = await fetch(url, {
+    credentials: 'include', ...opts,
+    headers: { 'Content-Type': 'application/json', ...authHeaders(), ...(opts.headers || {}) },
+  })
+  if (!res.ok) throw new Error(`Request failed (${res.status})`)
+  return res.status === 204 ? null : res.json()
+}
 
-  const featured = MOCK_PROFILES[0]
-  const otherProfiles = MOCK_PROFILES.slice(1)
-  const visibleProfiles = showAll ? otherProfiles : otherProfiles.slice(0, 4)
-
-  const toggleLike = (id) => {
-    setLikedProfiles(prev => 
-      prev.includes(id) ? prev.filter(p => p !== id) : [...prev, id]
-    )
+const MOCK_MODE = { on: USE_MOCK }
+async function requestWithMock(url, opts = {}, mockValue) {
+  if (MOCK_MODE.on && mockValue !== undefined) return mockValue
+  try {
+    return await request(url, opts)
+  } catch (err) {
+    if (mockValue !== undefined) {
+      MOCK_MODE.on = true
+      return mockValue
+    }
+    throw err
   }
+}
+
+const toList = (d) => (Array.isArray(d) ? d : d?.profiles || d?.results || d?.data || d?.users || [])
+const asList = (v) => (Array.isArray(v) ? v : typeof v === 'string' && v ? v.split(',').map((s) => s.trim()) : [])
+
+function normalize(p) {
+  const created = p.createdAt || p.joinedAt
+  const photos = [p.photo || p.img || p.image || p.avatar || p.avatarUrl || p.profilePhoto || p.user?.avatar, ...asList(p.photos || p.images)]
+    .filter(Boolean).filter((v, i, a) => a.indexOf(v) === i)
+  const dist = p.distanceKm ?? p.distance
+  const distNum = typeof dist === 'number' ? dist : typeof dist === 'string' ? parseFloat(dist) : NaN
+  const compat = p.compatibility ?? p.compatibilityScore ?? p.match ?? null
+  return {
+    id: p.id ?? p._id ?? p.userId,
+    name: p.name || p.fullName || p.displayName || p.user?.name || 'Member',
+    age: p.age,
+    location: p.location || p.city || '',
+    distanceKm: Number.isFinite(distNum) ? distNum : null,
+    photos,
+    verified: !!(p.verified ?? p.isVerified),
+    online: !!(p.online ?? p.isOnline),
+    lastActive: p.lastActive || '',
+    isNew: p.isNew ?? (created ? Date.now() - new Date(created).getTime() < 7 * 864e5 : undefined),
+    createdAt: created ? new Date(created).getTime() : null,
+    compat: typeof compat === 'number' ? Math.round(compat <= 1 ? compat * 100 : compat) : null,
+    bio: p.bio || p.about || '',
+    interests: asList(p.interests || p.tags).map((t) => (typeof t === 'string' ? t : t.label || t.name)).filter(Boolean),
+    shared: asList(p.sharedInterests || p.mutualInterests),
+    occupation: p.occupation || p.job || '',
+    education: p.education || '',
+    height: p.height || '',
+    languages: asList(p.languages),
+    lifestyle: p.lifestyle || '',
+    personality: p.personality || '',
+    lookingFor: p.lookingFor || '',
+    loveLanguage: p.loveLanguage || '',
+    icebreaker: p.icebreaker || '',
+    conversationId: p.conversationId,
+  }
+}
+
+const FILTERS = ['All', 'Online', 'New', 'Nearby', 'Verified', 'Top Match']
+const NEARBY_KM = 10
+const TOP_MATCH = 80
+const matchesFilter = (p, f) => ({
+  All: true, Online: p.online, New: p.isNew === true, Verified: p.verified,
+  Nearby: p.distanceKm !== null && p.distanceKm <= NEARBY_KM,
+  'Top Match': p.compat !== null && p.compat >= TOP_MATCH,
+})[f]
+const filterHasData = (list, f) => ({
+  All: true, Online: true, Verified: true,
+  New: list.some((p) => p.isNew !== undefined),
+  Nearby: list.some((p) => p.distanceKm !== null),
+  'Top Match': list.some((p) => p.compat !== null),
+})[f]
+
+/* ================================================================== *
+ * THEME: RED / WHITE / BLACK
+ * ================================================================== */
+const CSS = `
+.dp{
+  --red:#e11d48; --red-dk:#be123c; --red-lt:#fef2f4; --red-md:#fda4af;
+  --black:#0f0f11; --ink:#17171a; --ink2:#565660; --ink3:#94949e;
+  --white:#ffffff; --line:#ececee; --surface:#f7f7f8;
+  position:relative;min-height:100vh;width:100%;overflow-x:hidden;color:var(--ink);
+  font-family:'Inter',system-ui,-apple-system,sans-serif;background:var(--white);
+}
+.dp *{scrollbar-width:none}.dp *::-webkit-scrollbar{display:none}
+.dp-serif{font-family:'Fraunces','Playfair Display',Georgia,serif}
+
+@keyframes dpDrift{0%,100%{transform:translate3d(0,0,0)}50%{transform:translate3d(50px,-34px,0)}}
+@keyframes dpTw{0%,100%{opacity:.15;transform:scale(.8)}50%{opacity:.7;transform:scale(1.2)}}
+.dp-orb{position:absolute;border-radius:50%;filter:blur(100px);pointer-events:none;animation:dpDrift 24s ease-in-out infinite;z-index:0}
+.dp-orb-red{background:#fecdd3;opacity:.55}
+.dp-orb-soft{background:#f4f4f5;opacity:.9}
+.dp-dot{position:absolute;width:4px;height:4px;border-radius:50%;background:var(--red);opacity:.35;pointer-events:none;animation:dpTw 6s ease-in-out infinite;z-index:0}
+
+@keyframes dpUp{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+.dp-enter{opacity:0;animation:dpUp .75s cubic-bezier(.2,.7,.2,1) forwards;animation-delay:var(--d,0s)}
+.dp-rev{opacity:0;animation:dpUp .6s cubic-bezier(.2,.7,.2,1) forwards;animation-delay:calc(var(--i,0)*70ms + .15s)}
+
+.dp-persp{perspective:1400px}
+.dp-tilt{transition:transform .35s cubic-bezier(.2,.8,.2,1),box-shadow .35s;will-change:transform}
+.dp-card{background:var(--white);border:1px solid var(--line);border-radius:28px;overflow:hidden;
+  box-shadow:0 1px 0 #fff inset,0 24px 50px -30px rgba(15,15,17,.15),0 8px 20px -14px rgba(15,15,17,.08)}
+.dp-tilt:hover .dp-card{box-shadow:0 1px 0 #fff inset,0 38px 70px -32px rgba(225,29,72,.22),0 12px 26px -14px rgba(15,15,17,.1);border-color:#fecdd3}
+.dp-photo{position:relative;overflow:hidden;background:#f0f0f2}
+.dp-photo img.dp-img{position:absolute;inset:-6%;width:112%;height:112%;object-fit:cover;opacity:0;
+  transform:translate(calc(var(--px,0)*-12px),calc(var(--py,0)*-12px)) scale(1.06);transition:opacity .8s,transform .5s ease-out}
+.dp-photo img.dp-img[data-ready="1"]{opacity:1}
+.dp-feed .dp-photo img.dp-img{transition:opacity .8s,transform .9s cubic-bezier(.2,.8,.2,1)}
+.dp-feed .dp-tilt:hover img.dp-img{transform:scale(1.1)}
+.dp-shade{position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,rgba(15,15,17,.1),transparent 28%,rgba(15,15,17,.75))}
+.dp-sheen{position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .3s;mix-blend-mode:soft-light;
+  background:radial-gradient(280px circle at var(--mx,50%) var(--my,30%),rgba(255,255,255,.9),transparent 60%)}
+.dp-tilt:hover .dp-sheen{opacity:1}
+.dp-float{transform:translate(calc(var(--px,0)*8px),calc(var(--py,0)*6px));transition:transform .3s ease-out}
+.dp-glass{background:rgba(255,255,255,.85);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,.7);color:var(--ink)}
+.dp-glassd{background:rgba(15,15,17,.55);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);color:#fff;border:1px solid rgba(255,255,255,.08)}
+
+@keyframes dpPing{0%{box-shadow:0 0 0 0 rgba(225,29,72,.55)}100%{box-shadow:0 0 0 8px rgba(225,29,72,0)}}
+.dp-live{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--red);animation:dpPing 2s infinite}
+@keyframes dpRing{from{stroke-dashoffset:var(--c)}to{stroke-dashoffset:var(--o)}}
+.dp-ringfg{animation:dpRing 1.2s cubic-bezier(.2,.7,.2,1) .3s both}
+
+.dp-chip{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:999px;font-size:12px;font-weight:600;
+  background:var(--white);color:var(--ink2);border:1px solid var(--line);cursor:pointer;
+  transition:transform .2s,background .2s,color .2s,border-color .2s}
+.dp-chip:hover{transform:translateY(-2px);background:var(--red-lt);color:var(--red-dk);border-color:var(--red-md)}
+.dp-chip[data-shared="1"],.dp-chip[data-on="1"]{background:var(--red);color:#fff;border-color:var(--red)}
+.dp-chip[data-shared="1"]:hover,.dp-chip[data-on="1"]:hover{background:var(--red-dk);color:#fff;border-color:var(--red-dk)}
+
+.dp-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:1px solid var(--line);background:var(--white);color:var(--black);cursor:pointer;font-weight:600;
+  transition:transform .2s cubic-bezier(.2,.8,.2,1),box-shadow .25s,background .2s,color .2s,border-color .2s;
+  box-shadow:0 8px 18px -12px rgba(15,15,17,.25)}
+.dp-btn:hover:not(:disabled){transform:translateY(-2px);border-color:var(--red-md);color:var(--red-dk);box-shadow:0 14px 24px -12px rgba(225,29,72,.35)}
+.dp-btn:active:not(:disabled){transform:scale(.95)}
+.dp-btn:disabled{opacity:.5;cursor:not-allowed}
+.dp-btn:focus-visible,.dp-chip:focus-visible,.dp-fb:focus-visible,.dp-input:focus-visible{outline:2px solid var(--red);outline-offset:2px}
+.dp-dark{background:var(--black);color:#fff;border-color:var(--black)}
+.dp-dark:hover:not(:disabled){background:var(--red);border-color:var(--red);color:#fff}
+.dp-red{background:var(--red);color:#fff;border-color:var(--red);box-shadow:0 12px 24px -12px rgba(225,29,72,.6)}
+.dp-red:hover:not(:disabled){background:var(--red-dk);border-color:var(--red-dk);color:#fff;box-shadow:0 16px 30px -12px rgba(225,29,72,.7)}
+.dp-like[data-on="1"]{background:var(--red);border-color:var(--red);color:#fff}
+@keyframes dpPop{0%{transform:scale(1)}40%{transform:scale(1.35)}100%{transform:scale(1)}}
+.dp-pop{animation:dpPop .5s cubic-bezier(.2,.8,.2,1)}
+
+.dp-bar{position:relative;display:flex;gap:4px;padding:4px;border-radius:999px;background:var(--surface);border:1px solid var(--line);overflow-x:auto;max-width:100%}
+.dp-ind{position:absolute;top:4px;bottom:4px;border-radius:999px;background:var(--red);
+  transition:left .35s cubic-bezier(.2,.8,.2,1),width .35s cubic-bezier(.2,.8,.2,1);
+  box-shadow:0 10px 20px -8px rgba(225,29,72,.5)}
+.dp-fb{position:relative;z-index:1;padding:8px 16px;border-radius:999px;font-size:13px;font-weight:600;color:var(--ink2);
+  background:none;border:0;cursor:pointer;white-space:nowrap;transition:color .25s}
+.dp-fb[data-on="1"]{color:#fff}
+.dp-fb:hover:not([data-on="1"]):not(:disabled){color:var(--red-dk)}
+.dp-fb:disabled{opacity:.35;cursor:not-allowed}
+
+.dp-input{width:100%;padding:11px 16px 11px 42px;border-radius:999px;border:1px solid var(--line);background:var(--white);font-size:14px;
+  transition:box-shadow .25s,border-color .25s}
+.dp-input:focus{outline:none;border-color:var(--red-md);box-shadow:0 0 0 4px rgba(225,29,72,.12)}
+.dp-searchwrap{position:relative;width:240px;transition:width .4s cubic-bezier(.2,.8,.2,1)}
+.dp-searchwrap:focus-within{width:320px}
+@keyframes dpPopover{from{opacity:0;transform:translateY(-6px) scale(.97)}to{opacity:1;transform:none}}
+.dp-popover{position:absolute;right:0;top:calc(100% + 10px);z-index:50;width:280px;padding:18px;border-radius:20px;background:var(--white);
+  border:1px solid var(--line);box-shadow:0 30px 60px -24px rgba(225,29,72,.25);animation:dpPopover .25s cubic-bezier(.2,.8,.2,1)}
+
+@keyframes dpBurst{0%{opacity:0;transform:translate(0,0) scale(.4)}15%{opacity:1}100%{opacity:0;transform:translate(var(--x),var(--y)) scale(1.1) rotate(var(--r))}}
+.dp-particle{position:absolute;left:50%;top:40%;color:var(--red);pointer-events:none;z-index:40;animation:dpBurst 1.1s cubic-bezier(.2,.7,.2,1) forwards}
+@keyframes dpLikeOut{to{opacity:0;transform:translateX(120%) rotate(10deg)}}
+@keyframes dpPassOut{to{opacity:0;transform:translateX(-120%) rotate(-10deg)}}
+@keyframes dpShrink{to{opacity:0;transform:scale(.9)}}
+.dp-out-like{animation:dpLikeOut .45s cubic-bezier(.5,0,.8,.4) forwards}
+.dp-out-pass{animation:dpPassOut .45s cubic-bezier(.5,0,.8,.4) forwards}
+.dp-out-feed{animation:dpShrink .4s ease forwards}
+@keyframes dpToast{from{opacity:0;transform:translate(-50%,14px)}to{opacity:1;transform:translate(-50%,0)}}
+.dp-toast{position:fixed;left:50%;bottom:26px;z-index:90;animation:dpToast .3s cubic-bezier(.2,.8,.2,1) both;display:flex;gap:8px;align-items:center;
+  padding:12px 18px;border-radius:999px;font-size:13px;font-weight:600;color:#fff;background:var(--black);
+  box-shadow:0 20px 40px -16px rgba(15,15,17,.5);max-width:calc(100vw - 32px)}
+.dp-toast[data-k="ok"]{background:var(--red);box-shadow:0 20px 40px -16px rgba(225,29,72,.55)}
+.dp-toast[data-k="error"]{background:#7f1d2e}
+
+@keyframes dpFade{from{opacity:0}to{opacity:1}}
+@keyframes dpScale{from{opacity:0;transform:scale(.9) translateY(10px)}to{opacity:1;transform:none}}
+.dp-overlay{position:fixed;inset:0;z-index:95;display:grid;place-items:center;background:rgba(255,255,255,.75);
+  backdrop-filter:blur(10px);animation:dpFade .3s both;padding:20px}
+.dp-match{width:min(380px,100%);text-align:center;padding:32px 28px;border-radius:30px;background:var(--white);
+  border:1px solid var(--line);box-shadow:0 40px 80px -30px rgba(225,29,72,.35);animation:dpScale .5s cubic-bezier(.2,.8,.2,1) both}
+
+@keyframes dpSkel{0%{background-position:-240px 0}100%{background-position:calc(240px + 100%) 0}}
+.dp-skel{background:linear-gradient(90deg,#f1f1f3 0,#fafafb 50%,#f1f1f3 100%);background-size:240px 100%;background-repeat:no-repeat;background-color:#f1f1f3;animation:dpSkel 1.4s infinite;border-radius:14px}
+
+.dp-grid{display:grid;gap:32px;grid-template-columns:minmax(0,1fr)}
+@media (min-width:1024px){.dp-grid{grid-template-columns:minmax(0,5fr) minmax(0,7fr)}.dp-sticky{position:sticky;top:24px}}
+@media (min-width:1280px){.dp-grid{grid-template-columns:minmax(0,4fr) minmax(0,8fr)}}
+@media (max-width:640px){.dp-searchwrap,.dp-searchwrap:focus-within{width:100%}}
+
+/* ------- EXACTLY 2 COLUMNS × 2 ROWS = 4 CARDS ------- */
+.dp-feed-grid{
+  display:grid;
+  gap:22px;
+  grid-template-columns:repeat(2, minmax(0, 1fr));
+}
+@media (max-width:640px){
+  .dp-feed-grid{grid-template-columns:1fr}
+}
+
+/* ---------- SHORT WHITE FOOTER CONTAINER ---------- */
+@keyframes dpFootIn{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+.dp-footer-wrap{
+  max-width:1400px;margin:56px auto 32px;padding:0 20px;
+  animation:dpFootIn .6s cubic-bezier(.2,.7,.2,1) both;
+}
+.dp-footer-box{
+  display:flex;align-items:center;justify-content:space-between;gap:16px;
+  flex-wrap:wrap;
+  padding:16px 22px;
+  background:var(--white);
+  border:1px solid var(--line);
+  border-radius:20px;
+  box-shadow:0 12px 30px -20px rgba(15,15,17,.12), 0 1px 0 #fff inset;
+  transition:box-shadow .3s, border-color .3s;
+}
+.dp-footer-box:hover{border-color:#fecdd3; box-shadow:0 18px 40px -22px rgba(225,29,72,.22), 0 1px 0 #fff inset}
+.dp-foot-brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:14.5px;letter-spacing:-.01em;color:var(--black)}
+.dp-foot-mark{width:28px;height:28px;border-radius:9px;display:grid;place-items:center;background:var(--red);
+  box-shadow:0 8px 18px -8px rgba(225,29,72,.6)}
+.dp-foot-links{display:flex;align-items:center;gap:18px;flex-wrap:wrap;font-size:13px}
+.dp-foot-links a{color:var(--ink2);text-decoration:none;font-weight:600;transition:color .2s}
+.dp-foot-links a:hover{color:var(--red-dk)}
+.dp-foot-badge{
+  display:inline-flex;align-items:center;gap:6px;
+  padding:6px 12px;border-radius:999px;
+  background:var(--red-lt);border:1px solid #fecdd3;color:var(--red-dk);
+  font-weight:700;font-size:11.5px;letter-spacing:.02em;
+}
+.dp-foot-copy{font-size:12px;color:var(--ink3)}
+
+@media (prefers-reduced-motion:reduce){
+  .dp *,.dp-toast,.dp-footer-wrap{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+  .dp-enter,.dp-rev{opacity:1}
+}
+`
+
+/* tilt */
+function useTilt(max = 8) {
+  const ref = useRef(null)
+  const onPointerMove = (e) => {
+    if (e.pointerType !== 'mouse' || !ref.current) return
+    const r = ref.current.getBoundingClientRect()
+    const px = (e.clientX - r.left) / r.width - 0.5
+    const py = (e.clientY - r.top) / r.height - 0.5
+    const el = ref.current
+    el.style.transform = `rotateY(${px * max}deg) rotateX(${-py * max}deg) translateY(-4px)`
+    el.style.setProperty('--px', px.toFixed(3)); el.style.setProperty('--py', py.toFixed(3))
+    el.style.setProperty('--mx', `${(px + 0.5) * 100}%`); el.style.setProperty('--my', `${(py + 0.5) * 100}%`)
+  }
+  const onPointerLeave = () => {
+    const el = ref.current; if (!el) return
+    el.style.transform = ''; el.style.setProperty('--px', 0); el.style.setProperty('--py', 0)
+  }
+  return { ref, onPointerMove, onPointerLeave }
+}
+
+const initials = (n) => n.split(' ').map((w) => w[0]).slice(0, 2).join('').toUpperCase()
+const lastSeen = (p) => (p.online ? 'Online' : p.lastActive)
+
+function Photo({ p, index = 0, className, style, children }) {
+  const [ready, setReady] = useState(false)
+  const [broken, setBroken] = useState(false)
+  const src = p.photos[index]
+  useEffect(() => { setReady(false); setBroken(false) }, [src])
+  return (
+    <div className={`dp-photo ${className || ''}`} style={style}>
+      {src && !broken
+        ? <img className="dp-img" src={src} alt={p.name} data-ready={ready ? 1 : 0} onLoad={() => setReady(true)} onError={() => setBroken(true)} draggable={false} />
+        : <div style={{ position: 'absolute', inset: 0, display: 'grid', placeItems: 'center', fontSize: 44, fontWeight: 700, color: 'var(--red)' }}>{initials(p.name)}</div>}
+      <div className="dp-shade" /><div className="dp-sheen" />
+      {children}
+    </div>
+  )
+}
+
+function CompatRing({ value }) {
+  const r = 15, c = 2 * Math.PI * r, o = c * (1 - value / 100)
+  return (
+    <span title={`${value}% compatibility`} style={{ position: 'relative', width: 40, height: 40, display: 'inline-grid', placeItems: 'center' }}>
+      <svg width="40" height="40" viewBox="0 0 40 40" style={{ transform: 'rotate(-90deg)' }}>
+        <circle cx="20" cy="20" r={r} fill="none" stroke="#f4f4f5" strokeWidth="3" />
+        <circle className="dp-ringfg" cx="20" cy="20" r={r} fill="none" stroke="var(--red)" strokeWidth="3" strokeLinecap="round"
+          strokeDasharray={c} style={{ '--c': c, '--o': o }} strokeDashoffset={o} />
+      </svg>
+      <span style={{ position: 'absolute', fontSize: 10.5, fontWeight: 800, color: 'var(--red-dk)' }}>{value}</span>
+    </span>
+  )
+}
+
+function Burst({ n }) {
+  return (
+    <span aria-hidden="true">
+      {Array.from({ length: 9 }).map((_, i) => (
+        <Heart key={`${n}-${i}`} className="dp-particle" size={14 + (i % 3) * 6} fill="currentColor" stroke="none"
+          style={{ '--x': `${(i - 4) * 26}px`, '--y': `${-90 - (i % 4) * 32}px`, '--r': `${(i - 4) * 14}deg`, animationDelay: `${i * 30}ms` }} />
+      ))}
+    </span>
+  )
+}
+
+function InfoRow({ icon: Icon, children }) {
+  return <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 13, color: 'var(--ink2)', minWidth: 0 }}><Icon size={15} style={{ flexShrink: 0, color: 'var(--red)' }} /><span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{children}</span></div>
+}
+
+function Featured({ p, liked, busy, leaving, burst, onLike, onPass }) {
+  const tilt = useTilt(7)
+  const [photoIdx, setPhotoIdx] = useState(0)
+  const [drag, setDrag] = useState({ x: 0, on: false })
+  const startX = useRef(0)
+  useEffect(() => { setPhotoIdx(0) }, [p.id])
+
+  const down = (e) => { if (busy || e.target.closest('button,a,.dp-chip')) return; startX.current = e.clientX; e.currentTarget.setPointerCapture?.(e.pointerId); setDrag({ x: 0, on: true }) }
+  const move = (e) => { if (drag.on) setDrag({ x: e.clientX - startX.current, on: true }) }
+  const up = () => {
+    if (!drag.on) return
+    const x = drag.x; setDrag({ x: 0, on: false })
+    if (x > 110) onLike(); else if (x < -110) onPass()
+  }
+  const first = p.name.split(' ')[0]
+  const facts = [
+    p.occupation && [Briefcase, p.occupation], p.education && [GraduationCap, p.education],
+    p.height && [Ruler, p.height], p.languages.length > 0 && [Languages, p.languages.join(', ')],
+  ].filter(Boolean)
+  const intents = [['Personality', p.personality], ['Looking for', p.lookingFor], ['Love language', p.loveLanguage], ['Lifestyle', p.lifestyle]].filter(([, v]) => v)
+  let i = 0
 
   return (
-    <div className="disc-page">
-      <style>{DISCOVER_CSS}</style>
-
-      <FloatingHearts />
-
-      <div className="relative mx-auto max-w-[1400px] px-4 sm:px-6 lg:px-8 py-8 z-10">
-        
-        {/* Header Section */}
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8 fade-in-up">
-          <div>
-            <div className="inline-flex items-center gap-2 rounded-full bg-[#FFF0F4] px-3 py-1.5 text-xs font-bold text-[#D80F45] mb-3 shadow-sm shadow-pink-100">
-              <Sparkles size={14} className="heart-pulse" /> Discover
-            </div>
-            <h1 className="text-3xl sm:text-5xl font-serif font-bold text-[#111] leading-tight">
-              Find your <span className="italic shimmer-text">perfect match.</span>
-            </h1>
-            <p className="text-[#666] mt-3 max-w-lg text-sm sm:text-base leading-relaxed">
-              Every great love story starts with a hello. Browse profiles of genuine people 
-              looking for meaningful connections and something real.
-            </p>
-            <div className="flex items-center gap-4 mt-4 text-xs text-gray-500">
-              <span className="flex items-center gap-1.5">
-                <span className="w-2 h-2 rounded-full bg-green-400 online-dot"></span>
-                1,247 online now
-              </span>
-              <span className="flex items-center gap-1.5">
-                <Heart size={12} className="text-[#D80F45] heart-pulse" fill="#D80F45" />
-                3,891 matches made this week
-              </span>
-            </div>
-          </div>
-          
-          <div className="flex items-center gap-3">
-            <div className="relative group">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 group-focus-within:text-[#D80F45] transition" size={18} />
-              <input 
-                type="text" 
-                placeholder="Search by name, interest..." 
-                className="pl-10 pr-4 py-2.5 rounded-full border border-gray-200 bg-white text-sm focus:outline-none focus:border-[#D80F45] focus:ring-2 focus:ring-[#D80F45]/10 transition-all w-full md:w-64 shadow-sm"
-              />
-            </div>
-            <button className="p-2.5 rounded-full border border-gray-200 bg-white hover:bg-[#FFF0F4] hover:border-[#F6C4D1] transition text-gray-600 shadow-sm hover:rotate-180 duration-500">
-              <SlidersHorizontal size={20} />
-            </button>
-          </div>
-        </div>
-
-        {/* Featured Story Banner */}
-        <div className="mb-8 rounded-2xl bg-gradient-to-r from-[#FFF0F4] via-white to-[#FFF5F7] border border-pink-100 p-4 sm:p-5 flex items-center gap-4 overflow-hidden relative fade-in-up">
-          <div className="absolute right-0 top-0 text-[120px] text-pink-200/30 font-serif leading-none select-none">"</div>
-          <div className="w-12 h-12 rounded-full bg-gradient-to-br from-[#D80F45] to-[#FF6B9D] flex items-center justify-center flex-shrink-0 shadow-lg shadow-pink-200 heart-pulse">
-            <HeartHandshake size={22} className="text-white" />
-          </div>
-          <div className="flex-1 min-w-0">
-            <p className="text-sm font-semibold text-gray-800">Today's love note</p>
-            <p className="text-sm text-gray-600 italic truncate">
-              "The best relationships begin with honesty, laughter, and a shared cup of coffee."
-            </p>
-          </div>
-          <button className="hidden sm:flex items-center gap-1.5 text-xs font-bold text-[#D80F45] hover:text-[#B8002F] transition whitespace-nowrap group">
-            See stories <ChevronRight size={14} className="group-hover:translate-x-1 transition-transform" />
-          </button>
-        </div>
-
-        {/* Main Layout Grid */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
-          
-          {/* LEFT: Featured Profile */}
-          <div className="lg:col-span-5 xl:col-span-4">
-            <div className="sticky top-8">
-              <div className="gradient-border bg-white rounded-3xl overflow-hidden shadow-[0_12px_40px_rgb(216,15,69,0.08)] fade-in-scale">
-                
-                <div className="relative h-[420px] group">
-                  <img 
-                    src={featured.img} 
-                    alt={featured.name} 
-                    className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
-                  />
-                  
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/20 to-transparent"></div>
-                  <div className="absolute inset-0 bg-gradient-to-br from-[#D80F45]/10 to-transparent"></div>
-                  
-                  <div className="absolute top-4 left-4 bg-white/95 backdrop-blur-md px-3.5 py-1.5 rounded-full text-sm font-bold text-[#D80F45] shadow-lg flex items-center gap-1.5 match-ring">
-                    <Flame size={14} fill="#D80F45" /> {featured.match}% Match
+    <div className="dp-persp" onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up}
+      style={{ touchAction: 'pan-y', transform: drag.on ? `translateX(${drag.x}px) rotate(${drag.x / 30}deg)` : undefined, transition: drag.on ? 'none' : 'transform .4s cubic-bezier(.2,.8,.2,1)' }}>
+      <div key={p.id} className={leaving ? `dp-out-${leaving}` : 'dp-enter'} style={{ position: 'relative' }}>
+        <div className="dp-tilt" ref={tilt.ref} onPointerMove={tilt.onPointerMove} onPointerLeave={tilt.onPointerLeave}>
+          <article className="dp-card">
+            <Photo p={p} index={photoIdx} style={{ height: 460 }}>
+              <div className="dp-float" style={{ position: 'absolute', top: 14, left: 14, right: 14, zIndex: 3, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                {p.compat !== null ? <div className="dp-glass" style={{ padding: 3, borderRadius: 999 }}><CompatRing value={p.compat} /></div> : <span />}
+                {lastSeen(p) && (
+                  <div className="dp-glassd" style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '5px 12px', borderRadius: 999, fontSize: 11.5, fontWeight: 700 }}>
+                    {p.online && <span className="dp-live" style={{ width: 7, height: 7 }} />}{lastSeen(p)}
                   </div>
-                  
-                  {featured.online && (
-                    <div className="absolute top-4 right-4 bg-green-500/95 backdrop-blur-sm px-2.5 py-1 rounded-full text-xs font-bold text-white flex items-center gap-1.5 shadow-lg">
-                      <span className="w-1.5 h-1.5 rounded-full bg-white online-dot"></span>
-                      {featured.lastActive}
-                    </div>
-                  )}
-
-                  <div className="absolute bottom-24 left-1/2 -translate-x-1/2 flex gap-1.5">
-                    {[0,1,2,3].map((i) => (
-                      <div key={i} className={`photo-dot ${i === activePhotoIndex ? 'active' : ''}`}></div>
-                    ))}
-                  </div>
-
-                  <div className="absolute bottom-6 left-6 right-6 text-white">
-                    <h2 className="text-3xl font-serif font-bold flex items-center gap-2 flex-wrap">
-                      {featured.name}, {featured.age}
-                      {featured.verified && (
-                        <span className="inline-flex items-center gap-1 bg-blue-500/90 backdrop-blur-sm text-white text-[10px] font-bold px-2 py-0.5 rounded-full">
-                          <ShieldCheck size={11} /> Verified
-                        </span>
-                      )}
-                    </h2>
-                    <p className="flex items-center gap-1.5 text-sm mt-1.5 opacity-90">
-                      <MapPin size={14} /> {featured.location} 
-                      <span className="opacity-60">•</span> 
-                      <span className="opacity-80">{featured.distance}</span>
-                    </p>
-                  </div>
-                </div>
-                
-                <div className="p-6">
-                  <div className="relative pl-4 mb-5">
-                    <Quote size={18} className="absolute -left-1 -top-1 text-[#F6C4D1]" fill="#F6C4D1" />
-                    <p className="text-gray-700 text-sm leading-relaxed italic">
-                      "{featured.bio}"
-                    </p>
-                  </div>
-
-                  <div className="flex items-center gap-2 mb-5 p-3 rounded-xl bg-gradient-to-r from-[#FFF5F7] to-white border border-pink-50">
-                    <div className="w-8 h-8 rounded-full bg-gradient-to-br from-[#D80F45] to-[#FF6B9D] flex items-center justify-center flex-shrink-0">
-                      <Sparkles size={14} className="text-white" />
-                    </div>
-                    <div className="min-w-0">
-                      <p className="text-[10px] uppercase tracking-wider font-bold text-[#D80F45]">Personality</p>
-                      <p className="text-sm font-semibold text-gray-800 truncate">{featured.personality}</p>
-                    </div>
-                  </div>
-                  
-                  <div className="grid grid-cols-2 gap-3 mb-5">
-                    <div className="flex items-center gap-2 text-sm text-gray-600">
-                      <Briefcase size={16} className="text-[#D80F45]" /> <span className="truncate">{featured.occupation}</span>
-                    </div>
-                    <div className="flex items-center gap-2 text-sm text-gray-600">
-                      <GraduationCap size={16} className="text-[#D80F45]" /> <span className="truncate">{featured.education}</span>
-                    </div>
-                    <div className="flex items-center gap-2 text-sm text-gray-600">
-                      <Ruler size={16} className="text-[#D80F45]" /> {featured.height}
-                    </div>
-                    <div className="flex items-center gap-2 text-sm text-gray-600">
-                      <Languages size={16} className="text-[#D80F45]" /> <span className="truncate">{featured.languages}</span>
-                    </div>
-                  </div>
-
-                  <div className="mb-5">
-                    <p className="text-[10px] uppercase tracking-wider font-bold text-gray-400 mb-2">You both value</p>
-                    <div className="flex flex-wrap gap-2">
-                      {COMPATIBILITY_TRAITS.map(({ icon: Icon, label, color }) => (
-                        <span key={label} className="flex items-center gap-1.5 px-2.5 py-1.5 bg-gray-50 rounded-lg text-xs font-medium text-gray-700 border border-gray-100 hover:border-pink-200 hover:bg-pink-50/50 transition cursor-default">
-                          <Icon size={12} className={color} /> {label}
-                        </span>
-                      ))}
-                    </div>
-                  </div>
-
-                  <div className="flex flex-wrap gap-2 mb-5">
-                    {featured.tags.map(tag => (
-                      <span key={tag} className="interest-tag px-3 py-1 bg-gray-100 text-gray-600 rounded-full text-xs font-semibold cursor-pointer">
-                        {tag}
-                      </span>
-                    ))}
-                  </div>
-
-                  <div className="grid grid-cols-2 gap-2 mb-6 text-xs">
-                    <div className="bg-[#FFF5F7] rounded-lg p-2.5 border border-pink-50">
-                      <p className="text-[9px] uppercase tracking-wider font-bold text-[#D80F45] mb-0.5">Love language</p>
-                      <p className="font-semibold text-gray-800">{featured.loveLanguage}</p>
-                    </div>
-                    <div className="bg-blue-50/50 rounded-lg p-2.5 border border-blue-100/50">
-                      <p className="text-[9px] uppercase tracking-wider font-bold text-blue-500 mb-0.5">Looking for</p>
-                      <p className="font-semibold text-gray-800">{featured.lookingFor}</p>
-                    </div>
-                  </div>
-
-                  <div className="mb-6 p-3 rounded-xl bg-gradient-to-br from-purple-50 to-pink-50 border border-purple-100/50">
-                    <p className="text-[10px] uppercase tracking-wider font-bold text-purple-500 mb-1 flex items-center gap-1">
-                      <Gift size={11} /> Icebreaker
-                    </p>
-                    <p className="text-xs text-gray-700 italic">"{featured.icebreaker}"</p>
-                  </div>
-                  
-                  <div className="flex items-center gap-3">
-                    <button className="flex-1 flex items-center justify-center gap-2 bg-white border border-gray-200 text-gray-700 py-3 rounded-xl font-bold text-sm hover:bg-gray-50 hover:border-gray-300 transition">
-                      <X size={18} /> Pass
-                    </button>
-                    <button 
-                      onClick={() => toggleLike(featured.id)}
-                      className="flex-1 btn-romantic flex items-center justify-center gap-2 text-white py-3 rounded-xl font-bold text-sm"
-                    >
-                      <Heart size={18} fill={likedProfiles.includes(featured.id) ? "white" : "none"} /> 
-                      {likedProfiles.includes(featured.id) ? 'Liked' : 'Like'}
-                    </button>
-                  </div>
-                </div>
+                )}
               </div>
-
-              <div className="mt-4 grid grid-cols-3 gap-2">
-                <div className="glass-card rounded-xl p-3 text-center border border-gray-100 hover:border-pink-200 transition">
-                  <Eye size={14} className="text-[#D80F45] mx-auto mb-1" />
-                  <p className="text-lg font-bold text-gray-900">{featured.responseRate}%</p>
-                  <p className="text-[9px] uppercase tracking-wider text-gray-500">Response</p>
-                </div>
-                <div className="glass-card rounded-xl p-3 text-center border border-gray-100 hover:border-pink-200 transition">
-                  <Heart size={14} className="text-[#D80F45] mx-auto mb-1" />
-                  <p className="text-lg font-bold text-gray-900">{featured.match}%</p>
-                  <p className="text-[9px] uppercase tracking-wider text-gray-500">Match</p>
-                </div>
-                <div className="glass-card rounded-xl p-3 text-center border border-gray-100 hover:border-pink-200 transition">
-                  <Star size={14} className="text-amber-500 mx-auto mb-1" fill="#F59E0B" />
-                  <p className="text-lg font-bold text-gray-900">4.9</p>
-                  <p className="text-[9px] uppercase tracking-wider text-gray-500">Rating</p>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          {/* RIGHT: Feed */}
-          <div className="lg:col-span-7 xl:col-span-8">
-            
-            <div className="flex gap-2 overflow-x-auto pb-4 mb-4 no-scrollbar">
-              {['All', 'Online', 'New', 'Nearby', 'Verified', 'Top Match'].map((filter) => (
-                <button
-                  key={filter}
-                  onClick={() => setActiveFilter(filter)}
-                  className={`px-5 py-2 rounded-full text-sm font-semibold whitespace-nowrap transition-all ${
-                    activeFilter === filter 
-                      ? 'bg-[#111] text-white shadow-lg' 
-                      : 'bg-white text-gray-600 border border-gray-200 hover:border-[#D80F45] hover:text-[#D80F45] hover:-translate-y-0.5'
-                  }`}
-                >
-                  {filter === 'Top Match' && <Flame size={12} className="inline mr-1" />}
-                  {filter}
-                </button>
-              ))}
-            </div>
-
-            <div className="flex items-center justify-between mb-4">
-              <h3 className="text-lg font-bold text-gray-900 flex items-center gap-2">
-                <Sparkles size={16} className="text-[#D80F45]" />
-                People you might connect with
-              </h3>
-              <span className="text-xs text-gray-500">
-                Showing {visibleProfiles.length} of {otherProfiles.length} profiles
-              </span>
-            </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
-              {visibleProfiles.map((profile, idx) => (
-                <div 
-                  key={profile.id} 
-                  onMouseEnter={() => setHoveredCard(profile.id)}
-                  onMouseLeave={() => setHoveredCard(null)}
-                  className={`disc-profile-card bg-white rounded-2xl overflow-hidden border border-gray-100 shadow-sm flex flex-col fade-in-up stagger-${(idx % 4) + 1} ${
-                    profile.match >= 90 ? 'top-match' : ''
-                  }`}
-                >
-                  <div className="relative h-[260px] overflow-hidden">
-                    <img 
-                      src={profile.img} 
-                      alt={profile.name} 
-                      className="disc-img-zoom w-full h-full object-cover"
-                    />
-                    
-                    <div className="absolute top-3 left-3 bg-white/95 backdrop-blur-sm px-2.5 py-1 rounded-full text-xs font-bold text-[#D80F45] shadow-sm flex items-center gap-1">
-                      {profile.match >= 90 && <Flame size={11} fill="#D80F45" />}
-                      {profile.match}% Match
-                    </div>
-                    
-                    {profile.verified && (
-                      <div className="absolute top-3 right-3 bg-blue-500 text-white p-1.5 rounded-full shadow-sm">
-                        <ShieldCheck size={14} />
-                      </div>
-                    )}
-
-                    {profile.online && (
-                      <div className="absolute bottom-3 right-3 bg-green-500 text-white text-[10px] font-bold px-2 py-0.5 rounded-full flex items-center gap-1">
-                        <span className="w-1 h-1 rounded-full bg-white online-dot"></span>
-                        Online
-                      </div>
-                    )}
-
-                    <div className="absolute bottom-3 left-3 bg-black/50 backdrop-blur-sm text-white text-[10px] font-medium px-2 py-0.5 rounded-full flex items-center gap-1">
-                      <MapPin size={10} /> {profile.distance}
-                    </div>
+              {p.photos.length > 1 && (
+                <>
+                  <button type="button" className="dp-btn dp-glass" aria-label="Previous photo" onClick={() => setPhotoIdx((x) => (x - 1 + p.photos.length) % p.photos.length)}
+                    style={{ position: 'absolute', left: 10, top: '45%', width: 34, height: 34, borderRadius: '50%', zIndex: 3, color: 'var(--black)' }}><ChevronLeft size={18} /></button>
+                  <button type="button" className="dp-btn dp-glass" aria-label="Next photo" onClick={() => setPhotoIdx((x) => (x + 1) % p.photos.length)}
+                    style={{ position: 'absolute', right: 10, top: '45%', width: 34, height: 34, borderRadius: '50%', zIndex: 3, color: 'var(--black)' }}><ChevronRight size={18} /></button>
+                  <div style={{ position: 'absolute', bottom: 96, left: 0, right: 0, display: 'flex', justifyContent: 'center', gap: 6, zIndex: 3 }}>
+                    {p.photos.map((_, k) => <span key={k} style={{ height: 5, width: k === photoIdx ? 18 : 5, borderRadius: 3, background: k === photoIdx ? 'var(--red)' : 'rgba(255,255,255,.7)', transition: 'width .3s' }} />)}
                   </div>
-                  
-                  <div className="p-5 flex-1 flex flex-col">
-                    <div className="flex items-center justify-between mb-1">
-                      <h3 className="font-bold text-xl text-gray-900 flex items-center gap-1.5">
-                        {profile.name}, {profile.age}
-                        {profile.verified && <CheckCircle2 className="text-blue-500 h-4 w-4" />}
-                      </h3>
-                    </div>
-                    <p className="text-sm text-gray-500 flex items-center gap-1 mb-3">
-                      <MapPin size={14} /> {profile.location}
-                    </p>
-                    
-                    <div className="inline-flex items-center gap-1 px-2 py-1 bg-gradient-to-r from-pink-50 to-purple-50 rounded-md text-[10px] font-bold text-purple-600 mb-3 self-start border border-purple-100">
-                      <Sparkles size={10} /> {profile.personality}
-                    </div>
+                </>
+              )}
+              <div className="dp-float" style={{ position: 'absolute', left: 22, right: 22, bottom: 20, zIndex: 3, color: '#fff' }}>
+                <h2 className="dp-serif" style={{ fontSize: 32, fontWeight: 600, lineHeight: 1.1, display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+                  {p.name}{p.age ? `, ${p.age}` : ''}
+                  {p.verified && <BadgeCheck size={22} aria-label="Verified" style={{ color: '#fff', fill: 'var(--red)' }} />}
+                </h2>
+                {(p.location || p.distanceKm !== null) && (
+                  <p style={{ marginTop: 6, fontSize: 13, display: 'flex', alignItems: 'center', gap: 5, opacity: .95 }}>
+                    <MapPin size={14} />{p.location}{p.location && p.distanceKm !== null ? ' · ' : ''}{p.distanceKm !== null ? `${p.distanceKm} km away` : ''}
+                  </p>
+                )}
+              </div>
+            </Photo>
 
-                    <div className="flex flex-wrap gap-x-4 gap-y-2 text-xs text-gray-600 mb-4">
-                      <span className="flex items-center gap-1"><Briefcase size={12} className="text-gray-400"/> {profile.occupation}</span>
-                      <span className="flex items-center gap-1"><Ruler size={12} className="text-gray-400"/> {profile.height}</span>
+            <div style={{ padding: '22px 24px 24px', display: 'grid', gap: 18 }}>
+              {p.bio && (
+                <div className="dp-rev" style={{ '--i': i++, position: 'relative', paddingLeft: 24 }}>
+                  <Quote size={16} fill="var(--red)" stroke="none" style={{ position: 'absolute', left: 0, top: 3, opacity: .35 }} />
+                  <p style={{ fontSize: 14.5, lineHeight: 1.65, color: 'var(--ink2)' }}>{p.bio}</p>
+                </div>
+              )}
+              {intents.length > 0 && (
+                <div className="dp-rev" style={{ '--i': i++, display: 'grid', gridTemplateColumns: 'repeat(2,minmax(0,1fr))', gap: 10 }}>
+                  {intents.map(([k, v]) => (
+                    <div key={k} style={{ padding: '10px 12px', borderRadius: 14, background: 'var(--surface)', border: '1px solid var(--line)' }}>
+                      <p style={{ fontSize: 11, color: 'var(--red-dk)', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '.05em' }}>{k}</p>
+                      <p style={{ marginTop: 3, fontSize: 13, fontWeight: 600, color: 'var(--black)' }}>{v}</p>
                     </div>
-
-                    <p className="text-sm text-gray-600 line-clamp-2 mb-4 flex-1 leading-relaxed">
-                      {profile.bio}
-                    </p>
-
-                    <div className={`overflow-hidden transition-all duration-300 ${
-                      hoveredCard === profile.id ? 'max-h-24 mb-3' : 'max-h-0'
-                    }`}>
-                      <div className="p-2.5 rounded-lg bg-gradient-to-br from-purple-50 to-pink-50 border border-purple-100/50">
-                        <p className="text-[9px] uppercase tracking-wider font-bold text-purple-500 mb-0.5">Opener</p>
-                        <p className="text-xs text-gray-700 italic line-clamp-2">"{profile.icebreaker}"</p>
-                      </div>
-                    </div>
-
-                    <div className="flex items-center justify-between mt-auto pt-4 border-t border-gray-100">
-                      <button className="p-2.5 rounded-full bg-gray-50 text-gray-600 hover:bg-gray-200 hover:text-gray-800 transition hover:scale-110">
-                        <X size={18} />
-                      </button>
-                      <button 
-                        onClick={() => toggleLike(profile.id)}
-                        className={`p-2.5 rounded-full transition hover:scale-110 ${
-                          likedProfiles.includes(profile.id) 
-                            ? 'bg-[#D80F45] text-white shadow-lg shadow-pink-200' 
-                            : 'bg-[#FFF0F4] text-[#D80F45] hover:bg-[#FFE6EE]'
-                        }`}
-                      >
-                        <Heart size={18} fill={likedProfiles.includes(profile.id) ? "white" : "currentColor"} />
-                      </button>
-                      <button className="p-2.5 rounded-full bg-blue-50 text-blue-500 hover:bg-blue-100 transition hover:scale-110">
-                        <MessageCircle size={18} />
-                      </button>
-                    </div>
+                  ))}
+                </div>
+              )}
+              {facts.length > 0 && (
+                <div className="dp-rev" style={{ '--i': i++, display: 'grid', gridTemplateColumns: 'repeat(2,minmax(0,1fr))', gap: 10 }}>
+                  {facts.map(([Ico, t]) => <InfoRow key={t} icon={Ico}>{t}</InfoRow>)}
+                </div>
+              )}
+              {p.interests.length > 0 && (
+                <div className="dp-rev" style={{ '--i': i++ }}>
+                  <p style={{ fontSize: 11.5, fontWeight: 700, color: 'var(--red-dk)', marginBottom: 8, textTransform: 'uppercase', letterSpacing: '.05em' }}>{p.shared.length ? 'Interests · shared ones are filled' : 'Interests'}</p>
+                  <div style={{ display: 'flex', flexWrap: 'wrap', gap: 7 }}>
+                    {p.interests.map((t) => <span key={t} className="dp-chip" tabIndex={0} data-shared={p.shared.includes(t) ? 1 : 0}>{t}</span>)}
                   </div>
                 </div>
-              ))}
-            </div>
-
-            {!showAll && otherProfiles.length > 4 && (
-              <div className="mt-8 flex flex-col items-center gap-3">
-                <div className="flex items-center gap-2 text-xs text-gray-400">
-                  <span className="h-px w-8 bg-gray-200"></span>
-                  <span className="italic">You've seen 4 of {otherProfiles.length} profiles nearby</span>
-                  <span className="h-px w-8 bg-gray-200"></span>
+              )}
+              {p.icebreaker && (
+                <div className="dp-rev" style={{ '--i': i++, padding: '14px 16px', borderRadius: 16, background: 'var(--red-lt)', border: '1px solid #fecdd3' }}>
+                  <p style={{ fontSize: 11.5, fontWeight: 700, color: 'var(--red-dk)', display: 'flex', gap: 6, alignItems: 'center', textTransform: 'uppercase', letterSpacing: '.05em' }}><MessageCircle size={13} /> Conversation starter</p>
+                  <p className="dp-serif" style={{ marginTop: 6, fontSize: 15.5, lineHeight: 1.5, fontStyle: 'italic', color: 'var(--black)' }}>“{p.icebreaker}”</p>
                 </div>
-                <button 
-                  onClick={() => setShowAll(true)}
-                  className="group flex items-center gap-2 text-sm font-bold text-white btn-romantic px-8 py-3 rounded-full"
-                >
-                  Show more profiles 
-                  <ArrowRight size={16} className="group-hover:translate-x-1 transition-transform" />
-                </button>
-                <p className="text-[10px] text-gray-400 flex items-center gap-1">
-                  <Heart size={10} className="text-[#D80F45] heart-pulse" fill="#D80F45" /> 
-                  {otherProfiles.length - 4} more {otherProfiles.length - 4 === 1 ? 'person is' : 'people are'} waiting to meet you
-                </p>
-              </div>
-            )}
-
-            {showAll && (
-              <div className="mt-8 flex justify-center">
-                <button 
-                  onClick={() => setShowAll(false)}
-                  className="text-xs font-semibold text-gray-500 hover:text-[#D80F45] transition underline underline-offset-4"
-                >
-                  Show less
+              )}
+              <div className="dp-rev" style={{ '--i': i++, display: 'flex', gap: 10 }}>
+                <button className="dp-btn" style={{ flex: 1, height: 50, borderRadius: 16, fontSize: 14 }} disabled={busy} onClick={onPass} aria-label={`Pass on ${first}`}><X size={18} /> Pass</button>
+                <Link to={API.message(p.id)} className="dp-btn" style={{ width: 50, height: 50, borderRadius: 16 }} aria-label={`Message ${first}`}><MessageCircle size={18} /></Link>
+                <button className="dp-btn dp-red dp-like" data-on={liked ? 1 : 0} style={{ flex: 1.4, height: 50, borderRadius: 16, fontSize: 14 }} disabled={busy || liked} onClick={onLike} aria-label={`Like ${first}`}>
+                  <Heart size={18} fill={liked ? 'currentColor' : 'none'} /> {liked ? 'Liked' : 'Like'}
                 </button>
               </div>
-            )}
-
-          </div>
-        </div>
-
-        {/* === BOTTOM CTA (WHITE, COMPACT) === */}
-        <div className="mt-14 cta-white rounded-2xl p-6 sm:p-8 relative z-10">
-          <div className="relative z-10 flex flex-col sm:flex-row items-center justify-between gap-6 text-center sm:text-left">
-            <div className="flex flex-col sm:flex-row items-center gap-4">
-              <div className="w-14 h-14 rounded-full bg-gradient-to-br from-[#D80F45] to-[#FF6B9D] flex items-center justify-center flex-shrink-0 shadow-lg shadow-pink-200 heart-pulse">
-                <Heart size={26} className="text-white" fill="white" />
-              </div>
-              <div>
-                <h3 className="text-lg sm:text-xl font-serif font-bold text-gray-900 mb-1">
-                  Your person is out there.
-                </h3>
-                <p className="text-xs sm:text-sm text-gray-500 max-w-md">
-                  Be yourself. The right connection will feel like coming home.
-                </p>
-              </div>
             </div>
-            <div className="flex items-center gap-2 flex-shrink-0">
-              <button className="px-5 py-2.5 btn-romantic text-white rounded-full font-bold text-sm">
-                Start matching
-              </button>
-              <button className="px-5 py-2.5 bg-white text-[#D80F45] border border-[#F6C4D1] rounded-full font-bold text-sm hover:bg-[#FFF0F4] transition flex items-center gap-1.5">
-                <Send size={13} /> Love note
-              </button>
-            </div>
-          </div>
+          </article>
         </div>
-
+        {burst > 0 && <Burst n={burst} />}
       </div>
+    </div>
+  )
+}
+
+function FeedCard({ p, idx, liked, busy, leaving, onView, onLike, onPass }) {
+  const tilt = useTilt(6)
+  return (
+    <div className={`dp-persp ${leaving ? 'dp-out-feed' : 'dp-enter'}`} style={{ '--d': `${Math.min(idx, 6) * 0.06}s` }}>
+      <div className="dp-tilt" ref={tilt.ref} onPointerMove={tilt.onPointerMove} onPointerLeave={tilt.onPointerLeave} style={{ height: '100%' }}>
+        <article className="dp-card" style={{ height: '100%', display: 'flex', flexDirection: 'column' }}>
+          <button type="button" onClick={onView} aria-label={`View ${p.name}'s profile`} style={{ all: 'unset', cursor: 'pointer', display: 'block' }}>
+            <Photo p={p} style={{ aspectRatio: '4 / 3.4' }}>
+              <div style={{ position: 'absolute', top: 12, left: 12, right: 12, zIndex: 3, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                {p.compat !== null ? <span style={{ padding: '4px 10px', borderRadius: 999, fontSize: 11.5, fontWeight: 800, background: 'var(--red)', color: '#fff', boxShadow: '0 8px 18px -8px rgba(225,29,72,.6)' }}>{p.compat}% match</span> : <span />}
+                {lastSeen(p) && <span className="dp-glassd" style={{ padding: '4px 10px', borderRadius: 999, fontSize: 11, fontWeight: 700, display: 'flex', alignItems: 'center', gap: 5 }}>{p.online && <span className="dp-live" style={{ width: 7, height: 7 }} />}{lastSeen(p)}</span>}
+              </div>
+              {p.distanceKm !== null && <span className="dp-glassd" style={{ position: 'absolute', bottom: 12, left: 12, zIndex: 3, padding: '4px 10px', borderRadius: 999, fontSize: 11, fontWeight: 600, display: 'flex', gap: 4, alignItems: 'center' }}><MapPin size={11} />{p.distanceKm} km</span>}
+            </Photo>
+          </button>
+          <div style={{ padding: '16px 18px 18px', display: 'flex', flexDirection: 'column', flex: 1 }}>
+            <h3 className="dp-serif" style={{ fontSize: 20, fontWeight: 600, display: 'flex', alignItems: 'center', gap: 6, color: 'var(--black)' }}>
+              {p.name}{p.age ? `, ${p.age}` : ''}{p.verified && <BadgeCheck size={17} aria-label="Verified" style={{ color: '#fff', fill: 'var(--red)' }} />}
+            </h3>
+            {p.location && <p style={{ marginTop: 3, fontSize: 12.5, color: 'var(--ink3)', display: 'flex', gap: 4, alignItems: 'center' }}><MapPin size={12} />{p.location}</p>}
+            {p.occupation && <p style={{ marginTop: 8, fontSize: 12.5, color: 'var(--ink2)', display: 'flex', gap: 6, alignItems: 'center' }}><Briefcase size={13} style={{ color: 'var(--red)' }} />{p.occupation}</p>}
+            {p.bio && <p style={{ marginTop: 10, fontSize: 13.5, lineHeight: 1.55, color: 'var(--ink2)', display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>{p.bio}</p>}
+            {p.interests.length > 0 && (
+              <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, marginTop: 12 }}>
+                {p.interests.slice(0, 3).map((t) => <span key={t} className="dp-chip" data-shared={p.shared.includes(t) ? 1 : 0}>{t}</span>)}
+                {p.interests.length > 3 && <span className="dp-chip" onClick={onView}>+{p.interests.length - 3}</span>}
+              </div>
+            )}
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: 'auto', paddingTop: 16 }}>
+              <button className="dp-btn" style={{ width: 42, height: 42, borderRadius: '50%' }} disabled={busy} onClick={onPass} aria-label={`Pass on ${p.name}`}><X size={18} /></button>
+              <Link to={API.message(p.id)} className="dp-btn" style={{ width: 42, height: 42, borderRadius: '50%' }} aria-label={`Message ${p.name}`}><MessageCircle size={17} /></Link>
+              <button className="dp-btn dp-red dp-like" data-on={liked ? 1 : 0} style={{ width: 42, height: 42, borderRadius: '50%' }} disabled={busy || liked} onClick={onLike} aria-label={`Like ${p.name}`}>
+                <Heart size={18} fill={liked ? 'currentColor' : 'none'} className={liked ? 'dp-pop' : ''} />
+              </button>
+            </div>
+          </div>
+        </article>
+      </div>
+    </div>
+  )
+}
+
+/* Short white footer container */
+function Footer() {
+  return (
+    <div className="dp-footer-wrap">
+      <div className="dp-footer-box">
+        <div className="dp-foot-brand">
+          <span className="dp-foot-mark"><Heart size={15} fill="#fff" stroke="none" /></span>
+          Road<span style={{ color: 'var(--red)' }}>.rw</span>
+        </div>
+        <nav className="dp-foot-links" aria-label="Footer links">
+          <a href="/discover">Discover</a>
+          <a href="/matches">Matches</a>
+          <a href="/messages">Messages</a>
+          <a href="/premium">Premium</a>
+          <a href="/support">Support</a>
+        </nav>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
+          <span className="dp-foot-badge"><ShieldCheck size={12} /> Verified &amp; secure</span>
+          <span className="dp-foot-copy">© {new Date().getFullYear()} Road.rw</span>
+        </div>
+      </div>
+    </div>
+  )
+}
+
+export default function DiscoverPeople() {
+  const [profiles, setProfiles] = useState([])
+  const [status, setStatus] = useState('loading')
+  const [filter, setFilter] = useState('All')
+  const [query, setQuery] = useState('')
+  const [sort, setSort] = useState('best')
+  const [ageMin, setAgeMin] = useState('')
+  const [ageMax, setAgeMax] = useState('')
+  const [pop, setPop] = useState(false)
+  const [selectedId, setSelectedId] = useState(null)
+  const [liked, setLiked] = useState(() => new Set())
+  const [busy, setBusy] = useState(() => new Set())
+  const [leaving, setLeaving] = useState({})
+  const [burst, setBurst] = useState({ id: null, n: 0 })
+  const [matchInfo, setMatchInfo] = useState(null)
+  const [toast, setToast] = useState(null)
+
+  const toastTimer = useRef(null)
+  const barRef = useRef(null)
+  const btnRefs = useRef({})
+  const [ind, setInd] = useState({ left: 4, width: 0 })
+
+  const flash = useCallback((text, kind = 'ok') => {
+    clearTimeout(toastTimer.current); setToast({ text, kind })
+    toastTimer.current = setTimeout(() => setToast(null), 3200)
+  }, [])
+
+  const load = useCallback(async () => {
+    setStatus('loading')
+    try {
+      const raw = await requestWithMock(API.profiles, {}, MOCK_PROFILES)
+      const list = toList(raw).map(normalize).filter((p) => p.id != null)
+      setProfiles(list); setStatus('ready')
+    } catch { setStatus('error') }
+  }, [])
+  useEffect(() => { load(); return () => clearTimeout(toastTimer.current) }, [load])
+
+  const filtered = useMemo(() => {
+    const q = query.trim().toLowerCase()
+    const min = parseInt(ageMin, 10), max = parseInt(ageMax, 10)
+    let list = profiles.filter((p) => matchesFilter(p, filter))
+    if (q) list = list.filter((p) => [p.name, p.location, p.occupation, p.bio, ...p.interests].join(' ').toLowerCase().includes(q))
+    if (Number.isFinite(min)) list = list.filter((p) => p.age == null || p.age >= min)
+    if (Number.isFinite(max)) list = list.filter((p) => p.age == null || p.age <= max)
+    if (sort === 'match') list = [...list].sort((a, b) => (b.compat ?? -1) - (a.compat ?? -1))
+    if (sort === 'new') list = [...list].sort((a, b) => (b.createdAt ?? 0) - (a.createdAt ?? 0))
+    return list
+  }, [profiles, filter, query, sort, ageMin, ageMax])
+
+  const featured = filtered.find((p) => p.id === selectedId) || filtered[0]
+  const feed = filtered.filter((p) => p.id !== featured?.id)
+  // EXACTLY 4 CARDS → 2 columns × 2 rows on the right side
+  const shown = feed.slice(0, 4)
+  const onlineCount = profiles.filter((p) => p.online).length
+  const hasMatchData = profiles.some((p) => p.compat !== null)
+  const hasNewData = profiles.some((p) => p.createdAt)
+
+  useLayoutEffect(() => {
+    const el = btnRefs.current[filter]
+    if (el) setInd({ left: el.offsetLeft, width: el.offsetWidth })
+  }, [filter, status, profiles.length])
+
+  const remove = useCallback((id) => {
+    setProfiles((l) => l.filter((p) => p.id !== id))
+    setLeaving(({ [id]: _, ...rest }) => rest)
+    setBusy((s) => { const n = new Set(s); n.delete(id); return n })
+    setSelectedId((cur) => (cur === id ? null : cur))
+  }, [])
+
+  const act = useCallback(async (kind, p) => {
+    if (busy.has(p.id)) return
+    setBusy((s) => new Set(s).add(p.id))
+    const first = p.name.split(' ')[0]
+    try {
+      if (kind === 'like') {
+        const mockResult = { matched: Math.random() < 0.35, conversationId: `mock-${p.id}` }
+        const res = await requestWithMock(API.like(p.id), { method: 'POST' }, mockResult)
+        setLiked((s) => new Set(s).add(p.id))
+        setBurst((b) => ({ id: p.id, n: b.n + 1 }))
+        if (res?.matched) setMatchInfo({ ...p, conversationId: res.conversationId })
+        else flash(`You liked ${first}.`)
+        setTimeout(() => { setLeaving((l) => ({ ...l, [p.id]: 'like' })); setTimeout(() => remove(p.id), 450) }, res?.matched ? 900 : 800)
+      } else {
+        setLeaving((l) => ({ ...l, [p.id]: 'pass' }))
+        requestWithMock(API.pass(p.id), { method: 'POST' }, null).catch(() => {})
+        setTimeout(() => remove(p.id), 450)
+      }
+    } catch {
+      setBusy((s) => { const n = new Set(s); n.delete(p.id); return n })
+      flash('Couldn’t save your like. Check your connection and try again.', 'error')
+    }
+  }, [busy, flash, remove])
+
+  const viewProfile = (p) => {
+    setSelectedId(p.id)
+    if (typeof window !== 'undefined' && window.innerWidth < 1024) window.scrollTo({ top: 0, behavior: 'smooth' })
+  }
+
+  const clearAll = () => { setFilter('All'); setQuery(''); setAgeMin(''); setAgeMax(''); setSort('best') }
+  const filtersActive = filter !== 'All' || query || ageMin || ageMax || sort !== 'best'
+
+  const dots = [['14%', '6%', 0], ['26%', '93%', 2], ['58%', '4%', 4], ['76%', '90%', 1], ['44%', '50%', 3]]
+
+  return (
+    <div className="dp">
+      <style>{CSS}</style>
+
+      <div className="dp-orb dp-orb-red" style={{ width: 480, height: 480, top: -140, left: -120 }} />
+      <div className="dp-orb dp-orb-soft" style={{ width: 420, height: 420, top: '45%', right: -140, animationDelay: '-9s' }} />
+      {dots.map(([t, l, d], i) => <span key={i} className="dp-dot" style={{ top: t, left: l, animationDelay: `${d}s` }} />)}
+
+      <div style={{ position: 'relative', zIndex: 2, maxWidth: 1400, margin: '0 auto', padding: '40px 20px 0' }}>
+        <header className="dp-enter" style={{ display: 'flex', flexWrap: 'wrap', gap: 20, justifyContent: 'space-between', alignItems: 'flex-end', marginBottom: 26 }}>
+          <div>
+            <span style={{ display: 'inline-flex', alignItems: 'center', gap: 7, padding: '6px 14px', borderRadius: 999, background: 'var(--red-lt)', border: '1px solid #fecdd3', color: 'var(--red-dk)', fontSize: 12, fontWeight: 700, letterSpacing: '.04em', textTransform: 'uppercase', marginBottom: 14 }}>
+              <Sparkles size={13} /> Discover
+            </span>
+            <h1 className="dp-serif" style={{ fontSize: 'clamp(34px,5vw,56px)', fontWeight: 600, lineHeight: 1.05, letterSpacing: '-.02em', color: 'var(--black)' }}>Discover people</h1>
+            <p style={{ marginTop: 12, maxWidth: 520, fontSize: 16, lineHeight: 1.6, color: 'var(--ink2)' }}>Read a little about someone, see what you share, and say hello.</p>
+            {status === 'ready' && profiles.length > 0 && (
+              <p style={{ marginTop: 14, fontSize: 13, color: 'var(--ink3)', display: 'flex', gap: 16, alignItems: 'center', flexWrap: 'wrap' }}>
+                <span style={{ display: 'flex', alignItems: 'center', gap: 6 }}><Users size={14} style={{ color: 'var(--red)' }} /><b style={{ color: 'var(--black)' }}>{profiles.length}</b> {profiles.length === 1 ? 'person' : 'people'} to discover</span>
+                {onlineCount > 0 && <span style={{ display: 'flex', alignItems: 'center', gap: 6 }}><span className="dp-live" />{onlineCount} online now</span>}
+              </p>
+            )}
+          </div>
+
+          <div style={{ display: 'flex', gap: 10, alignItems: 'center', position: 'relative', width: '100%', maxWidth: 'max-content' }}>
+            <div className="dp-searchwrap">
+              <Search size={17} style={{ position: 'absolute', left: 15, top: '50%', transform: 'translateY(-50%)', color: 'var(--red)' }} />
+              <input className="dp-input" type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search name, interest, city" aria-label="Search profiles" />
+            </div>
+            <button className="dp-btn" style={{ width: 44, height: 44, borderRadius: '50%', flexShrink: 0 }} onClick={() => setPop((v) => !v)} aria-expanded={pop} aria-label="More filters">
+              <SlidersHorizontal size={18} style={{ transition: 'transform .4s', transform: pop ? 'rotate(90deg)' : 'none', color: 'var(--red)' }} />
+            </button>
+            {pop && (
+              <div className="dp-popover" role="dialog" aria-label="More filters">
+                <p style={{ fontSize: 13, fontWeight: 800, marginBottom: 12, color: 'var(--black)', textTransform: 'uppercase', letterSpacing: '.05em' }}>Age</p>
+                <div style={{ display: 'flex', gap: 10, alignItems: 'center' }}>
+                  <input className="dp-input" style={{ padding: '9px 12px' }} type="number" min="18" inputMode="numeric" placeholder="Min" value={ageMin} onChange={(e) => setAgeMin(e.target.value)} aria-label="Minimum age" />
+                  <span style={{ color: 'var(--ink3)' }}>to</span>
+                  <input className="dp-input" style={{ padding: '9px 12px' }} type="number" min="18" inputMode="numeric" placeholder="Max" value={ageMax} onChange={(e) => setAgeMax(e.target.value)} aria-label="Maximum age" />
+                </div>
+                <p style={{ fontSize: 13, fontWeight: 800, margin: '18px 0 10px', color: 'var(--black)', textTransform: 'uppercase', letterSpacing: '.05em' }}>Sort by</p>
+                <div style={{ display: 'flex', flexWrap: 'wrap', gap: 7 }}>
+                  <button className="dp-chip" data-on={sort === 'best' ? 1 : 0} onClick={() => setSort('best')}>Recommended</button>
+                  {hasMatchData && <button className="dp-chip" data-on={sort === 'match' ? 1 : 0} onClick={() => setSort('match')}>Best match</button>}
+                  {hasNewData && <button className="dp-chip" data-on={sort === 'new' ? 1 : 0} onClick={() => setSort('new')}>Newest</button>}
+                </div>
+                <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: 18 }}>
+                  <button className="dp-chip" onClick={clearAll}>Reset all</button>
+                  <button className="dp-btn dp-dark" style={{ padding: '8px 18px', borderRadius: 999, fontSize: 13 }} onClick={() => setPop(false)}>Done</button>
+                </div>
+              </div>
+            )}
+          </div>
+        </header>
+
+        <div className="dp-enter" style={{ '--d': '.1s', marginBottom: 24 }}>
+          <div className="dp-bar" ref={barRef} role="tablist" aria-label="Filter profiles">
+            <span className="dp-ind" style={{ left: ind.left, width: ind.width }} />
+            {FILTERS.map((f) => {
+              const enabled = status !== 'ready' || filterHasData(profiles, f)
+              return (
+                <button key={f} ref={(el) => (btnRefs.current[f] = el)} className="dp-fb" role="tab" aria-selected={filter === f} data-on={filter === f ? 1 : 0}
+                  disabled={!enabled} title={enabled ? undefined : 'Not available for these profiles'} onClick={() => setFilter(f)}>{f}</button>
+              )
+            })}
+          </div>
+        </div>
+
+        {featured?.shared.length > 0 && (
+          <div key={featured.id} className="dp-enter" style={{ '--d': '.15s', display: 'flex', alignItems: 'center', gap: 14, flexWrap: 'wrap', marginBottom: 24, padding: '14px 18px', borderRadius: 20, background: 'var(--red-lt)', border: '1px solid #fecdd3' }}>
+            <Sparkles size={18} style={{ color: 'var(--red)' }} />
+            <p style={{ fontSize: 14, fontWeight: 700, color: 'var(--black)' }}>You and {featured.name.split(' ')[0]} both like</p>
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 7 }}>{featured.shared.map((t) => <span key={t} className="dp-chip" data-on="1">{t}</span>)}</div>
+          </div>
+        )}
+
+        {status === 'loading' && (
+          <div className="dp-grid">
+            <div className="dp-skel" style={{ height: 720, borderRadius: 28 }} />
+            <div className="dp-feed-grid">
+              {[0, 1, 2, 3].map((i) => <div key={i} className="dp-skel" style={{ height: 420, borderRadius: 28 }} />)}
+            </div>
+          </div>
+        )}
+
+        {status === 'error' && (
+          <div style={{ textAlign: 'center', padding: '70px 20px' }}>
+            <AlertCircle size={30} style={{ margin: '0 auto 12px', color: 'var(--red)' }} />
+            <h2 className="dp-serif" style={{ fontSize: 26, fontWeight: 600, color: 'var(--black)' }}>Profiles didn’t load</h2>
+            <p style={{ margin: '8px 0 18px', color: 'var(--ink2)', fontSize: 14.5 }}>Check your connection, then try again.</p>
+            <button className="dp-btn dp-red" style={{ padding: '11px 20px', borderRadius: 999, fontSize: 14 }} onClick={load}><RefreshCw size={15} /> Try again</button>
+          </div>
+        )}
+
+        {status === 'ready' && !featured && (
+          <div style={{ textAlign: 'center', padding: '70px 20px' }}>
+            <Compass size={30} style={{ margin: '0 auto 12px', color: 'var(--red)' }} />
+            <h2 className="dp-serif" style={{ fontSize: 26, fontWeight: 600, color: 'var(--black)' }}>{profiles.length === 0 ? 'You’ve seen everyone for now' : 'No one matches these filters'}</h2>
+            <p style={{ margin: '8px auto 18px', maxWidth: 380, color: 'var(--ink2)', fontSize: 14.5, lineHeight: 1.55 }}>
+              {profiles.length === 0 ? 'New members join often. Check back soon.' : 'Try a different search or clear your filters.'}
+            </p>
+            {filtersActive && profiles.length > 0 && <button className="dp-btn dp-red" style={{ padding: '11px 20px', borderRadius: 999, fontSize: 14 }} onClick={clearAll}>Clear filters</button>}
+          </div>
+        )}
+
+        {status === 'ready' && featured && (
+          <div className="dp-grid">
+            <div>
+              <div className="dp-sticky">
+                <Featured p={featured} liked={liked.has(featured.id)} busy={busy.has(featured.id)} leaving={leaving[featured.id]}
+                  burst={burst.id === featured.id ? burst.n : 0}
+                  onLike={() => act('like', featured)} onPass={() => act('pass', featured)} />
+                <p style={{ marginTop: 14, textAlign: 'center', fontSize: 12, color: 'var(--ink3)' }}>Drag the card sideways to pass or like</p>
+              </div>
+            </div>
+
+            <div className="dp-feed">
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', marginBottom: 18, gap: 12, flexWrap: 'wrap' }}>
+                <h2 className="dp-serif" style={{ fontSize: 24, fontWeight: 600, display: 'flex', alignItems: 'center', gap: 10, color: 'var(--black)' }}><Leaf size={18} style={{ color: 'var(--red)' }} /> People you might connect with</h2>
+                <span style={{ fontSize: 13, color: 'var(--ink3)' }}>{shown.length} of {feed.length}</span>
+              </div>
+
+              {/* 2 columns × 2 rows = 4 cards */}
+              <div className="dp-feed-grid">
+                {shown.map((p, idx) => (
+                  <FeedCard key={p.id} p={p} idx={idx} liked={liked.has(p.id)} busy={busy.has(p.id)} leaving={leaving[p.id]}
+                    onView={() => viewProfile(p)} onLike={() => act('like', p)} onPass={() => act('pass', p)} />
+                ))}
+              </div>
+            </div>
+          </div>
+        )}
+      </div>
+
+      {matchInfo && (
+        <div className="dp-overlay" role="dialog" aria-label="It's a match" onClick={() => setMatchInfo(null)}>
+          <div className="dp-match" onClick={(e) => e.stopPropagation()}>
+            <div style={{ width: 96, height: 96, borderRadius: '50%', margin: '0 auto 18px', padding: 4, background: 'linear-gradient(135deg,var(--red),var(--red-dk))', boxShadow: '0 20px 40px -18px rgba(225,29,72,.5)' }}>
+              {matchInfo.photos[0]
+                ? <img src={matchInfo.photos[0]} alt="" style={{ width: '100%', height: '100%', borderRadius: '50%', objectFit: 'cover', border: '3px solid #fff' }} />
+                : <div style={{ width: '100%', height: '100%', borderRadius: '50%', background: '#fff', display: 'grid', placeItems: 'center', fontWeight: 800, color: 'var(--red)', fontSize: 24 }}>{initials(matchInfo.name)}</div>}
+            </div>
+            <Heart className="dp-pop" size={26} fill="var(--red)" stroke="none" style={{ margin: '0 auto 8px' }} />
+            <h2 className="dp-serif" style={{ fontSize: 28, fontWeight: 600, color: 'var(--black)' }}>It’s a match</h2>
+            <p style={{ margin: '8px 0 22px', fontSize: 14.5, lineHeight: 1.55, color: 'var(--ink2)' }}>You and {matchInfo.name.split(' ')[0]} liked each other. Say hello while it’s fresh.</p>
+            <div style={{ display: 'grid', gap: 10 }}>
+              <Link to={matchInfo.conversationId ? `/messages/${matchInfo.conversationId}` : API.message(matchInfo.id)} className="dp-btn dp-red" style={{ height: 48, borderRadius: 16, fontSize: 14 }}><MessageCircle size={16} /> Send a message</Link>
+              <button className="dp-btn" style={{ height: 48, borderRadius: 16, fontSize: 14 }} onClick={() => setMatchInfo(null)}>Keep discovering</button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {toast && (
+        <div className="dp-toast" data-k={toast.kind} role="status">
+          {toast.kind === 'error' ? <AlertCircle size={15} /> : <Heart size={14} fill="currentColor" stroke="none" />}
+          {toast.text}
+        </div>
+      )}
+
+      <Footer />
     </div>
   )
 }

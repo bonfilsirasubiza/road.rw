@@ -541,9 +541,6 @@ export default function Register() {
     email: '',
     password: '',
     confirmPassword: '',
-    firstName: '',
-    lastName: '',
-    bio: '',
   });
   const [errors, setErrors] = useState({});
   const [step, setStep] = useState(0);
@@ -559,7 +556,7 @@ export default function Register() {
   const usernameCheck = useDebouncedCheck(form.username, USERNAME_RE, '/auth/check-username');
   const emailCheck = useDebouncedCheck(form.email, EMAIL_RE, '/auth/check-email');
   const strength = passwordStrength(form.password);
-  const emailValid = EMAIL_RE.test(form.email.trim());
+  const emailValid = EMAIL_RE.test((form.email ?? '').trim());
 
   const goNext = () => { if (!lastSlide) setSlide((n) => n + 1); };
 
@@ -616,15 +613,6 @@ export default function Register() {
       if (!pq.valid) e.password = pq.message;
       if (form.confirmPassword !== form.password) e.confirmPassword = 'Passwords do not match';
     }
-    if (index === 2) {
-      const nameRe = /^[A-Za-z\u00C0-\u024F][A-Za-z\u00C0-\u024F' -]{1,49}$/;
-      const first = form.firstName.trim();
-      const last = form.lastName.trim();
-      if (!first) e.firstName = 'First name is required';
-      else if (!nameRe.test(first)) e.firstName = 'Enter a valid first name';
-      if (!last) e.lastName = 'Last name is required';
-      else if (!nameRe.test(last)) e.lastName = 'Enter a valid last name';
-    }
     return e;
   };
 
@@ -669,14 +657,13 @@ export default function Register() {
 
     setStatus('loading');
     try {
-      const displayName = `${form.firstName.trim()} ${form.lastName.trim()}`.trim();
+const displayName = '';
       const { data } = await api.post('/auth/register', {
-        username: form.username.trim(),
-        email: form.email.trim(),
+        username: (form.username ?? '').trim(),
+        email: (form.email ?? '').trim(),
         password: form.password,
         confirmPassword: form.confirmPassword,
         displayName,
-        bio: form.bio.trim() || undefined,
         accountType: 'INDIVIDUAL',
       });
       if (!mountedRef.current) return;
@@ -690,7 +677,7 @@ export default function Register() {
       setStatus('success');
       setMessage('Account created! Sending you to verify your email...');
       redirectTimer.current = window.setTimeout(() => {
-        navigate(`/verify-email?email=${encodeURIComponent(form.email.trim())}&sent=1`);
+        navigate(`/verify-email?email=${encodeURIComponent((form.email ?? '').trim())}&sent=1`);
       }, SUCCESS_REDIRECT_MS);
     } catch (err) {
       if (!mountedRef.current) return;
@@ -908,37 +895,8 @@ export default function Register() {
                 </>
               )}
 
-              {step === 2 && (
+{step === 2 && (
                 <>
-                  <LoginField
-                    id="reg-firstName" label="First Name" icon={UserIcon}
-                    name="firstName" autoComplete="given-name" placeholder="Your first name"
-                    value={form.firstName} disabled={busy} error={errors.firstName}
-                    onChange={(ev) => { update(ev); clearFieldError('firstName'); }}
-                  />
-                  <LoginField
-                    id="reg-lastName" label="Last Name" icon={UserIcon}
-                    name="lastName" autoComplete="family-name" placeholder="Your last name"
-                    value={form.lastName} disabled={busy} error={errors.lastName}
-                    onChange={(ev) => { update(ev); clearFieldError('lastName'); }}
-                  />
-                  <div>
-                    <label className="lg-label" htmlFor="reg-bio">Short Bio</label>
-                    <div className="lg-field" style={{ height: 'auto', padding: '12px 14px' }}>
-                      <textarea
-                        id="reg-bio"
-                        name="bio"
-                        placeholder="Tell us a little about yourself..."
-                        value={form.bio}
-                        disabled={busy}
-                        onChange={(ev) => update(ev)}
-                        rows={3}
-                        className="w-full bg-transparent border-0 outline-none resize-none text-sm"
-                        style={{ font: '500 1rem Inter, sans-serif' }}
-                      />
-                    </div>
-                  </div>
-
                   <div className="lg-review" style={{ marginTop: 12 }}>
                     <div className="row"><dt>Username</dt><dd>{form.username}</dd></div>
                     <div className="row"><dt>Email</dt><dd>{form.email}</dd></div>
