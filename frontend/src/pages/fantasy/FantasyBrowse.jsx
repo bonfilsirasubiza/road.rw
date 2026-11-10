@@ -1,0 +1,219 @@
+import { useEffect, useMemo, useState } from 'react'
+import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
+import { Search, SlidersHorizontal, Sparkles } from 'lucide-react'
+import { Skeleton, EmptyState, ErrorState, Button, Badge } from '../../components/ui'
+import ExperienceCard from './ExperienceCard'
+import { browseExperiences, listCategories, listSaved, saveExperience, unsaveExperience } from '../../api/fantasy'
+import { useToast } from '../../context/ToastContext'
+import { PARTICIPATION_LABELS } from './labels'
+
+/**
+ * Browse + search for the Fantasy Centre. Drives its filters from real backend
+ * parameters only (search text, category, city, participation) so no control on
+ * this page is decorative.
+ */
+export default function FantasyBrowse() {
+  const { slug } = useParams()
+  const [params, setParams] = useSearchParams()
+  const navigate = useNavigate()
+  const toast = useToast()
+
+  const qParam = params.get('q') || ''
+  const [q, setQ] = useState(qParam)
+  const [city, setCity] = useState('')
+  const [participation, setParticipation] = useState('')
+  const [categories, setCategories] = useState([])
+  const [page, setPage] = useState(0)
+  const [result, setResult] = useState({ content: [], totalElements: 0, totalPages: 0 })
+  const [savedIds, setSavedIds] = useState(new Set())
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState(null)
+
+  const category = useMemo(
+    () => categories.find((c) => c.slug === slug) || null,
+    [categories, slug],
+  )
+  const categoryId = category?.id ?? params.get('category') ?? null
+
+  useEffect(() => {
+    listCategories().then(setCategories).catch(() => {})
+  }, [])
+
+  useEffect(() => {
+    setQ(qParam)
+  }, [qParam])
+
+  useEffect(() => {
+    let active = true
+    setLoading(true)
+    setError(null)
+    const numericId = categoryId && !Number.isNaN(Number(categoryId)) ? Number(categoryId) : null
+    Promise.all([
+      browseExperiences({
+        categoryId: numericId,
+        q: qParam || undefined,
+        city: city || undefined,
+        participation: participation || undefined,
+        page,
+        size: 12,
+      }),
+      listSaved().catch(() => []),
+    ])
+      .then(([data, saved]) => {
+        if (!active) return
+        setResult({ content: data?.content || [], totalElements: data?.totalElements || 0, totalPages: data?.totalPages || 0 })
+        setSavedIds(new Set((saved || []).map((s) => s.id)))
+      })
+      .catch((e) => active && setError(e))
+      .finally(() => active && setLoading(false))
+    return () => {
+      active = false
+    }
+  }, [categoryId, qParam, city, participation, page])
+
+  const onToggleSave = async (exp) => {
+    try {
+      if (savedIds.has(exp.id)) {
+        await unsaveExperience(exp.id)
+        setSavedIds((prev) => {
+          const next = new Set(prev)
+          next.delete(exp.id)
+          return next
+        })
+        toast.success('Removed from saved')
+      } else {
+        await saveExperience(exp.id)
+        setSavedIds((prev) => new Set(prev).add(exp.id))
+        toast.success('Saved')
+      }
+    } catch (e) {
+      toast.error(e?.message || 'Could not update saved ideas')
+    }
+  }
+
+  const submit = (e) => {
+    e.preventDefault()
+    setPage(0)
+    const next = new URLSearchParams(params)
+    if (q.trim()) next.set('q', q.trim())
+    else next.delete('q')
+    setParams(next, { replace: true })
+  }
+
+  const withSaved = result.content.map((e) => (savedIds.has(e.id) ? { ...e, saved: true } : e))
+
+  return (
+    <div className="mx-auto w-full max-w-6xl px-1 py-4 sm:py-6">
+      <header className="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h1 className="text-2xl font-extrabold text-heading sm:text-3xl">
+            {category ? category.name : qParam ? `Results for “${qParam}”` : 'All ideas'}
+          </h1>
+          {category?.description && (
+            <p className="mt-1 max-w-2xl text-sm text-slate-500 dark:text-slate-400">{category.description}</p>
+          )}
+          {category?.requiresAdultGate && (
+            <Badge tone="warning" className="mt-2">Adults only · opt-in required</Badge>
+          )}
+        </div>
+        <Button onClick={() => navigate('/fantasy/new')} className="rounded-full">
+          Create an idea
+        </Button>
+      </header>
+
+      {/* Search + real filters */}
+      <div className="mt-4 flex flex-wrap items-center gap-2">
+        <form onSubmit={submit} className="relative min-w-[220px] flex-1" role="search">
+          <Search size={16} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" aria-hidden="true" />
+          <input
+            type="search"
+            value={q}
+            onChange={(e) => setQ(e.target.value)}
+            placeholder="Search…"
+            aria-label="Search ideas"
+            className="h-10 w-full rounded-full border border-line bg-white pl-9 pr-3 text-sm outline-none focus:border-brand-400 focus:ring-2 focus:ring-brand-200 dark:bg-portal-surface-dark"
+          />
+        </form>
+        <label className="inline-flex items-center gap-1.5 text-sm text-slate-600 dark:text-slate-300">
+          <SlidersHorizontal size={15} aria-hidden="true" />
+          <span className="sr-only">City</span>
+          <input
+            value={city}
+            onChange={(e) => {
+              setCity(e.target.value)
+              setPage(0)
+            }}
+            placeholder="City"
+            className="h-10 w-32 rounded-full border border-line bg-white px-3 text-sm outline-none focus:border-brand-400 dark:bg-portal-surface-dark"
+          />
+        </label>
+        <label className="text-sm text-slate-600 dark:text-slate-300">
+          <span className="sr-only">Participation type</span>
+          <select
+            value={participation}
+            onChange={(e) => {
+              setParticipation(e.target.value)
+              setPage(0)
+            }}
+            className="h-10 rounded-full border border-line bg-white px-3 text-sm outline-none focus:border-brand-400 dark:bg-portal-surface-dark"
+          >
+            <option value="">Any group size</option>
+            {Object.entries(PARTICIPATION_LABELS).map(([k, v]) => (
+              <option key={k} value={k}>
+                {v}
+              </option>
+            ))}
+          </select>
+        </label>
+      </div>
+
+      {/* Results */}
+      <div className="mt-5">
+        {loading ? (
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {[...Array(6)].map((_, i) => (
+              <Skeleton key={i} className="h-56 rounded-portal-card" />
+            ))}
+          </div>
+        ) : error ? (
+          <ErrorState title="Could not load ideas" onRetry={() => setPage((p) => p)} />
+        ) : withSaved.length === 0 ? (
+          <EmptyState
+            icon={Sparkles}
+            title="No ideas here yet"
+            description="Try a different search, or create the first one in this category."
+            action={<Button onClick={() => navigate('/fantasy/new')}>Create an idea</Button>}
+          />
+        ) : (
+          <>
+            <p className="mb-3 text-sm text-slate-500 dark:text-slate-400">
+              {result.totalElements} idea{result.totalElements === 1 ? '' : 's'}
+            </p>
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              {withSaved.map((e) => (
+                <ExperienceCard key={e.id} exp={e} onSave={onToggleSave} />
+              ))}
+            </div>
+            {result.totalPages > 1 && (
+              <div className="mt-6 flex items-center justify-center gap-2">
+                <Button variant="ghost" disabled={page === 0} onClick={() => setPage((p) => Math.max(0, p - 1))}>
+                  Previous
+                </Button>
+                <span className="text-sm text-slate-500">
+                  Page {page + 1} of {result.totalPages}
+                </span>
+                <Button
+                  variant="ghost"
+                  disabled={page + 1 >= result.totalPages}
+                  onClick={() => setPage((p) => p + 1)}
+                >
+                  Next
+                </Button>
+              </div>
+            )}
+          </>
+        )}
+      </div>
+    </div>
+  )
+}

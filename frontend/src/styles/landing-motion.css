@@ -1,0 +1,1686 @@
+﻿/* ============================================================================
+   LANDING MOTION + ROSE LIGHT THEME
+   ----------------------------------------------------------------------------
+   Imported by Landing.jsx only. Every rule here is scoped under `.rnet-landing`
+   (or to the fixed background/progress layers the landing page owns), so no
+   other route can be affected by this file.
+
+   Contents
+     1.  Rose light tokens
+2.  Background layers (gradient, waves, orbs, canvases, vignette)
+     3.  Glass surfaces
+     3b. Card hover: lift, rim light, icon pop
+     4.  Reveal engine (`data-animate` / `data-animate-stagger`)
+     5.  Intro loader
+     6.  Hero load sequence (word blur reveal)
+     6a. Hero photo slideshow
+     6b. Trust marquee
+     7.  Navbar load-in + scroll shrink
+     8.  Scroll progress bar
+     9.  Card tilt + cursor sheen
+     9b. Card hover: lift, rim light, icon pop
+     10. Buttons: shine sweep, press, ripple
+     11. Animated link underlines
+     12. Floating section cards
+     13. Reduced motion
+     14. Backdrop-filter fallback
+     15. Mobile tuning
+
+   Composition note, and the reason this file is shaped the way it is: reveals
+   use the `translate` / `scale` / `rotate` *individual* transform properties,
+   never the `transform` shorthand. Tilt writes `transform` on the same cards, so
+   an entrance that used the shorthand would erase the tilt on arrival (or vice
+   versa). Separate properties compose; the shorthand does not.
+   ========================================================================= */
+
+/* ---------------------------------------------------------------
+   1. Rose light tokens
+   --------------------------------------------------------------- */
+
+/* The two curves are theme-agnostic and defined globally so that a stray
+   reference outside the landing page still resolves to a real easing rather than
+   dropping the whole transition declaration as invalid. */
+:root {
+  --rnet-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --rnet-ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+}
+
+.rnet-landing {
+  /* White field with warm red accents. Mirrors landingMotion.js COLOR/TIMING. */
+  --rnet-blush: #FFFFFF;
+  --rnet-cream: #FFFFFF;
+  --rnet-rose-50: #FFF1F2;
+  --rnet-rose-100: #FFE4E6;
+  --rnet-rose-200: #FECDD3;
+  --rnet-rose-300: #FDA4AF;
+  --rnet-rose-400: #FB7185;
+  --rnet-rose-500: #F43F5E;
+  --rnet-rose-600: #D92638;
+  --rnet-rose-700: #B71C2C;
+  /* Headings/primary copy and body copy. High-contrast black headings and
+     charcoal body per the global palette; both clear AA against the lightest
+     and darkest stops of the animated background and the glass stack. */
+  --rnet-plum: #000000;
+  --rnet-plum-soft: #1F2937;
+
+  /* Glass stack. Three weights so a page can nest surfaces and still read. */
+  --rnet-glass-thin: rgba(255, 255, 255, 0.44);
+  --rnet-glass: rgba(255, 255, 255, 0.62);
+  --rnet-glass-strong: rgba(255, 255, 255, 0.78);
+  --rnet-glass-rim: rgba(255, 255, 255, 0.72);
+  --rnet-glass-line: rgba(190, 18, 60, 0.1);
+  --rnet-glass-line-lit: rgba(190, 18, 60, 0.26);
+  --rnet-glass-shadow: 0 10px 40px -18px rgba(88, 28, 44, 0.42);
+  --rnet-glass-shadow-lit: 0 22px 60px -22px rgba(88, 28, 44, 0.5);
+  --rnet-blur: 22px;
+
+  color: var(--rnet-plum);
+}
+
+/* `bg-white` and friends resolve through these tokens globally (see index.css),
+   so overriding them here re-skins every existing card on the landing page
+   without touching a single component. */
+.rnet-landing {
+  --rd-fill: var(--rnet-glass);
+  --rd-fill-strong: var(--rnet-glass-strong);
+  --rd-fill-soft: var(--rnet-glass-thin);
+}
+
+/* Warm copy colours for the rose field. Namespaced so they cannot collide with
+   the global `text-plum` / `text-mauve` utilities used by every other page. */
+.rnet-text-plum { color: var(--rnet-plum); }
+.rnet-text-plum-soft { color: var(--rnet-plum-soft); }
+.hover\:rnet-text-plum:hover { color: var(--rnet-plum); }
+
+/* The page wrapper owns the content layer. The fixed background sits at z 0 and
+   must never intercept input. */
+.rnet-landing {
+  position: relative;
+  z-index: 1;
+  isolation: isolate;
+}
+
+/* ---------------------------------------------------------------
+   2. Background layers
+   --------------------------------------------------------------- */
+.rnet-bg {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+  /* Own its own stacking and paint budget â€” nothing here should ever trigger
+     layout or repaint outside its own box. */
+  contain: strict;
+  background: var(--rnet-blush);
+  user-select: none;
+}
+
+/* Drifting aurora. Two counter-moving radial fields read as one slow wash of
+   light; a single gradient reads as flat wallpaper.
+
+   The two gradients are wrapped in `.rnet-bg__aurora` rather than parallaxed
+   directly. Each gradient animates `transform` in its own keyframes, and a CSS
+   animation beats a normal declaration on the same property â€” so a parallax
+   transform written on the gradient itself would simply be ignored. Parallaxing
+   the parent composes with the child animation instead of fighting it. */
+.rnet-bg__aurora {
+  position: absolute;
+  inset: 0;
+  will-change: transform;
+}
+
+.rnet-bg__gradient {
+  position: absolute;
+  inset: -25%;
+  background:
+    radial-gradient(48% 42% at 18% 12%, rgba(253, 164, 175, 0.55) 0%, rgba(253, 164, 175, 0) 68%),
+    radial-gradient(42% 38% at 84% 22%, rgba(254, 205, 211, 0.62) 0%, rgba(254, 205, 211, 0) 70%),
+    radial-gradient(60% 50% at 50% 100%, rgba(255, 228, 230, 0.75) 0%, rgba(255, 228, 230, 0) 72%);
+  background-size: 140% 140%, 130% 130%, 160% 160%;
+  animation: rnet-drift-a 34s var(--rnet-ease-in-out) infinite alternate;
+  will-change: transform;
+}
+.rnet-bg__gradient--alt {
+  background:
+    radial-gradient(40% 36% at 78% 76%, rgba(244, 114, 132, 0.32) 0%, rgba(244, 114, 132, 0) 70%),
+    radial-gradient(46% 40% at 12% 84%, rgba(253, 186, 193, 0.42) 0%, rgba(253, 186, 193, 0) 72%);
+  background-size: 120% 120%, 145% 145%;
+  animation-duration: 46s;
+  animation-direction: alternate-reverse;
+  opacity: 0.85;
+}
+
+/* Waves: three wide, very soft sine bands sliding sideways. Rendered as skewed
+   radial fills rather than SVG so the whole layer is one composited node.
+
+   Vertical inset is deliberately deeper than the parallax travel below, so the
+   band never uncovers an edge of its own box while the page scrolls. */
+.rnet-bg__waves {
+  position: absolute;
+  inset: -20% -30%;
+  will-change: transform;
+}
+.rnet-bg__wave {
+  position: absolute;
+  left: -30%;
+  right: -30%;
+  height: 42%;
+  border-radius: 50% 50% 48% 52% / 64% 68% 32% 36%;
+  filter: blur(30px);
+  opacity: 0.16;
+  will-change: transform;
+}
+.rnet-bg__wave--1 {
+  top: 6%;
+  background: radial-gradient(50% 100% at 30% 50%, rgba(251, 113, 133, 0.36), rgba(251, 113, 133, 0) 72%);
+  animation: rnet-wave 26s ease-in-out infinite alternate;
+}
+.rnet-bg__wave--2 {
+  top: 34%;
+  background: radial-gradient(46% 100% at 68% 50%, rgba(244, 114, 132, 0.3), rgba(244, 114, 132, 0) 74%);
+  animation: rnet-wave 33s ease-in-out infinite alternate-reverse;
+}
+.rnet-bg__wave--3 {
+  top: 62%;
+  background: radial-gradient(52% 100% at 44% 50%, rgba(254, 205, 211, 0.55), rgba(254, 205, 211, 0) 72%);
+  animation: rnet-wave 40s ease-in-out infinite alternate;
+}
+
+/* Orbs: heavily blurred glow blobs on long, mutually prime periods so they never
+   pulse in sync with each other or with the waves. Oversized vertically for the
+   same reason as the waves â€” the scroll parallax below needs headroom. */
+.rnet-bg__orbs {
+  position: absolute;
+  inset: -26% 0;
+  will-change: transform;
+}
+.rnet-bg__orb {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(64px);
+  will-change: transform;
+}
+.rnet-bg__orb--1 {
+  width: 34vmax;
+  height: 34vmax;
+  top: -8vmax;
+  left: -6vmax;
+  background: radial-gradient(circle, rgba(251, 113, 133, 0.22), rgba(251, 113, 133, 0) 70%);
+  animation: rnet-orb-a 29s ease-in-out infinite alternate;
+}
+.rnet-bg__orb--2 {
+  width: 28vmax;
+  height: 28vmax;
+  top: 18vmax;
+  right: -8vmax;
+  background: radial-gradient(circle, rgba(253, 186, 193, 0.22), rgba(253, 186, 193, 0) 70%);
+  animation: rnet-orb-b 37s ease-in-out infinite alternate;
+}
+.rnet-bg__orb--3 {
+  width: 24vmax;
+  height: 24vmax;
+  bottom: -6vmax;
+  left: 12vmax;
+  background: radial-gradient(circle, rgba(254, 205, 211, 0.26), rgba(254, 205, 211, 0) 70%);
+  animation: rnet-orb-c 43s ease-in-out infinite alternate;
+}
+.rnet-bg__orb--4 {
+  width: 18vmax;
+  height: 18vmax;
+  bottom: 12vmax;
+  right: 16vmax;
+  background: radial-gradient(circle, rgba(244, 114, 132, 0.16), rgba(244, 114, 132, 0) 72%);
+  animation: rnet-orb-a 31s ease-in-out infinite alternate-reverse;
+}
+
+/* Heart / sparkle layers. The per-layer blur is static â€” declared once, never
+   animated â€” so the depth-of-field costs nothing per frame. */
+.rnet-bg__layer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.rnet-bg__layer--back {
+  filter: blur(5px);
+  opacity: 0.22;
+}
+.rnet-bg__layer--mid {
+  filter: blur(2px);
+  opacity: 0.38;
+}
+.rnet-bg__layer--front {
+  filter: none;
+  opacity: 0.48;
+}
+
+/* Centre-weighted scrim: keeps body copy above the contrast threshold without
+   dimming the corners where the motion lives. */
+.rnet-bg__hero-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  z-index: -2;
+  pointer-events: none;
+  user-select: none;
+  filter: saturate(1.05) contrast(1.05);
+  transform: scale(1.0);
+}
+
+.rnet-bg__vignette {
+  display: none;
+}
+
+/* Page-wide scroll depth.
+
+   The hero already drifts against the scroll (`--rd-par`, see HeroSection). The
+   background used to be the one thing that stayed frozen while everything else
+   moved, which made the motion read as "a hero effect" rather than "a page".
+
+   This extends the same gesture to every background layer for the whole
+   document. `--rd-par` is a -1..1 scroll progress written once per scroll frame
+   by `useScrollParallax`, so this costs one custom-property write and three
+   composited transforms â€” no per-frame React state, no layout.
+
+   Depths are ordered like the layer stack: aurora furthest, orbs nearest. The
+   gradient of travel is what sells it â€” if these moved in lockstep the whole
+   field would read as one rigid sheet sliding past the window. */
+.rnet-landing .rnet-bg__aurora {
+  transform: translate3d(0, calc(var(--rd-par, 0) * 70px), 0);
+}
+.rnet-landing .rnet-bg__waves {
+  transform: translate3d(0, calc(var(--rd-par, 0) * 118px), 0);
+}
+.rnet-landing .rnet-bg__orbs {
+  transform: translate3d(0, calc(var(--rd-par, 0) * 164px), 0);
+}
+
+/* Reduced motion: `useScrollParallax` returns early so `--rd-par` is never
+   written, and the `var(..., 0)` fallback already resolves to no movement.
+   Pinned explicitly as well, so the depth cannot reappear if the variable is
+   ever set by something else. */
+@media (prefers-reduced-motion: reduce) {
+  .rnet-landing .rnet-bg__aurora,
+  .rnet-landing .rnet-bg__waves,
+  .rnet-landing .rnet-bg__orbs {
+    transform: none;
+  }
+}
+
+@keyframes rnet-drift-a {
+  from { transform: translate3d(-3%, -2%, 0) scale(1); }
+  to   { transform: translate3d(4%, 3%, 0) scale(1.08); }
+}
+@keyframes rnet-wave {
+  from { transform: translate3d(-6%, 0, 0) skewY(-3deg) scale(1); }
+  to   { transform: translate3d(7%, 2%, 0) skewY(3deg) scale(1.06); }
+}
+@keyframes rnet-orb-a {
+  from { transform: translate3d(0, 0, 0) scale(1); }
+  to   { transform: translate3d(6vmax, 5vmax, 0) scale(1.14); }
+}
+@keyframes rnet-orb-b {
+  from { transform: translate3d(0, 0, 0) scale(1.08); }
+  to   { transform: translate3d(-7vmax, 6vmax, 0) scale(0.94); }
+}
+@keyframes rnet-orb-c {
+  from { transform: translate3d(0, 0, 0) scale(0.96); }
+  to   { transform: translate3d(5vmax, -6vmax, 0) scale(1.12); }
+}
+
+/* ---------------------------------------------------------------
+   3. Glass surfaces
+   --------------------------------------------------------------- */
+.rnet-landing .rnet-glass {
+  background: var(--rnet-glass);
+  backdrop-filter: blur(var(--rnet-blur)) saturate(1.35);
+  -webkit-backdrop-filter: blur(var(--rnet-blur)) saturate(1.35);
+  border: 1px solid var(--rnet-glass-rim);
+  box-shadow: var(--rnet-glass-shadow), inset 0 1px 0 rgba(255, 255, 255, 0.85);
+}
+
+/* The one-stop highlight along a rim is what sells "glass" more than the blur:
+   it gives the surface a lit edge instead of a flat pane. */
+.rnet-landing .rnet-glass::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  background: linear-gradient(140deg, rgba(255, 255, 255, 0.9), rgba(255, 255, 255, 0) 38%, rgba(255, 255, 255, 0) 62%, rgba(255, 255, 255, 0.55));
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+}
+
+.rnet-landing .rnet-glass-strong {
+  background: var(--rnet-glass-strong);
+  backdrop-filter: blur(26px) saturate(1.4);
+  -webkit-backdrop-filter: blur(26px) saturate(1.4);
+}
+
+/* Card surface: glass + hover response + entrance transition in one.
+   Scoped to `.rnet-landing` so the same markup keeps its `glass-card` look on
+   every other route â€” the landing variant simply outranks it on specificity
+   (0,2,0 against 0,1,0). Covering `.glass-card` rather than a new class means
+   every card in every landing section picks this up without being touched. */
+.rnet-landing .glass-card {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.78), rgba(255, 255, 255, 0.46)),
+    var(--rnet-glass);
+  backdrop-filter: blur(var(--rnet-blur)) saturate(1.3);
+  -webkit-backdrop-filter: blur(var(--rnet-blur)) saturate(1.3);
+  border-color: var(--rnet-glass-rim);
+  box-shadow: var(--rnet-glass-shadow), inset 0 1px 0 rgba(255, 255, 255, 0.82);
+}
+.rnet-landing .glass-card::before {
+  content: '';
+  position: absolute;
+  inset: 1px;
+  border-radius: inherit;
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.7) 0%, rgba(255, 255, 255, 0.05) 32%, rgba(255, 255, 255, 0.12) 70%, rgba(255, 255, 255, 0) 100%);
+  pointer-events: none;
+  z-index: 0;
+}
+.rnet-landing .glass-card > * {
+  position: relative;
+  z-index: 1;
+}
+.rnet-landing .glass-card:hover {
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.86), rgba(255, 255, 255, 0.56)),
+    var(--rnet-glass-strong);
+  border-color: var(--rnet-glass-line-lit);
+  box-shadow: var(--rnet-glass-shadow-lit), inset 0 1px 0 rgba(255, 255, 255, 0.92);
+}
+
+/* Standalone landing cards that are not part of the shared grid system (the
+   stat tiles and the closing CTA). */
+.rnet-landing .rnet-card {
+  position: relative;
+  overflow: hidden;
+  background: var(--rnet-glass);
+  backdrop-filter: blur(var(--rnet-blur)) saturate(1.3);
+  -webkit-backdrop-filter: blur(var(--rnet-blur)) saturate(1.3);
+  border: 1px solid var(--rnet-glass-rim);
+  border-radius: 20px;
+  box-shadow: var(--rnet-glass-shadow), inset 0 1px 0 rgba(255, 255, 255, 0.8);
+  transition:
+    background 0.4s var(--rnet-ease),
+    border-color 0.4s var(--rnet-ease),
+    box-shadow 0.4s var(--rnet-ease),
+    transform 0.55s var(--rnet-ease);
+}
+.rnet-landing .rnet-card:hover {
+  background: var(--rnet-glass-strong);
+  border-color: var(--rnet-glass-line-lit);
+  box-shadow: var(--rnet-glass-shadow-lit), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+}
+
+/* Sections need breathing room from the moving field behind them. */
+.rnet-section {
+  position: relative;
+  padding-top: 5.5rem;
+  padding-bottom: 5.5rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.18);
+}
+.rnet-section + .rnet-section {
+  padding-top: 4.5rem;
+}
+
+/* ---------------------------------------------------------------
+   3b. Card interaction: hover, lift, glow
+   ---------------------------------------------------------------
+   The cards on this page are already glass and already tilt (see 9. Card tilt +
+   cursor sheen). What they were missing was any *reaction* while hovered beyond
+   the 1px border and the shadow step.
+
+   Three additions, all scoped to `.rnet-landing` so no other route is touched:
+
+   1. Lift. A real translate on hover, layered on the tilt's own transform via a
+      CSS variable rather than by rewriting `transform`, so the two compose.
+   2. Rim light. A 1px inset ring that lights up on hover â€” the glass equivalent
+      of an edge catching light, which is what stops a translucent card from
+      looking like a hole in the background when it is hovered.
+   3. Sheen. A soft highlight that tracks the cursor via `--rnet-glow-x/y`,
+      already written by useCardTilt. Reused here rather than adding a second
+      pointer listener.
+
+   `overflow: hidden` is on `.rnet-card` already, so the sheen cannot escape the
+   radius. That is also why the ring is drawn with `inset 0` box-shadow rather
+   than an outline: an outline does not follow `border-radius` consistently and
+   would square off the corners.
+
+   Pointer-only by `:hover`, so touch never triggers a sticky hover state. */
+/* The hover lift, rim light and icon pop for these surfaces live in 9b, after
+   the tilt rules â€” they have to, because `.rnet-landing .glass-card.glass-card`
+   there carries higher specificity and wins on source order otherwise. */
+
+/* ---------------------------------------------------------------
+   4. Reveal engine
+   ---------------------------------------------------------------
+   Progressive enhancement is enforced here, and it takes two independent locks
+   because either one on its own can strand content.
+
+   Lock 1 â€” `html.rnet-motion-ready`: a class dataReveal.js adds at the moment it
+   starts observing. No JS -> no class -> nothing is hidden -> the page is fully
+   readable with animation switched off entirely.
+
+   Lock 2 â€” `.rnet-anim` on the element itself, added only to nodes the engine
+   has claimed and will actually animate. This is what makes late arrivals safe:
+   the landing page fills in asynchronously (moments, events, hubs, super-admin
+   copy all mount after the first render), and those elements would otherwise sit
+   at `opacity: 0` with nothing left to reveal them. An element nobody claimed is
+   never hidden in the first place.
+
+   The `.rnet-landing` ancestor is a third guard. Landing.jsx mounts the engine on
+   every marketing route (they share one component), so without this qualifier the
+   attributes would hide content on /about too â€” with no rose palette or glass
+   behind them to reveal it into.
+   --------------------------------------------------------------- */
+.rnet-motion-ready .rnet-landing [data-animate].rnet-anim {
+  opacity: 0;
+  translate: 0 28px;
+  transition:
+    opacity 0.8s var(--rnet-ease),
+    translate 0.8s var(--rnet-ease),
+    scale 0.8s var(--rnet-ease);
+  transition-delay: var(--rnet-delay, 0ms);
+}
+.rnet-motion-ready .rnet-landing [data-animate='fade-down'].rnet-anim { translate: 0 -28px; }
+.rnet-motion-ready .rnet-landing [data-animate='fade-left'].rnet-anim { translate: -34px 0; }
+.rnet-motion-ready .rnet-landing [data-animate='fade-right'].rnet-anim { translate: 34px 0; }
+.rnet-motion-ready .rnet-landing [data-animate='zoom-in'].rnet-anim { scale: 0.92; }
+.rnet-motion-ready .rnet-landing [data-animate='fade'].rnet-anim { translate: 0 0; }
+/* Blur is the hero's signature move: heavy, slow, and unmistakable. Only this
+   variant carries a filter, and it drops the filter once in place â€” leaving a
+   permanent blur on live text is a rendering cost with no upside. */
+.rnet-motion-ready .rnet-landing [data-animate='blur-in'].rnet-anim {
+  translate: 0 24px;
+  filter: blur(14px);
+  transition:
+    opacity 0.9s var(--rnet-ease),
+    translate 0.9s var(--rnet-ease),
+    filter 0.9s var(--rnet-ease);
+}
+
+.rnet-motion-ready .rnet-landing [data-animate].is-in {
+  opacity: 1;
+  translate: 0 0;
+  scale: 1;
+}
+.rnet-motion-ready .rnet-landing [data-animate='blur-in'].is-in { filter: blur(0); }
+
+/* Staggered groups: one observer callback for the whole container. Each child
+   carries `--rnet-stagger-i`, written once at init in dataReveal.js. */
+.rnet-motion-ready .rnet-landing [data-animate-stagger].rnet-anim > * {
+  opacity: 0;
+  translate: 0 26px;
+  transition:
+    opacity 0.75s var(--rnet-ease),
+    translate 0.75s var(--rnet-ease);
+  transition-delay: calc(var(--rnet-stagger-i, 0) * var(--rnet-stagger-step, 100ms));
+}
+.rnet-motion-ready .rnet-landing [data-animate-stagger].is-in > * {
+  opacity: 1;
+  translate: 0 0;
+}
+
+/* ---------------------------------------------------------------
+   5. Intro loader
+   --------------------------------------------------------------- */
+.rnet-loader {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  display: grid;
+  place-items: center;
+  background: linear-gradient(160deg, #fff8f7 0%, var(--rnet-rose-100) 48%, #ffe9ec 100%);
+  opacity: 1;
+  visibility: visible;
+  transition:
+    opacity 0.7s var(--rnet-ease),
+    visibility 0.7s step-end;
+}
+.rnet-loader.is-done {
+  opacity: 0;
+  visibility: hidden;
+  /* After the fade the loader is inert; keeping it out of the way means it can
+     never swallow a click on the page underneath. */
+  pointer-events: none;
+}
+.rnet-loader__mark {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  gap: 1.1rem;
+}
+/* A faint preview grid behind the mark: the loading screen reads as a page
+   coming together (rows of members/moments), not a blank rose slab. Pure
+   decoration -- `aria-hidden`, no interaction, no network data. */
+.rnet-loader__grid {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(10rem, 15rem));
+  gap: 0.9rem;
+  align-content: center;
+  justify-content: center;
+  opacity: 0.72;
+  mask-image: linear-gradient(180deg, rgba(0,0,0,0.25), rgba(0,0,0,0.95) 45%, rgba(0,0,0,0));
+  -webkit-mask-image: linear-gradient(180deg, rgba(0,0,0,0.25), rgba(0,0,0,0.95) 45%, rgba(0,0,0,0));
+}
+.rnet-loader__card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  padding: 0.75rem;
+  border-radius: 1rem;
+  background: linear-gradient(160deg, rgba(255,255,255,0.7), rgba(255,241,242,0.55));
+  border: 1px solid rgba(190, 18, 60, 0.08);
+  box-shadow: 0 12px 26px -20px rgba(76, 5, 25, 0.35);
+}
+.rnet-loader__pic {
+  height: 4.25rem;
+  border-radius: 0.6rem;
+  background: linear-gradient(100deg, rgba(190,18,60,0.10) 40%, rgba(190,18,60,0.22) 50%, rgba(190,18,60,0.10) 60%);
+  background-size: 200% 100%;
+  animation: rnet-loader-shimmer 1.6s var(--rnet-ease-in-out) infinite;
+}
+.rnet-loader__line {
+  height: 0.5rem;
+  border-radius: 999px;
+  background: rgba(190, 18, 60, 0.12);
+}
+.rnet-loader__line.is-short { width: 45%; }
+.rnet-loader__line.is-long { width: 92%; }
+.rnet-loader__line.is-mid { width: 68%; }
+/* A live number next to the bar: the "not another spinner" cue that the page
+   is actually settling, counted to 100 in step with the intro timeout. */
+.rnet-loader__pct {
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  font-variant-numeric: tabular-nums;
+  color: var(--rnet-plum-soft);
+  animation: rnet-fade-in 0.9s var(--rnet-ease) both;
+}
+@keyframes rnet-loader-shimmer {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+.rnet-loader__heart {
+  width: 3rem;
+  height: 3rem;
+  color: var(--rnet-rose-500);
+  animation: rnet-heart-beat 1.15s var(--rnet-ease-in-out) infinite;
+}
+.rnet-loader__word {
+  font-size: 0.78rem;
+  letter-spacing: 0.42em;
+  text-transform: uppercase;
+  color: var(--rnet-plum-soft);
+  animation: rnet-fade-in 0.9s var(--rnet-ease) both;
+}
+/* A hairline that fills while the page settles. Purely decorative. */
+.rnet-loader__bar {
+  width: 8.5rem;
+  height: 2px;
+  border-radius: 999px;
+  overflow: hidden;
+  background: rgba(190, 18, 60, 0.16);
+}
+.rnet-loader__bar::after {
+  content: '';
+  display: block;
+  width: 45%;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--rnet-rose-400), var(--rnet-rose-600));
+  animation: rnet-loader-sweep 1.1s var(--rnet-ease-in-out) infinite;
+}
+
+@keyframes rnet-heart-beat {
+  0%, 100% { transform: scale(1); }
+  22% { transform: scale(1.18); }
+  38% { transform: scale(0.98); }
+  56% { transform: scale(1.1); }
+}
+@keyframes rnet-fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes rnet-loader-sweep {
+  0% { transform: translateX(-110%); }
+  100% { transform: translateX(320%); }
+}
+
+/* ---------------------------------------------------------------
+   6. Hero load sequence
+   ---------------------------------------------------------------
+   Headline words rise out of their own mask with a blur, one word after another.
+   `data-hero-seq` on the hero lets one rule gate the whole sequence, so a
+   delayed mount or a fast paint cannot reveal words out of order.
+   --------------------------------------------------------------- */
+.rnet-word-mask {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: bottom;
+  padding-bottom: 0.06em;
+  margin-bottom: -0.06em;
+}
+.rnet-word {
+  display: inline-block;
+  opacity: 0;
+  translate: 0 110%;
+  filter: blur(10px);
+  transition:
+    opacity 0.75s var(--rnet-ease),
+    translate 0.85s var(--rnet-ease),
+    filter 0.75s var(--rnet-ease);
+  transition-delay: calc(var(--i, 0) * var(--rnet-word-step, 70ms));
+}
+.rnet-hero-ready .rnet-word {
+  opacity: 1;
+  translate: 0 0;
+  filter: blur(0);
+}
+
+/* Copy, buttons and media follow the headline, offset from it. */
+.rnet-hero-fade {
+  opacity: 0;
+  translate: 0 22px;
+  transition:
+    opacity 0.8s var(--rnet-ease),
+    translate 0.8s var(--rnet-ease);
+  transition-delay: calc(var(--rnet-hero-delay, 0ms));
+}
+.rnet-hero-ready .rnet-hero-fade {
+  opacity: 1;
+  translate: 0 0;
+}
+
+/* The copy column settles into place with a gentle scale. This replaced the
+   media-panel entrance this used to drive, and is kept for the same reason the
+   panel entrance existed: without a settle the headline arrives with nothing
+   behind it and the hero reads as static text on a static background.
+
+   `scale` is an independent property, so this layers on top of the parallax
+   `transform` on the same element instead of replacing it. */
+.rnet-hero-copy {
+  opacity: 0;
+  scale: 0.985;
+  transition:
+    opacity 1s var(--rnet-ease),
+    scale 1.1s var(--rnet-ease);
+}
+.rnet-hero-ready .rnet-hero-copy {
+  opacity: 1;
+  scale: 1;
+}
+
+/* Headline and subcopy are keyed by slide id, so every slide change remounts
+   them. The word cascade only plays on the opening slide (see HeroHeadline);
+   this keyframe swap carries every later transition and doubles as the opening
+   slide's settle once the intro loader has cleared. `both` fill mode holds the
+   end state, so the copy is never left hidden when the animation finishes. */
+@keyframes rnet-slide-swap {
+  from {
+    opacity: 0;
+    translate: 0 18px;
+    filter: blur(6px);
+  }
+  55% {
+    opacity: 1;
+    translate: 0 5px;
+    filter: blur(2px);
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+    filter: blur(0);
+  }
+}
+.rnet-slide-swap {
+  opacity: 0;
+  animation: rnet-slide-swap 0.9s var(--rnet-ease) both;
+  animation-delay: calc(var(--rnet-swap-delay, 0ms));
+  will-change: opacity, translate, filter;
+}
+
+/* ---------------------------------------------------------------
+   5b. Hero copy swap
+   ---------------------------------------------------------------
+   On a slide change the outgoing copy leaves to the left while the incoming
+   copy arrives from the right, over 0.45s. `HeroCopyStage` applies these classes
+   by key; the outgoing block is pinned over the live copy (see the component) so
+   removing it never shifts layout.
+
+   The travel is deliberately small (48px) and the fade short, so the swap reads
+   as one continuous gesture rather than two separate motions. `both` fill mode
+   holds the end state, so the copy is never left hidden if a swap is interrupted
+   by the next slide arriving early. */
+@keyframes rnet-copy-in {
+  from {
+    opacity: 0;
+    translate: 48px 0;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+@keyframes rnet-copy-out {
+  from {
+    opacity: 1;
+    translate: 0 0;
+  }
+  to {
+    opacity: 0;
+    translate: -48px 0;
+  }
+}
+.rnet-copy-in {
+  animation: rnet-copy-in 0.45s var(--rnet-ease) both;
+}
+.rnet-copy-out {
+  animation: rnet-copy-out 0.45s var(--rnet-ease) both;
+}
+
+/* The hero photograph runs at full strength with no white panel over it, so the
+   white copy carries its own dark shadow to stay crisp against the brighter
+   patches of the image. A single soft, wide shadow keeps the halo diffuse and
+   never turns into a hard outline; the copy is never placed on a white box. */
+.rnet-hero-shadow {
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.75), 0 4px 12px rgba(0, 0, 0, 0.45);
+}
+
+/* Landing type pairing. Playfair Display carries display lines and emotional
+   headlines; Plus Jakarta Sans carries paragraph copy, labels and buttons.
+   Loaded in index.html; a system sans is the fallback. */
+.rnet-hero-display {
+  font-family: 'Playfair Display', Georgia, 'Times New Roman', serif;
+  font-weight: 500;
+}
+.rnet-hero-body {
+  font-family: 'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+}
+
+/* ---------------------------------------------------------------
+   5c. Hero promise-card heartbeat
+   ---------------------------------------------------------------
+   The four promise cards float directly on the photograph with no white panel
+   behind them, so they read as part of the image rather than as tiles dropped
+   on top of it. Each card breathes: a soft red glow pulse paired with a tiny
+   1 -> 1.025 scale, staggered 0.4s apart across the row so the set feels alive
+   instead of pulsing in lockstep. The glow lives on its own child layer so the
+   card's hover shadow is free to deepen independently of the loop. */
+.rnet-hcard {
+  animation: rnet-hcard-beat 3.2s var(--rnet-ease-in-out) infinite;
+  animation-delay: var(--rnet-hcard-delay, 0s);
+}
+.rnet-hcard__glow {
+  opacity: 0.5;
+  box-shadow:
+    0 0 0 1px rgba(255, 59, 92, 0.18),
+    0 0 26px 2px rgba(255, 59, 92, 0.2);
+  animation: rnet-hcard-glow 3.2s var(--rnet-ease-in-out) infinite;
+  animation-delay: var(--rnet-hcard-delay, 0s);
+}
+.rnet-hcard__icon {
+  animation: rnet-hcard-pulse 1.6s var(--rnet-ease-in-out) infinite;
+}
+@keyframes rnet-hcard-beat {
+  0%, 100% { scale: 1; }
+  50% { scale: 1.025; }
+}
+@keyframes rnet-hcard-glow {
+  0%, 100% { opacity: 0.4; }
+  50% { opacity: 0.85; }
+}
+@keyframes rnet-hcard-pulse {
+  0%, 100% { scale: 1; }
+  50% { scale: 1.25; }
+}
+
+/* ---------------------------------------------------------------
+   6a. Hero photo slideshow
+   ---------------------------------------------------------------
+   Five local photographs crossfading behind the copy at z-0.
+
+   Three decisions do the work here, and all three exist because the previous
+   version of this hero was an opaque black-scrimmed photo box:
+
+   `mix-blend-mode: luminosity` desaturates each photo to luminance. A full-colour
+   photograph sitting directly behind 3xl plum body copy competes with it for
+   attention no matter how low its opacity is, because hue is a stronger signal
+   than contrast. Removing hue removes the competition: the image becomes a tonal
+   wash and the text stays the loudest thing in the frame.
+
+   The scrim is LIGHT, not black. The headline is #4C0519 (deep plum) on a rose
+   field; the original design inverted to white-on-photo with a black gradient,
+   which is why the hero read as a dark box dropped onto the artwork. A pale rose
+   scrim keeps the copy side above its contrast threshold while leaving the
+   photographs visible underneath.
+
+   The scrim also fades out toward the bottom, so the hearts field below the fold
+   takes over as the photograph dissolves. Without that the hero would end on a
+   hard photographic edge and the two backgrounds would read as unrelated.
+
+   Ken-burns is on `scale`, the independent property, so it composes with the
+   parallax `transform` on `.rnet-hero-media` rather than replacing it. */
+.rnet-hero-media {
+  /* Sits behind the copy and behind the fixed hearts field; never intercepts
+     input, since the hero's own controls sit above it at z-20.
+
+     Negative inset, not `inset: 0`. This node is translated on scroll, and a
+     flush-to-the-edges plate would slide its own top edge into view within the
+     first 26px of travel. Oversizing the box is cheaper than clamping the
+     gesture. */
+  inset: -8% 0;
+  pointer-events: none;
+  /* Half transparent, and that is the load-bearing decision here rather than a
+     stylistic one.
+
+     The hero lives inside Landing's `relative z-10` content wrapper, so anything
+     painted here sits ABOVE the fixed `.rnet-bg` heart field in paint order. Full
+     opacity photographs would therefore hide the hearts for the entire first
+     viewport â€” the one place the field most needs to be seen. Group opacity keeps
+     the field reading through the photos while they still read as photographs.
+
+     The scrim below then decides where the photo survives: ~3% contribution on
+     the copy side (the field and the headline are the point there) and ~32% on the
+     empty right side (which is what keeps that half from reading as a black box).
+     Do not raise this toward 1. */
+  opacity: 1;
+  /* Drifts against the scroll, same gesture as the copy above it but in the
+     opposite direction, so the photograph separates from the headline instead of
+     travelling with it. `--rd-par` is the -1..1 scroll fraction written by
+     useScrollParallax. */
+  transform: translate3d(0, calc(var(--rd-par, 0) * 26px), 0);
+  transition:
+    transform 120ms linear,
+    opacity 1.2s var(--rnet-ease);
+  will-change: transform, opacity;
+}
+.rnet-hero-slide {
+  /* The transition is what crossfades the slides. Scaled past 100% so ken-burns
+     has somewhere to travel without exposing a bare edge. */
+  opacity: 0;
+  scale: 1.06;
+  filter: saturate(1.0) contrast(1.0);
+  mix-blend-mode: normal;
+  transition:
+    opacity 1.2s var(--rnet-ease),
+    scale 7s linear;
+  will-change: opacity, scale;
+}
+.rnet-hero-slide.is-active {
+  opacity: 1;
+  /* Ken-burns: a slow 6% push over the 7s the transition runs for. Barely
+     perceptible per frame, which is the point â€” it stops the photo reading as a
+     frozen plate behind moving text. */
+  scale: 1.12;
+}
+/* Rose wash + luminance floor. Sibling of `.rnet-hero-media`, flush to the hero,
+   so the bottom fade lands on the fold rather than 8% below it. */
+.rnet-hero-scrim {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: none;
+  mix-blend-mode: normal;
+  /* Decorative only: it must never intercept a click meant for the copy or the
+     controls sitting above it. */
+  pointer-events: none;
+}
+
+/* ---------------------------------------------------------------
+   6b. Trust marquee
+   ---------------------------------------------------------------
+   Two copies of the trust row sit side by side in one track; the track is
+   translated by exactly -50%, so copy B lands precisely where copy A started and
+   the loop is seamless with no visible seam frame.
+
+   `will-change: transform` promotes the track to its own layer, which matters
+   because it is the one continuously animating node on this section. Width is set
+   in JS-free CSS via `max-content` so the -50% offset always resolves against the
+   real rendered width rather than an assumed one. */
+.rnet-marquee {
+  position: relative;
+  overflow: hidden;
+  /* Fade the ends so items dissolve at the pane edge instead of being cut off.
+     `pointer-events-none` because these sit over the text. */
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 8%, #000 92%, transparent);
+  mask-image: linear-gradient(to right, transparent, #000 8%, #000 92%, transparent);
+}
+.rnet-marquee__track {
+  display: flex;
+  width: max-content;
+  will-change: transform;
+  animation: rnet-marquee 34s linear infinite;
+}
+/* Pause on hover so a visitor can actually read and reach a row. */
+.rnet-marquee:hover .rnet-marquee__track,
+.rnet-marquee:focus-within .rnet-marquee__track {
+  animation-play-state: paused;
+}
+.rnet-marquee__group {
+  display: flex;
+  align-items: flex-start;
+  gap: 1rem;
+  padding-inline: 0.5rem;
+}
+@keyframes rnet-marquee {
+  from { transform: translate3d(0, 0, 0); }
+  to   { transform: translate3d(-50%, 0, 0); }
+}
+
+/* ---------------------------------------------------------------
+   7. Navbar load-in + scroll shrink
+   ---------------------------------------------------------------
+   `html.rnet-scrolled` is set by Landing.jsx's scroll listener. Everything below
+   is transform + opacity so the header never triggers layout while scrolling.
+   --------------------------------------------------------------- */
+/* The bar must stay put for the whole scroll, not merely at the top.
+
+   The markup already says `fixed top-0 left-0 right-0`, but `position: fixed`
+   resolves against the viewport *only* while no ancestor establishes a
+   containing block. `MotionScope` sets `isolate` and `overflow-x-hidden` on the
+   landing root, so this is stated again here where the intent is documented:
+   if that root ever gains a `transform`, `filter`, `perspective`,
+   `will-change: transform` or `contain`, the header silently starts scrolling
+   with the page instead of failing loudly.
+
+   `inset-inline` rather than left/right so the bar tracks the writing
+   direction, and `width: 100%` is deliberately absent â€” `inset-inline: 0`
+   already stretches it, and a width would fight the fixed layout. */
+.rnet-landing .rnet-nav {
+  position: fixed;
+  top: 0;
+  inset-inline: 0;
+  /* Above every decorative layer on the page. The page content sits at z-10
+     (Landing's wrapper), the scroll-progress bar at z-70; 80 clears both while
+     staying under the intro loader (z-90) and the dialogs/toasts (z-100), so the
+     sign-in prompt and notifications still land on top of the bar. */
+  z-index: 80;
+  /* The entrance animates `translate`, which does not promote the element. Stating
+     `will-change: auto` keeps a future edit from leaving a stale
+     `will-change: transform` here, which would make the bar its own containing
+     block for the fixed children inside it. */
+  will-change: auto;
+  transition:
+    background 0.4s var(--rnet-ease),
+    box-shadow 0.4s var(--rnet-ease),
+    transform 0.45s var(--rnet-ease),
+    padding 0.45s var(--rnet-ease);
+}
+/* Every in-page anchor target clears the fixed bar. Without this a jump to a
+   section id would tuck the heading under the navbar. The height includes the
+   iOS safe-area inset the bar carries via `padding-top`. */
+.rnet-landing {
+  --rnet-nav-h: 4.5rem;
+}
+.rnet-landing :where([id]) {
+  scroll-margin-top: calc(var(--rnet-nav-h) + env(safe-area-inset-top));
+}
+
+/* At the top of the page the bar has NO background of its own â€” no fill, no
+   backdrop-filter, no border. That is what lets the page-level hearts field run
+   straight through the header with no seam where the hero used to start.
+
+   A transparent background must also mean no `backdrop-filter`: leaving it on
+   would still composite a pane (and cost a full-screen blur every frame), just
+   an invisible one. Hence the explicit `none` rather than omitting the value.
+
+   `isolation: isolate` keeps the bar's own backdrop-filter from compositing
+   against the page field below it once it turns to glass on scroll. */
+.rnet-landing .rnet-nav--glass {
+  position: fixed;
+  isolation: isolate;
+  background: transparent;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  border-bottom: 1px solid transparent;
+}
+/* Scrolled: the light glass pane arrives, along with a defined bottom edge and a
+   touch of elevation. 0.35-0.5 alpha with blur 14px keeps it a pane rather than
+   a wall â€” the hearts stay visible through it. */
+.rnet-scrolled .rnet-landing .rnet-nav--glass {
+  background: rgba(255, 255, 255, 0.42);
+  backdrop-filter: blur(14px) saturate(1.3);
+  -webkit-backdrop-filter: blur(14px) saturate(1.3);
+  border-bottom-color: var(--rnet-glass-line);
+  box-shadow: 0 12px 32px -22px rgba(88, 28, 44, 0.5);
+}
+.rnet-scrolled .rnet-landing .rnet-nav--brandmark {
+  scale: 0.94;
+}
+.rnet-landing .rnet-nav--brandmark {
+  transition: scale 0.45s var(--rnet-ease);
+  transform-origin: left center;
+}
+
+/* Whole-bar entrance on first paint. This is a CSS animation rather than a class
+   toggled from a JS timer, because the landing's first paint blocks the main
+   thread (the reveal engine's forced layouts), which starves any `setTimeout` â€”
+   a starved timer left the bar invisible for seconds before it appeared. A
+   compositor animation keeps its own clock, so the bar always lands on time.
+
+   `--rnet-nav-delay` is written at render time by the page that owns the bar
+   (on `/` it matches the hero stagger, so the header and the headline land as
+   one gesture). Being render-time, it is never subject to main-thread delay.
+   The `0ms` fallback means a page that forgets to set it reveals the bar
+   immediately instead of leaving it hidden. */
+@keyframes rnet-nav-wake {
+  from {
+    opacity: 0;
+    translate: 0 -14px;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+.rnet-landing .rnet-nav-enter {
+  animation: rnet-nav-wake 0.7s var(--rnet-ease) both;
+  animation-delay: var(--rnet-nav-delay, 0ms);
+}
+
+/* ---------------------------------------------------------------
+   8. Scroll progress bar
+   ---------------------------------------------------------------
+   scaleX only: no width, no layout. JS writes the transform directly.
+   --------------------------------------------------------------- */
+.rnet-progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  z-index: 70;
+  pointer-events: none;
+}
+.rnet-progress__bar {
+  height: 100%;
+  width: 100%;
+  transform: scaleX(0);
+  transform-origin: left center;
+  background: linear-gradient(90deg, var(--rnet-rose-300) 0%, var(--rnet-rose-500) 55%, var(--rnet-rose-700) 100%);
+  box-shadow: 0 0 12px rgba(244, 63, 94, 0.5);
+  will-change: transform, opacity;
+}
+
+/* ---------------------------------------------------------------
+   9. Card tilt + cursor sheen
+   ---------------------------------------------------------------
+   useCardTilt writes only these custom properties; the transform lives here.
+   The glow tracks the cursor via two more properties, which is a gradient
+   reposition â€” no repaint of the card's contents.
+   --------------------------------------------------------------- */
+/* useCardTilt writes only these custom properties; the transform lives here.
+   The glow tracks the cursor via two more properties, which is a gradient
+   reposition â€” no repaint of the card's contents.
+
+   Both selectors participate: `.rnet-tilt` for the hand-rolled tiles, and
+   `.glass-card` so every existing landing card is tiltable without touching a
+   single section component. */
+/* The `.glass-card.glass-card` doubling is deliberate: it lifts this rule to
+   (0,3,0) so it outranks Tailwind's `transform`-based utilities (0,2,0),
+   including the `hover:-translate-y-1` on `.glass-card-hover`. Those are written
+   as `transform: translate(...)`, so at equal specificity the winner would
+   depend on stylesheet order â€” and the card would jump to a flat lift with no
+   perspective the instant the cursor arrived, then snap into tilt. Owning
+   `transform` outright means the hover lift comes from `--rnet-lift` instead,
+   and those utility classes stay harmless. */
+.rnet-landing .rnet-tilt,
+.rnet-landing .glass-card.glass-card {
+  --rnet-tilt-x: 0deg;
+  --rnet-tilt-y: 0deg;
+  --rnet-lift: 0px;
+  transform: perspective(1000px) translate3d(0, var(--rnet-lift), 0) rotateX(var(--rnet-tilt-x)) rotateY(var(--rnet-tilt-y));
+  transform-style: preserve-3d;
+  /* The resting transition is restated here rather than inherited. `.is-tilting`
+     replaces the whole `transition` shorthand, so anything left undeclared above
+     would be dropped for the entire duration of the hover â€” and since tilt is
+     driven by hover, the hover easing is exactly what would disappear.
+     `translate` is restated too, for the hover lift in section 9b. */
+  transition:
+    background 0.4s var(--rnet-ease),
+    border-color 0.4s var(--rnet-ease),
+    box-shadow 0.4s var(--rnet-ease),
+    translate 0.4s var(--rnet-ease),
+    transform 0.55s var(--rnet-ease);
+}
+/* Following the cursor is near-instant (70ms) so the card feels attached to the
+   pointer; returning to rest is slow so it settles instead of snapping. Only the
+   transform duration changes â€” `translate` keeps its hover duration on both
+   halves, since the lift is a discrete step and easing it with the cursor would
+   make it feel rubbery. */
+.rnet-landing .rnet-tilt.is-tilting,
+.rnet-landing .glass-card.is-tilting {
+  transition:
+    background 0.4s var(--rnet-ease),
+    border-color 0.4s var(--rnet-ease),
+    box-shadow 0.4s var(--rnet-ease),
+    translate 0.4s var(--rnet-ease),
+    transform 70ms linear;
+}
+/* Cursor sheen. Opacity comes from --rnet-glow-a so the highlight can fade in
+   without a second composited layer. */
+.rnet-landing .rnet-tilt::after,
+.rnet-landing .glass-card::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: radial-gradient(
+    38% 46% at var(--rnet-glow-x, 50%) var(--rnet-glow-y, 50%),
+    rgba(255, 255, 255, 0.85) 0%,
+    rgba(255, 241, 242, 0.24) 42%,
+    rgba(255, 241, 242, 0) 74%
+  );
+  opacity: var(--rnet-glow-a, 0);
+  transition: opacity 0.4s var(--rnet-ease);
+}
+
+/* ---------------------------------------------------------------
+   9b. Card hover: lift, rim light, icon pop
+   ---------------------------------------------------------------
+   These cards were already glass and already tilt. What they lacked was any
+   reaction to being hovered beyond a 1px border change and a shadow step, so a
+   grid of them read as a static block.
+
+   Placement note: this block sits AFTER the tilt rules on purpose. The tilt
+   selector is `.rnet-landing .glass-card.glass-card` â€” a doubled class, so it
+   outranks a plain `.rnet-landing .glass-card` here no matter which comes first.
+   The doubled form is intentional over there (it wins against the utility
+   classes some cards carry), so the fix is ordering, not specificity escalation.
+
+   The lift is on `translate`, the independent property, never the `transform`
+   shorthand â€” `transform` belongs to the tilt above and overwriting it would
+   flatten every card the moment it was hovered.
+
+   The rim light is an inset ring rather than an `outline`: an outline does not
+   reliably follow `border-radius`, and `overflow: hidden` on the card would clip
+   an outset shadow anyway.
+
+   `:hover` only, so touch never leaves a card stuck in its hover state. */
+.rnet-landing .rnet-card,
+.rnet-landing .glass-card {
+  --rnet-card-lift: 0px;
+  /* Resting ring is fully transparent, so hovering only ADDS a highlight
+     instead of swapping the entire shadow. */
+  box-shadow:
+    var(--rnet-glass-shadow),
+    inset 0 1px 0 rgba(255, 255, 255, 0.8),
+    inset 0 0 0 1px rgba(255, 255, 255, 0);
+  /* `translate` is listed explicitly because both transition shorthands above
+     replace rather than extend â€” and `.is-tilting` has the higher specificity of
+     the two, so it must name `translate` as well or the lift snaps for exactly as
+     long as the cursor is on the card. */
+  transition:
+    background 0.4s var(--rnet-ease),
+    border-color 0.4s var(--rnet-ease),
+    box-shadow 0.4s var(--rnet-ease),
+    translate 0.4s var(--rnet-ease);
+}
+.rnet-landing .rnet-card:hover,
+.rnet-landing .glass-card:hover {
+  --rnet-card-lift: -6px;
+  translate: 0 var(--rnet-card-lift);
+  box-shadow:
+    var(--rnet-glass-shadow-lit),
+    inset 0 1px 0 rgba(255, 255, 255, 0.95),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.55);
+}
+/* Icons inside cards pop on hover. `transform-origin` is explicit because SVG
+   elements default it differently from HTML boxes, and without it the scale
+   drifts toward the icon's own corner. */
+.rnet-landing .rnet-card svg,
+.rnet-landing .glass-card svg {
+  transform-origin: center;
+  transition: scale 0.45s cubic-bezier(0.34, 1.46, 0.64, 1);
+}
+.rnet-landing .rnet-card:hover svg,
+.rnet-landing .glass-card:hover svg {
+  scale: 1.06;
+}
+
+/* Links inside cards get a smaller nudge, so a card full of chips does not read
+   as one flat block of static text. */
+.rnet-landing .rnet-card a,
+.rnet-landing .glass-card a {
+  transition: color 0.3s var(--rnet-ease), translate 0.3s var(--rnet-ease);
+}
+.rnet-landing .rnet-card a:hover,
+.rnet-landing .glass-card a:hover {
+  translate: 0 -1px;
+}
+
+/* ---------------------------------------------------------------
+   10. Buttons: shine sweep, press, ripple
+   --------------------------------------------------------------- */
+.rnet-landing .rnet-ripple {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  -webkit-tap-highlight-color: transparent;
+}
+/* Scoped to `> .rnet-ripple__dot` rather than left bare: the injected dot is a
+   direct child of its target, so the generic `> *` rule below also matches it
+   at equal specificity and â€” being later in the file â€” would win, replacing
+   `position: absolute` with `relative` and dropping the ripple out of the
+   button's box. The extra class raises this above it. */
+.rnet-landing .rnet-ripple > .rnet-ripple__dot {
+  position: absolute;
+  border-radius: 50%;
+  pointer-events: none;
+  transform: translate(-50%, -50%) scale(0);
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.72) 0%, rgba(255, 255, 255, 0.16) 62%, rgba(255, 255, 255, 0) 72%);
+  animation: rnet-ripple-out 720ms var(--rnet-ease) forwards;
+  z-index: 0;
+}
+/* The label has to sit above the injected span. */
+.rnet-landing .rnet-ripple > * {
+  position: relative;
+  z-index: 1;
+}
+@keyframes rnet-ripple-out {
+  from { transform: translate(-50%, -50%) scale(0); opacity: 0.85; }
+  to   { transform: translate(-50%, -50%) scale(1); opacity: 0; }
+}
+
+/* Shine sweep: a skewed highlight crossing the button, then off. Runs on hover
+   and on focus-visible so keyboard users get the same confirmation as a mouse. */
+.rnet-landing .rnet-shine {
+  position: relative;
+  overflow: hidden;
+}
+.rnet-landing .rnet-shine::before {
+  content: '';
+  position: absolute;
+  top: -60%;
+  bottom: -60%;
+  left: -60%;
+  width: 38%;
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0) 0%, rgba(255, 255, 255, 0.55) 50%, rgba(255, 255, 255, 0) 100%);
+  transform: skewX(-18deg) translateX(-160%);
+  opacity: 0;
+  transition: opacity 0.2s ease;
+  pointer-events: none;
+}
+.rnet-landing .rnet-shine:hover::before,
+.rnet-landing .rnet-shine:focus-visible::before {
+  opacity: 1;
+  animation: rnet-shine-sweep 780ms var(--rnet-ease) forwards;
+}
+@keyframes rnet-shine-sweep {
+  from { transform: skewX(-18deg) translateX(-160%); }
+  to   { transform: skewX(-18deg) translateX(460%); }
+}
+
+/* Press feedback. Transform-only, and never long enough to feel sticky. */
+.rnet-landing .rnet-press {
+  transition: transform 0.18s var(--rnet-ease);
+}
+.rnet-landing .rnet-press:active {
+  transform: scale(0.97);
+}
+
+/* ---------------------------------------------------------------
+   11. Animated link underlines
+   ---------------------------------------------------------------
+   A wipe from the left, rather than a scaleX about the centre, because the nav
+   items have different widths and a centre origin makes short labels look
+   heavier than long ones.
+   --------------------------------------------------------------- */
+.rnet-landing .rnet-underline {
+  position: relative;
+  display: inline-block;
+}
+.rnet-landing .rnet-underline::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -3px;
+  height: 2px;
+  border-radius: 999px;
+  transform: scaleX(0);
+  transform-origin: left center;
+  background-image: linear-gradient(135deg, var(--rnet-rose-400) 0%, var(--rnet-rose-700) 100%);
+  transition: transform 0.42s var(--rnet-ease);
+}
+.rnet-landing .rnet-underline:hover::after,
+.rnet-landing .rnet-underline:focus-visible::after,
+.rnet-landing .rnet-underline[aria-current='page']::after,
+.rnet-landing .rnet-underline.is-active::after {
+  transform: scaleX(1);
+}
+
+/* ---------------------------------------------------------------
+   12. Floating section cards
+   ---------------------------------------------------------------
+   A very small amplitude on a long period. Anything faster stops reading as
+   "alive" and starts competing with the scroll reveals.
+   --------------------------------------------------------------- */
+.rnet-landing .rnet-float {
+  animation: rnet-float 7.5s var(--rnet-ease-in-out) infinite alternate;
+  animation-delay: var(--rnet-float-delay, 0ms);
+}
+/* `translate`, not the `transform` shorthand: this has to compose with the tilt
+   transform on the same element rather than overwrite it. */
+@keyframes rnet-float {
+  from { translate: 0 0; }
+  to   { translate: 0 -9px; }
+}
+
+/* A slow, breathing halo that draws the eye to the hero's promise cards without
+   pulsing fast enough to compete with the headline. Animated via box-shadow so
+   it composes with the tilt transform on the same card. */
+.rnet-landing .rnet-attention {
+  animation: rnet-attention 4.6s var(--rnet-ease-in-out) infinite;
+  animation-delay: var(--rnet-attention-delay, 0ms);
+}
+@keyframes rnet-attention {
+  0%,
+  100% {
+    box-shadow:
+      0 16px 34px -26px rgba(0, 0, 0, 0.6),
+      0 0 0 0 rgba(244, 63, 94, 0);
+  }
+  50% {
+    box-shadow:
+      0 16px 34px -26px rgba(0, 0, 0, 0.6),
+      0 0 0 4px rgba(244, 63, 94, 0.28),
+      0 0 26px 2px rgba(244, 63, 94, 0.24);
+  }
+}
+
+/* ---------------------------------------------------------------
+   13. Reduced motion
+   ---------------------------------------------------------------
+   One block switches the entire landing page off: no reveals, no drift, no
+   hearts, no shimmer. The content and the rose field stay â€” visitors who ask
+   for stillness get a still page, not an empty one.
+   --------------------------------------------------------------- */
+@media (prefers-reduced-motion: reduce) {
+  .rnet-bg__gradient,
+  .rnet-bg__gradient--alt,
+  .rnet-bg__wave,
+  .rnet-bg__orb,
+  .rnet-float,
+  .rnet-attention,
+  .rnet-hcard,
+  .rnet-hcard__glow,
+  .rnet-hcard__icon,
+  .rnet-loader__heart,
+  .rnet-loader__bar::after,
+  .rnet-loader__word {
+    animation: none !important;
+  }
+
+  /* The "Connection should feel human" cards: no lift, no image zoom â€” the
+     static card is the whole treatment. */
+  .rnet-human-card {
+    transition: none !important;
+  }
+  .rnet-human-card:hover {
+    transform: none !important;
+  }
+  .rnet-human-card:hover .rnet-human-card__img {
+    transform: none !important;
+  }
+
+  /* The heart field needs no entry here. It is canvas-drawn, and `measure()`
+     already clears the layers and returns early when this query matches, so
+     there is nothing to switch off â€” the layers below go empty on their own. */
+
+  /* Ken-burns off, crossfade instant. The rotation itself still runs (it is the
+     content, not decoration) but the slow 6% push behind the headline is motion
+     with no informational value, so it is dropped and the slides swap outright. */
+  .rnet-hero-slide {
+    transition: none !important;
+    scale: 1.04 !important;
+    animation: none !important;
+  }
+  .rnet-hero-media {
+    transform: none !important;
+  }
+
+  /* Canvas layers hold nothing once HeartsBackground stops drawing, so take
+     them out of the paint tree entirely. */
+  .rnet-bg__layer {
+    display: none;
+  }
+
+  /* The scrim is what keeps copy legible over the static field; without it the
+     rose glows would sit directly behind body text. */
+  .rnet-bg__vignette {
+    opacity: 1;
+  }
+
+  /* Everything lands in its final state â€” including the loader, which must not
+     linger as a blank rose screen. */
+  .rnet-motion-ready .rnet-landing [data-animate],
+  .rnet-motion-ready .rnet-landing [data-animate-stagger].rnet-anim > * {
+    opacity: 1 !important;
+    translate: none !important;
+    scale: none !important;
+    filter: none !important;
+    transition: none !important;
+  }
+  .rnet-motion-ready .rnet-landing [data-animate].is-in,
+  .rnet-motion-ready .rnet-landing [data-animate-stagger].is-in > * {
+    filter: none !important;
+  }
+  .rnet-word,
+  .rnet-hero-fade,
+  .rnet-hero-copy,
+  .rnet-slide-swap,
+  .rnet-copy-in,
+  .rnet-copy-out,
+  .rnet-landing .rnet-nav-enter,
+  /* The marquee track: reduced motion shows the promises, statically, at the
+     start of the loop rather than frozen mid-scroll. */
+  .rnet-marquee__track {
+    opacity: 1 !important;
+    translate: none !important;
+    scale: none !important;
+    filter: none !important;
+    transition: none !important;
+    animation: none !important;
+  }
+  .rnet-loader {
+    display: none;
+  }
+  .rnet-landing .rnet-ripple__dot {
+    animation: none;
+    display: none !important;
+  }
+  .rnet-landing .rnet-shine::before {
+    animation: none !important;
+    opacity: 0 !important;
+  }
+  .rnet-tilt,
+  .rnet-tilt.is-tilting {
+    transform: none !important;
+    transition: none !important;
+  }
+  .rnet-tilt::after {
+    display: none;
+  }
+  .rnet-card,
+  .rnet-nav,
+  .rnet-landing .rnet-press {
+    transition: none !important;
+  }
+  .rnet-landing .rnet-underline::after {
+    transition: none !important;
+  }
+}
+
+/* ---------------------------------------------------------------
+   14. Backdrop-filter fallback
+   ---------------------------------------------------------------
+   Without a blur the animated field would read straight through the panes and
+   put body copy over moving roses. Near-opaque is the only safe substitute.
+   --------------------------------------------------------------- */
+@supports not (backdrop-filter: blur(1px)) {
+  .rnet-landing .rnet-glass,
+  .rnet-landing .rnet-glass-strong,
+  /* The landing re-skin of the shared card class needs the fallback too, or it
+     becomes the most transparent surface on the page precisely on the browsers
+     that cannot blur it. */
+  .rnet-landing .glass-card,
+  .rnet-landing .rnet-card,
+  /* Only the SCROLLED navbar. The unscrolled one is deliberately transparent so
+     the page background runs through it; giving it a near-opaque fill here would
+     put a solid bar across the top of the hero on exactly the browsers that
+     cannot blur it, reinstating the seam this design removes. */
+  .rnet-scrolled .rnet-landing .rnet-nav--glass {
+    background: rgba(255, 252, 251, 0.95);
+  }
+  .rnet-landing .glass-card:hover,
+  .rnet-landing .rnet-card:hover {
+    background: rgba(255, 253, 253, 0.98);
+  }
+}
+
+/* ---------------------------------------------------------------
+   15. Mobile tuning
+   ---------------------------------------------------------------
+   The JS already cuts the particle budget below 600px. This trims the
+   paint-heavy layers too: on a phone the 46-64px blurs are the single most
+   expensive thing on the page, and they are also the least visible.
+   --------------------------------------------------------------- */
+@media (max-width: 640px) {
+  .rnet-bg__wave {
+    filter: blur(30px);
+  }
+  .rnet-bg__orb {
+    filter: blur(44px);
+  }
+  .rnet-bg__layer--back {
+    display: none;
+  }
+  .rnet-section {
+    padding-top: 3.5rem;
+    padding-bottom: 3.5rem;
+  }
+  /* Tilt is a pointer affordance; the JS skips it on touch, and the properties
+     should not linger either. */
+  .rnet-tilt {
+    transform: none;
+  }
+}
+
+/* ---------------------------------------------------------------
+   16. Dark mode
+   ---------------------------------------------------------------
+   The landing and marketing surfaces used to be light-only: ThemeProvider
+   pinned `/` to the sunrise theme and every rose token was hard-coded white.
+   Now that `/` honours the stored theme, re-point the tokens at a warm
+   near-black so the field, the glass cards, the navbar pane and all headings
+   flip together without touching a single component. Selectors are written a
+   level deeper than the light token blocks so they win the cascade. */
+.rd-dark .rnet-landing {
+  --rnet-blush: #120B0E;
+  --rnet-cream: #120B0E;
+  --rnet-rose-50: #2A0E15;
+  --rnet-rose-100: #3A1220;
+  --rnet-rose-200: #57182A;
+  --rnet-plum: #FDF3F0;
+  --rnet-plum-soft: #F3A6B5;
+
+  --rnet-glass-thin: rgba(255, 255, 255, 0.04);
+  --rnet-glass: rgba(255, 255, 255, 0.07);
+  --rnet-glass-strong: rgba(255, 255, 255, 0.11);
+  --rnet-glass-rim: rgba(255, 255, 255, 0.14);
+  --rnet-glass-line: rgba(255, 255, 255, 0.1);
+  --rnet-glass-line-lit: rgba(244, 63, 94, 0.4);
+  --rnet-glass-shadow: 0 12px 40px -20px rgba(0, 0, 0, 0.7);
+  --rnet-glass-shadow-lit: 0 24px 60px -22px rgba(0, 0, 0, 0.75);
+
+  --rd-fill: var(--rnet-glass);
+  --rd-fill-strong: var(--rnet-glass-strong);
+  --rd-fill-soft: var(--rnet-glass-thin);
+}
+
+/* Marketing routes sit a stop lighter than the homepage's glass; keep that
+   relationship in dark too. (0,3,0) so it outranks the light token block. */
+.rd-dark .rnet-marketing.rnet-landing {
+  --rnet-glass: rgba(255, 255, 255, 0.06);
+  --rnet-glass-thin: rgba(255, 255, 255, 0.035);
+  --rnet-glass-strong: rgba(255, 255, 255, 0.09);
+  --rnet-glass-rim: rgba(255, 255, 255, 0.12);
+  --rnet-glass-line: rgba(255, 255, 255, 0.09);
+  --rnet-glass-line-lit: rgba(244, 63, 94, 0.38);
+  --rnet-glass-shadow: 0 12px 34px -20px rgba(0, 0, 0, 0.66);
+  --rnet-glass-shadow-lit: 0 24px 54px -22px rgba(0, 0, 0, 0.72);
+}
+
+/* Literal white washes inside the marketing sections need the dark glass. */
+.rd-dark .rnet-marketing .bg-slate-50,
+.rd-dark .rnet-marketing .bg-slate-100 {
+  background-color: rgba(255, 255, 255, 0.05);
+}
+.rd-dark .rnet-marketing .hover\:bg-slate-50:hover,
+.rd-dark .rnet-marketing .hover\:bg-slate-100:hover {
+  background-color: rgba(255, 255, 255, 0.08);
+}
+.rd-dark .rnet-marketing input::placeholder,
+.rd-dark .rnet-marketing textarea::placeholder {
+  color: rgba(243, 166, 181, 0.7);
+}
+
+/* The navbar pane: white glass in light, near-black glass in dark. */
+.rd-dark .rnet-scrolled .rnet-landing .rnet-nav--glass {
+  background: rgba(18, 11, 14, 0.72);
+  border-color: rgba(255, 255, 255, 0.08);
+}
+.rd-dark .rnet-landing .hover\:bg-white\/70:hover,
+.rd-dark .rnet-landing .hover\:bg-white\/60:hover,
+.rd-dark .rnet-landing .hover\:bg-white\/50:hover {
+  background-color: rgba(255, 255, 255, 0.08);
+}
+
+/* ------------------------------------------------------------
+   Hero backdrop â€” Ken Burns zoom
+
+   The active slide drifts and scales very slightly over its
+   display window, so the hero reads as alive without a jump
+   cut. Applied only to the active <img> (the class is toggled
+   per slide), so each activation restarts from a clean scale.
+   Kept deliberately subtle; reduced-motion neutralises it via
+   the global sweep in index.css.
+   ------------------------------------------------------------ */
+.rnet-kenburns {
+  transform-origin: center;
+  animation: rnet-kenburns-zoom 12s ease-out both;
+}
+
+@keyframes rnet-kenburns-zoom {
+  from { transform: scale(1.015); }
+  to { transform: scale(1.075); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rnet-kenburns {
+    animation: none !important;
+    transform: none !important;
+  }
+}

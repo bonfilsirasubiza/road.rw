@@ -1,0 +1,83 @@
+version: "3.9"
+
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: roadnet-db
+    environment:
+      POSTGRES_DB: roadnet_platform2
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-postgres123}
+    ports:
+      - "5432:5432"
+    volumes:
+      - roadnet_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: roadnet-backend
+    depends_on:
+      db:
+        condition: service_healthy
+      maildev:
+        condition: service_started
+    environment:
+      SPRING_PROFILES_ACTIVE: prod
+      DB_URL: jdbc:postgresql://db:5432/roadnet_platform2
+      DB_PASSWORD: ${DB_PASSWORD:-postgres123}
+      JWT_SECRET: ${JWT_SECRET:-roadnet-dev-secret-key-change-me-in-production-0123456789abcdef0123456789abcdef}
+      CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS:-http://localhost:8080}
+      FRONTEND_URL: ${FRONTEND_URL:-http://localhost:8080}
+      MAIL_ENABLED: ${MAIL_ENABLED:-false}
+      MAIL_USERNAME: ${MAIL_USERNAME:-musabendemichel@gmail.com}
+      MAIL_PASSWORD: ${MAIL_PASSWORD:-}
+      SMTP_HOST: ${SMTP_HOST:-maildev}
+      SMTP_PORT: ${SMTP_PORT:-1025}
+      GMAIL_INBOX_ENABLED: ${GMAIL_INBOX_ENABLED:-false}
+      GOOGLE_GMAIL_CLIENT_ID: ${GOOGLE_GMAIL_CLIENT_ID:-}
+      GOOGLE_GMAIL_CLIENT_SECRET: ${GOOGLE_GMAIL_CLIENT_SECRET:-}
+      GOOGLE_GMAIL_REFRESH_TOKEN: ${GOOGLE_GMAIL_REFRESH_TOKEN:-}
+      GOOGLE_GMAIL_REDIRECT_URI: ${GOOGLE_GMAIL_REDIRECT_URI:-http://localhost:8089/callback}
+      GMAIL_TOKEN_FILE: /var/run/roadnet/.roadnet-gmail-token
+      ROADNET_SEED_ADMIN_EMAIL: ${ROADNET_SEED_ADMIN_EMAIL:-admin@gmail.com}
+      ROADNET_SEED_ADMIN_PASSWORD: ${ROADNET_SEED_ADMIN_PASSWORD:-Admin@12345}
+      ROADNET_SEED_PROVIDER_PASSWORD: ${ROADNET_SEED_PROVIDER_PASSWORD:-Password123!}
+      ROADNET_SEED_INDIVIDUAL_PASSWORD: ${ROADNET_SEED_INDIVIDUAL_PASSWORD:-SeedPass123!}
+    ports:
+      - "8080:8080"
+    volumes:
+      - roadnet_uploads:/app/uploads
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O-", "http://localhost:8080/api/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  maildev:
+    image: maildev/maildev:2.2.1
+    container_name: roadnet-maildev
+    restart: unless-stopped
+    ports:
+      - "1025:1025"
+      - "1080:1080"
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: roadnet-frontend
+    depends_on:
+      - backend
+    ports:
+      - "8081:80"
+
+volumes:
+  roadnet_pgdata:
+  roadnet_uploads:

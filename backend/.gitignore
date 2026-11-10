@@ -1,0 +1,51 @@
+# =====================================================
+# ROAD.rw — Spring Boot backend .gitignore
+# =====================================================
+
+# Build output
+target/
+build/
+*.class
+*.jar
+*.war
+
+# Maven wrapper (keep the wrapper jar only)
+!.mvn/wrapper/maven-wrapper.jar
+
+# Logs
+*.log
+*.log.*
+
+# Runtime data
+uploads/
+
+# Local configuration overrides / secrets
+application-local.properties
+application-dev.properties
+.env
+.env.*.local
+
+# IntelliJ IDEA
+.idea/
+*.iml
+*.ipr
+*.iws
+
+# Eclipse / VS Code / NetBeans
+.classpath
+.project
+.settings/
+.factorypath
+.apt_generated
+.springBeans
+.sts4-cache
+.vscode/
+nbproject/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Misc
+*.pid
+*.tmp

@@ -1,0 +1,46 @@
+node_modules/ 
+node_modules/ 
+
+uploads/
+backend/target/
+frontend/dist/
+frontend/node_modules/
+backend/node_modules/
+.idea/
+*.iml
+.DS_Store
+backend/.env.mail
+.env
+.env.*
+!.env.example
+!.env.*.example
+.roadnet-gmail-token
+**/.roadnet-gmail-token
+*.token
+*.refresh-token
+
+# Local PostgreSQL cluster + credentials accidentally created in the repo root.
+# Anchored to the root on purpose: a bare `data/` also swallowed frontend/src/data/,
+# which silently kept sampleExperiences.js out of every commit.
+/data/
+pgpass.txt
+
+# Ad-hoc local scratch files
+logfile
+query
+*.tmp.out
+
+# Scratch/backup copies of source files
+*.jsx.new
+*.js.new
+
+# Local build output from one-off preview builds
+frontend/dist_*/
+
+# Throwaway debugging probes in the e2e folder; the real suites are rn-*.mjs
+frontend/e2e/_*.mjs
+
+# Local render smoke test for the landing page (see frontend/.smoke/entry.jsx).
+# Harness plus its SSR build output — neither is part of the shipped app.
+frontend/.smoke/
+frontend/.smoke-dist/

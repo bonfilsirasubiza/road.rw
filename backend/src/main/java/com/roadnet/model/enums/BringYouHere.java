@@ -1,0 +1,10 @@
+package com.roadnet.model.enums;
+
+public enum BringYouHere {
+    MEANINGFUL_RELATIONSHIP,
+    MARRIAGE_PARTNER,
+    MEET_NEW_PEOPLE,
+    INTERNATIONAL_CONNECTIONS,
+    DISCOVER_EXPERIENCES,
+    OFFER_EXPERIENCES_SERVICES
+}

@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- ROAD.rw brand mark: two overlapping hearts on a shared road.
+     Kept in sync with frontend/src/components/RoadNetLogoSvg.jsx — the React
+     component is the source; this file exists only because browsers need a
+     real favicon asset. Palette per docs/DESIGN-SYSTEM.md (#E11D48 -> #BE123C). -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="ROAD.rw mark">
+  <defs>
+    <linearGradient id="roadnet-brand" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#E11D48"/>
+      <stop offset="1" stop-color="#BE123C"/>
+    </linearGradient>
+    <radialGradient id="roadnet-halo" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#E11D48" stop-opacity="0.28"/>
+      <stop offset="1" stop-color="#E11D48" stop-opacity="0"/>
+    </radialGradient>
+    <clipPath id="roadnet-heartclip">
+      <g transform="translate(8 26) scale(1.35)">
+        <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+      </g>
+    </clipPath>
+  </defs>
+
+  <circle cx="32" cy="32" r="30" fill="url(#roadnet-halo)"/>
+  <circle cx="32" cy="32" r="28.5" fill="none" stroke="url(#roadnet-brand)" stroke-opacity="0.32" stroke-width="1.75"/>
+
+  <!-- The member: the large heart -->
+  <g transform="translate(8 26) scale(1.35)">
+    <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" fill="url(#roadnet-brand)"/>
+  </g>
+
+  <!-- The road: a dashed centreline clipped inside the heart, so the mark
+       never reads as a letterform at favicon size -->
+  <g clip-path="url(#roadnet-heartclip)">
+    <path d="M12 58 L 52 14" fill="none" stroke="#FFFFFF" stroke-opacity="0.65" stroke-width="2.4" stroke-linecap="round" stroke-dasharray="3.5 4.5"/>
+  </g>
+
+  <!-- The connection: the second heart, overlapping the first -->
+  <g transform="translate(30 12) scale(0.95)">
+    <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" fill="#E11D48" fill-opacity="0.92" stroke="#FFFFFF" stroke-opacity="0.9" stroke-width="1.6"/>
+  </g>
+
+  <path d="M17.4 37.6c-1.5 0.5-2.7 1.7-3.3 3.2" fill="none" stroke="#FFFFFF" stroke-opacity="0.55" stroke-width="1.9" stroke-linecap="round"/>
+</svg>

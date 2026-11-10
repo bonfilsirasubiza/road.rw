@@ -1,0 +1,92 @@
+# Production-parity stack for ROAD.RW.
+#
+# Runs the real Spring Boot backend (prod profile) against a real PostgreSQL 18
+# database, behind the real nginx frontend container that proxies /api and /ws.
+# This is a reproduction/diagnosis harness - it is NOT how production is hosted
+# (production is Vercel + a container host + Neon). It exists so deployment
+# failures can be reproduced and verified locally with the same profile, the same
+# SQL migrations, the same JVM flags and the same reverse-proxy topology.
+#
+#   docker compose -f docker-compose.prod-parity.yml up --build
+#   FRONTEND_URL=http://localhost:8080 BASE_URL=http://localhost:8081 \
+#       scripts/smoke-test.sh
+#
+# Notes
+#   * PostgreSQL 18 matches the production Neon server (18.6). docs/DEPLOYMENT.md
+#     still says 17; the deployed database is 18, so parity is 18.
+#   * The frontend nginx sets X-Forwarded-For / -Host, exactly like a real proxy.
+#     The application does NOT set server.forward-headers-strategy, so it ignores
+#     them today (see docs/DEPLOYMENT-DIAGNOSIS.md, secondary findings).
+#   * The backend .env below is intentionally a copy of the prod profile's
+#     required variables. It is a throwaway local database - never reuse these
+#     values anywhere real.
+
+services:
+  db:
+    image: postgres:18-alpine
+    environment:
+      POSTGRES_DB: roadnet
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: roadnet_local_only
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d roadnet"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    volumes:
+      - roadnet-pgdata:/var/lib/postgresql/data
+    restart: unless-stopped
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      SPRING_PROFILES_ACTIVE: prod
+      # sslmode=disable because this Postgres speaks plaintext (managed hosts use require).
+      DB_URL: "jdbc:postgresql://db:5432/roadnet?characterEncoding=UTF-8&sslmode=disable&connectTimeout=10&socketTimeout=60&tcpKeepAlive=true"
+      DB_USERNAME: postgres
+      DB_PASSWORD: roadnet_local_only
+      JWT_SECRET: "local-parity-secret-not-for-any-real-environment-0123456789abcdef"
+      CORS_ALLOWED_ORIGINS: "http://localhost:8080"
+      FRONTEND_URL: "http://localhost:8080"
+      # prod profile resolves ${MAIL_FROM:${MAIL_USERNAME}} eagerly; leave both unset
+      # and the context fails to start. Production has the same requirement.
+      MAIL_ENABLED: "false"
+      MAIL_USERNAME: "roadnet-parity@example.com"
+      MAIL_FROM: "roadnet-parity@example.com"
+      STRIPE_SECRET_KEY: "sk_test_parity"
+      STRIPE_WEBHOOK_SECRET: "whsec_parity"
+      ROADNET_SEED_DEMO_ENABLED: "false"
+    # Keep the container inside the same memory envelope as a small production
+    # instance; the Dockerfile already sets -XX:MaxRAMPercentage=75.
+    mem_limit: 512m
+    healthcheck:
+      test: ["CMD-SHELL", "bash -c 'exec 3<>/dev/tcp/127.0.0.1/8080' || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+      start_period: 180s
+    # Published directly for CORS/origin testing; production reaches it only via the web tier.
+    ports:
+      - "8081:8080"
+    restart: unless-stopped
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    depends_on:
+      backend:
+        condition: service_healthy
+    # The same nginx the production frontend image runs: serves the SPA and proxies
+    # /api/ and /ws/ to the backend, so the browser only ever sees one origin.
+    ports:
+      - "8080:80"
+    restart: unless-stopped
+
+volumes:
+  roadnet-pgdata:

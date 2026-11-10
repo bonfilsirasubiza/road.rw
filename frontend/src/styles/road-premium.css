@@ -1,0 +1,153 @@
+
+/* =====================================================
+   ROAD.NET — PURE WHITE PREMIUM NAVBAR
+   Palette: White / Black / Soft Gray
+===================================================== */
+
+.rnet-wordmark {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 4px;
+  text-decoration: none;
+  transition: opacity .3s ease;
+}
+
+.rnet-wordmark:hover {
+  opacity: .75;
+}
+
+.rnet-wordmark__name {
+  font-size: 25px;
+  font-weight: 900;
+  letter-spacing: -.075em;
+  line-height: 1;
+}
+
+.rnet-wordmark__dot {
+  color: currentColor;
+  opacity: .48;
+}
+
+.rnet-wordmark__tagline {
+  font-size: 7px;
+  font-weight: 700;
+  letter-spacing: .18em;
+  line-height: 1.5;
+}
+
+/* DESKTOP NAVIGATION */
+
+.rnet-premium-navlink {
+  position: relative;
+  isolation: isolate;
+}
+
+.rnet-premium-navlink:hover {
+  background: rgba(120, 120, 120, .08);
+}
+
+/* AUTH BUTTON */
+
+.rnet-nav-join {
+  box-shadow: 0 5px 18px rgba(0, 0, 0, .10);
+}
+
+.rnet-nav-join:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 9px 24px rgba(0, 0, 0, .15);
+}
+
+/* MOBILE NAVIGATION */
+
+.rnet-mobile-nav {
+  animation: rnetMobileReveal .35s cubic-bezier(.2,.8,.2,1) both;
+  backdrop-filter: blur(24px);
+}
+
+.rnet-mobile-link {
+  animation: rnetMobileLinkReveal .4s ease both;
+}
+
+@keyframes rnetMobileReveal {
+  from {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes rnetMobileLinkReveal {
+  from {
+    opacity: 0;
+    transform: translateX(-9px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+/* MONOCHROME PROGRESS */
+
+.rnet-navprogress-track {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 2px;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.rnet-navprogress-bar {
+  width: 0;
+  height: 100%;
+  background: #888888;
+  animation: rnetNavProgress .65s ease-out both;
+}
+
+@keyframes rnetNavProgress {
+  0% {
+    width: 0;
+  }
+  70% {
+    width: 75%;
+  }
+  100% {
+    width: 100%;
+    opacity: 0;
+  }
+}
+
+/* MOBILE WORDMARK */
+
+@media (max-width: 480px) {
+  .rnet-wordmark__name {
+    font-size: 22px;
+  }
+
+  .rnet-wordmark__tagline {
+    font-size: 6px;
+    letter-spacing: .12em;
+  }
+}
+
+/* ACCESSIBILITY */
+
+@media (prefers-reduced-motion: reduce) {
+  .rnet-mobile-nav,
+  .rnet-mobile-link,
+  .rnet-navprogress-bar {
+    animation: none !important;
+  }
+
+  .rnet-premium-navlink,
+  .rnet-nav-join,
+  .rnet-wordmark {
+    transition: none !important;
+  }
+}

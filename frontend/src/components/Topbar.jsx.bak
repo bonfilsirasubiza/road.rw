@@ -1,0 +1,113 @@
+import { useRef, useState, useEffect } from 'react'
+import { useNavigate } from 'react-router-dom'
+import { Bell, Calendar, ChevronDown, LogOut, Menu, Settings, UserRound } from 'lucide-react'
+import RoadNetLogoSvg from './RoadNetLogoSvg'
+import { useAuth } from '../context/AuthContext'
+import Avatar from './Avatar'
+import useClickOutside from '../hooks/useClickOutside'
+
+export default function Topbar({ title, onMenuToggle }) {
+  const { user, logout } = useAuth()
+  const navigate = useNavigate()
+  const [menuOpen, setMenuOpen] = useState(false)
+  const menuRef = useRef(null)
+  useClickOutside(menuRef, () => setMenuOpen(false), menuOpen)
+
+  // Close on Escape key
+  useEffect(() => {
+    const handleKeyDown = (e) => {
+      if (e.key === "Escape") {
+        setMenuOpen(false)
+      }
+    }
+    document.addEventListener("keydown", handleKeyDown)
+    return () => document.removeEventListener("keydown", handleKeyDown)
+  }, [menuOpen])
+
+  const handleLogout = () => {
+    logout()
+    navigate('/login', { replace: true })
+  }
+
+  return (
+    <header className="h-16 border-b border-night-700 bg-night-900 flex items-center justify-between gap-4 px-4 lg:px-6 shrink-0 z-20">
+      <div className="flex items-center gap-3 min-w-0">
+        <button
+          onClick={onMenuToggle}
+          className="lg:hidden rounded-xl border border-night-700 bg-night-800 p-2 text-[#9CA3AF] hover:text-white transition"
+          aria-label="Toggle menu"
+        >
+          <Menu size={18} />
+        </button>
+        <RoadNetLogoSvg className="h-9 w-9 rounded-xl bg-white border border-slate-200 shadow-sm shrink-0 p-0.5" />
+        <div>
+          <h1 className="text-base font-semibold text-white truncate">{title}</h1>
+          <p className="text-[11px] text-[#9CA3AF] leading-tight">ROAD.rw Admin</p>
+        </div>
+      </div>
+
+      <div className="flex items-center gap-2">
+        <button className="hidden md:inline-flex items-center gap-2 rounded-xl border border-night-700 bg-night-800 px-3 py-2 text-sm text-[#9CA3AF] hover:text-white hover:border-white/20 transition">
+          <Calendar size={15} />
+          Last 30 days
+          <ChevronDown size={15} className="text-[#9CA3AF]" />
+        </button>
+
+        <button className="relative rounded-xl border border-night-700 bg-night-800 p-2.5 text-[#9CA3AF] hover:text-white hover:border-white/20 transition" aria-label="Notifications">
+          <Bell size={18} />
+          <span className="absolute -top-1 -right-1 h-4 w-4 rounded-full bg-primary text-[10px] font-bold text-white flex items-center justify-center">
+            3
+          </span>
+        </button>
+
+        <div className="relative" ref={menuRef}>
+          <button
+            onClick={() => setMenuOpen((o) => !o)}
+            className={`flex items-center gap-2.5 rounded-xl border border-night-700 bg-night-800 p-1.5 pr-3 hover:border-white/20 transition ${menuOpen ? 'rounded-b-none' : ''}`}
+            aria-label="User menu"
+          >
+            <Avatar name={user?.displayName} size="sm" className="rounded-full w-9 h-9 ring-1 ring-white/15" />
+            {menuOpen ? (
+              <>
+                <span className="hidden sm:block text-left">
+                  <span className="block text-sm font-medium text-white leading-tight">{user?.displayName}</span>
+                  <span className="block text-[11px] text-[#9CA3AF] leading-tight">{user?.role || 'Admin'}</span>
+                </span>
+              </>
+            ) : (
+              <span className="sr-only">{user?.displayName || 'User'}</span>
+            )}
+            <ChevronDown size={15} className={menuOpen ? 'rotate-180 text-[#9CA3AF]' : 'text-[#9CA3AF]'}/>
+          </button>
+
+          {menuOpen && (
+            <div className="absolute right-0 top-full mt-2 w-56 card p-1.5 z-50">
+              <div className="px-3 py-2 border-b border-night-700 mb-1">
+                <p className="text-sm font-medium text-white">{user?.displayName}</p>
+                <p className="text-xs text-[#9CA3AF] truncate">{user?.email}</p>
+              </div>
+              <button
+                onClick={() => { setMenuOpen(false); navigate('/admin/settings') }}
+                className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-sm text-[#9CA3AF] hover:text-white hover:bg-night-700 transition"
+              >
+                <Settings size={16} className="text-[#9CA3AF]" /> Settings
+              </button>
+              <button
+                onClick={() => { setMenuOpen(false); navigate('/admin/settings') }}
+                className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-sm text-[#9CA3AF] hover:text-white hover:bg-night-700 transition"
+              >
+                <UserRound size={16} className="text-[#9CA3AF]" /> My account
+              </button>
+              <button
+                onClick={handleLogout}
+                className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-sm text-red-300 hover:text-red-200 hover:bg-red-500/10 transition"
+              >
+                <LogOut size={16} /> Log out
+              </button>
+            </div>
+          )}
+        </div>
+      </div>
+    </header>
+  )
+}

@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#FFF6F4" id="rd-theme-color" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="description" content="ROAD.rw — Human Connection Beyond Borders. Discover experiences, connect with providers, and explore the world." />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="ROAD.rw" />
+    <meta property="og:title" content="ROAD.rw" />
+    <meta property="og:description" content="Human Connection Beyond Borders" />
+    <meta property="og:type" content="website" />
+    <meta property="og:image" content="/roadnet-logo.png" />
+    <link rel="manifest" href="/manifest.json" />
+    <link rel="icon" type="image/svg+xml" href="/roadnet-logo.svg" />
+    <link rel="alternate icon" type="image/png" href="/favicon.png" />
+    <link rel="apple-touch-icon" href="/logo.jpg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <!-- Single unified type system: Playfair Display (elegant serif) across the
+         entire app — every heading, body, form, modal, card and button. -->
+    <link
+      href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400..900;1,400..900&display=swap"
+      rel="stylesheet"
+    />
+    <!-- Hero-only type pair: a warmer, friendlier sans than the app's serif.
+         Scoped to the hero via `.rnet-hero-display` / `.rnet-hero-body`; loading
+         it globally keeps the request off the critical path of the first paint.
+         Weights: Plus Jakarta Sans 700/800 (headline, real italic for the accent
+         line) and DM Sans 400/500/700 (paragraph, buttons, slide name, counter). -->
+    <link
+      href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,700;0,800;1,700;1,800&family=DM+Sans:wght@400;500;700&display=swap"
+      rel="stylesheet"
+    />
+    <title>ROAD.rw — Human Connection Beyond Borders</title>
+    <!-- Pre-paint theme bootstrap. Runs before React so the very first frame is
+         painted in the saved theme instead of flashing the dark canvas. Must stay
+         in sync with src/theme/ThemeProvider.jsx (STORAGE_KEY + class names). -->
+    <script>
+      ;(function () {
+        var DARK = 'dark'
+        var LIGHT = 'sunrise'
+        var CANVAS = '#FFF6F4'
+        // Light is the product default. Only an explicit saved preference can
+        // turn the canvas dark, so a first-time visitor never lands on black.
+        var dark = false
+        try {
+          var saved = localStorage.getItem('roadnet_theme')
+          if (saved === DARK || saved === LIGHT) dark = saved === DARK
+        } catch (e) {}
+        // The landing page is light-only. Applying the saved preference first and
+        // overriding it afterwards would repaint twice; instead the override
+        // happens before any style is applied, so the first frame is already
+        // rose. ThemeProvider makes the same decision (LIGHT_ONLY_PATHS) and
+        // leaves the stored preference untouched.
+        var lightOnly =
+          window.location.pathname === '/' ||
+          (window.location.pathname + window.location.search) === '/'
+        if (lightOnly) dark = false
+        var root = document.documentElement
+        root.classList.toggle('rd-dark', dark)
+        root.classList.toggle('rd-sunrise', !dark)
+        root.style.colorScheme = dark ? 'dark' : 'light'
+        // Owned by <html>, never by <body>: an inline <body> background would
+        // win over every stylesheet rule and paint over the canvas layer.
+        root.style.backgroundColor = dark ? '#120B0E' : CANVAS
+        var meta = document.getElementById('rd-theme-color')
+        if (meta) meta.setAttribute('content', dark ? '#120B0E' : CANVAS)
+      })()
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.jsx"></script>
+    <!-- `type="module"` is required: a classic inline script has no
+         `import.meta`, so `import.meta.env.DEV` threw on every page load. -->
+    <script type="module">
+      if ('serviceWorker' in navigator) {
+        window.addEventListener('load', () => {
+          if (import.meta.env.DEV) {
+            // The dev server serves the module graph live, so a leftover
+            // production service worker from an earlier `build` would shadow it
+            // with cache-first assets and the browser would keep rendering the
+            // old bundle no matter how many times the code changes. Unregister
+            // it and drop its caches so dev always shows what Vite is serving.
+            navigator.serviceWorker
+              .getRegistrations()
+              .then((regs) => regs.forEach((reg) => reg.unregister()))
+              .catch(() => {})
+            if (window.caches) {
+              caches
+                .keys()
+                .then((keys) => keys.forEach((key) => caches.delete(key)))
+                .catch(() => {})
+            }
+            return
+          }
+          navigator.serviceWorker.register('/sw.js').catch(() => {})
+        })
+      }
+    </script>
+  </body>
+</html>

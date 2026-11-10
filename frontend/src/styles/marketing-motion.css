@@ -1,0 +1,782 @@
+/* ============================================================================
+   MARKETING MOTION — Experience, About, Community, Safety, How It Works
+   ----------------------------------------------------------------------------
+   Companion to `landing-motion.css`, which owns the shared system: the rose
+   tokens, the fixed HeartsBackground, the `data-animate` reveal engine, the
+   glass stack, ripple/shine/underline/tilt and the reduced-motion policy.
+
+   This file only adds what those five pages need on top of it. Nothing here
+   duplicates the shared system, and nothing here is unscoped: every rule hangs
+   off `.rnet-marketing`, a class only the marketing sub-routes add. The
+   homepage root has `.rnet-landing` but never `.rnet-marketing`, so it cannot
+   be reached by anything below.
+
+   Import order matters and is handled by MarketingShell.jsx, which imports
+   `landing-motion.css` immediately before this file. The token overrides are
+   additionally written as `.rnet-marketing.rnet-landing` (0,2,0 against 0,1,0)
+   so they win even if a future import reshuffles the bundle.
+
+   Contents
+     1.  Page tokens (lighter glass, AA copy)
+     2.  No solid slabs — re-skin opaque surfaces and warm copy
+     3.  Page load sequence (headline words → subtext → media)
+     4.  Scroll reveal extras (image clip, alternating sides)
+     5.  Interactive: links, buttons, cards, chips, tags
+     6.  Navbar: sliding active marker
+     7.  Steps and timelines
+     8.  Forms, fields and modals
+     9.  Tap feedback (hover-capable pointers only get hover)
+     10. Reduced motion
+     11. Backdrop-filter fallback
+   ========================================================================= */
+
+/* ---------------------------------------------------------------
+   1. Page tokens
+   --------------------------------------------------------------- */
+
+/* The five pages sit directly on the heart field, so their surfaces sit a stop
+   lighter and a stop thinner than the homepage's: 0.35–0.55 white with a 16px
+   blur instead of 0.62/22px. Re-tokenising here rather than writing new
+   glass rules means every shared surface (`glass-card`, `rnet-card`,
+   `rnet-glass`, the navbar pane) follows automatically. */
+.rnet-marketing.rnet-landing {
+  --rnet-glass: rgba(255, 255, 255, 0.46);
+  --rnet-glass-thin: rgba(255, 255, 255, 0.35);
+  --rnet-glass-strong: rgba(255, 255, 255, 0.55);
+  --rnet-glass-rim: rgba(255, 255, 255, 0.6);
+  --rnet-glass-line: rgba(190, 18, 60, 0.12);
+  --rnet-glass-line-lit: rgba(190, 18, 60, 0.28);
+  --rnet-blur: 16px;
+  --rnet-glass-shadow: 0 12px 34px -20px rgba(76, 5, 25, 0.45);
+  --rnet-glass-shadow-lit: 0 24px 54px -22px rgba(76, 5, 25, 0.52);
+
+  /* Sequence timings for the load choreography in section 3. */
+  --rnet-mk-word-step: 70ms;
+  --rnet-mk-step: 110ms;
+  --rnet-mk-step-fast: 90ms;
+}
+
+/* ---------------------------------------------------------------
+   2. No solid slabs — re-skin opaque surfaces and warm copy
+   --------------------------------------------------------------- */
+
+/* These pages were written before the rose field existed, so they still reach
+   for the app's neutral palette: espresso headings, sepia body, slate greys and
+   opaque white tiles. Every one of those is re-pointed at the rose palette so
+   the existing markup and copy stay untouched while the page reads as one
+   surface. Contrast holds: #4c0519 and #9A1522 both clear AA on the lightest
+   and darkest stops of the animated field behind the glass. */
+.rnet-marketing .text-heading,
+.rnet-marketing .text-slate-900,
+.rnet-marketing .text-slate-800,
+.rnet-marketing .text-slate-700,
+.rnet-marketing .text-slate-600 {
+  color: var(--rnet-plum);
+}
+
+.rnet-marketing .text-mauve,
+.rnet-marketing .text-slate-500,
+.rnet-marketing .text-slate-400 {
+  color: var(--rnet-plum-soft);
+}
+
+/* Hover tints, which Tailwind resolves at (0,2,0) — matched here. */
+.rnet-marketing .hover\:text-heading:hover,
+.rnet-marketing .hover\:text-slate-900:hover,
+.rnet-marketing .hover\:text-slate-800:hover,
+.rnet-marketing .hover\:text-slate-700:hover {
+  color: var(--rnet-plum);
+}
+.rnet-marketing .hover\:bg-slate-50:hover,
+.rnet-marketing .hover\:bg-slate-100:hover {
+  background-color: rgba(255, 255, 255, 0.5);
+}
+
+/* Hairlines and chips. Neutral slate borders read as grey seams on rose. */
+.rnet-marketing .border-slate-100,
+.rnet-marketing .border-slate-200,
+.rnet-marketing .border-slate-300,
+.rnet-marketing .border-slate-400,
+.rnet-marketing .ring-slate-100,
+.rnet-marketing .ring-slate-200,
+.rnet-marketing .ring-slate-300 {
+  border-color: var(--rnet-glass-rim);
+  --tw-ring-color: var(--rnet-glass-rim);
+}
+.rnet-marketing .divide-slate-100 > * + * {
+  border-color: var(--rnet-glass-line);
+}
+.rnet-marketing .bg-slate-50,
+.rnet-marketing .bg-slate-100 {
+  background-color: rgba(255, 255, 255, 0.42);
+}
+
+/* The document canvas must never be opaque on these routes: the fixed
+   HeartsBackground lives at z 0 and any solid ancestor paints over all ~100
+   hearts. The rose base itself comes from ThemeProvider's `lightOnly` canvas. */
+.rnet-marketing,
+.rnet-marketing * {
+  --rnet-mk-opaque: initial;
+}
+
+/* Placeholder and muted icon greys inside form controls. */
+.rnet-marketing input::placeholder,
+.rnet-marketing textarea::placeholder {
+  color: rgba(159, 18, 57, 0.62);
+}
+
+/* ---------------------------------------------------------------
+   3. Page load sequence
+   --------------------------------------------------------------- */
+/* The headline itself is not styled here. `RevealWords.jsx` emits the shared
+   `.rnet-word-mask` / `.rnet-word` pair and `.rnet-hero-ready` on the root
+   releases it, exactly as the homepage hero does — same timings, same blur, no
+   second copy of the sequence to keep in sync.
+
+   What follows the headline is CSS keyframes with `animation-fill-mode: both`,
+   because a keyframe animation holds its own `from` state during its delay.
+   That means the subtext can start hidden without any JS having to claim it
+   first: no flash of unstyled text, no dependence on a JS-added gate class, and
+   it still runs with JavaScript disabled. The reduced-motion block at the bottom
+   switches it off by name. */
+
+/* Steps 2, 3 and 4 of the load: subtext, then media, then buttons. Each is
+   offset past the last word so the headline always lands first. */
+.rnet-marketing [data-mk-seq='sub'] {
+  animation: rnet-mk-seq-in 720ms var(--rnet-ease) both;
+  animation-delay: calc(var(--rnet-mk-word-step) * 6 + 260ms);
+}
+.rnet-marketing [data-mk-seq='media'] {
+  animation: rnet-mk-seq-in 900ms var(--rnet-ease) both;
+  animation-delay: calc(var(--rnet-mk-word-step) * 6 + 460ms);
+}
+.rnet-marketing [data-mk-seq='actions'] {
+  animation: rnet-mk-seq-in 720ms var(--rnet-ease) both;
+  animation-delay: calc(var(--rnet-mk-word-step) * 6 + 620ms);
+}
+
+@keyframes rnet-mk-seq-in {
+  from {
+    opacity: 0;
+    translate: 0 20px;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+
+/* Whole-page transition. Mounts on every route, so navigating between
+   /about → /community → /safety reads as one short fade-and-rise rather than a
+   hard cut. Both endpoints are opacity + translate. */
+.rnet-marketing [data-mk-page] {
+  animation: rnet-mk-page-in 520ms var(--rnet-ease) both;
+}
+@keyframes rnet-mk-page-in {
+  from {
+    opacity: 0;
+    translate: 0 18px;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+
+/* ---------------------------------------------------------------
+   4. Scroll reveal extras
+   --------------------------------------------------------------- */
+
+/* Images arrive through a clip-path wipe rather than a plain fade, so a photo
+   reads as being uncovered. `clip-path` is a paint-only property: no layout,
+   no reflow of the frame around it. */
+.rnet-marketing [data-mk-img] {
+  clip-path: inset(0 0 100% 0 round 18px);
+  scale: 1.06;
+  transition:
+    clip-path 1100ms var(--rnet-ease),
+    scale 1300ms var(--rnet-ease);
+}
+.rnet-motion-ready .rnet-marketing [data-mk-img].is-in {
+  clip-path: inset(0 0 0 0 round 18px);
+  scale: 1;
+}
+
+/* Alternating side entrances for the About story blocks. Implemented as an
+   extra offset layered on top of whatever `data-animate` direction the engine
+   chose, via a custom property the block sets. */
+.rnet-marketing [data-mk-side='left'] {
+  --rnet-mk-side: -44px;
+}
+.rnet-marketing [data-mk-side='right'] {
+  --rnet-mk-side: 44px;
+}
+.rnet-motion-ready .rnet-marketing [data-animate][data-mk-side].rnet-anim {
+  translate: var(--rnet-mk-side) 0;
+}
+.rnet-motion-ready .rnet-marketing [data-animate][data-mk-side].is-in {
+  translate: 0 0;
+}
+
+/* ---------------------------------------------------------------
+   5. Interactive: links, buttons, cards, chips, tags
+   --------------------------------------------------------------- */
+
+/* Keyboard focus, everywhere. The native outline is replaced rather than
+   removed so the ring is visible on every control including the ones that set
+   `focus:outline-none` for a ring of their own. */
+.rnet-marketing :is(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+  outline: 2px solid var(--rnet-rose-600);
+  outline-offset: 3px;
+  border-radius: 8px;
+}
+
+/* Inline text links: a wipe from the left, matching the nav underline. */
+.rnet-marketing a.rnet-mk-link {
+  position: relative;
+  display: inline-block;
+}
+.rnet-marketing a.rnet-mk-link::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -2px;
+  height: 2px;
+  border-radius: 999px;
+  transform: scaleX(0);
+  transform-origin: left center;
+  background-image: linear-gradient(135deg, var(--rnet-rose-400) 0%, var(--rnet-rose-700) 100%);
+  transition: transform 0.42s var(--rnet-ease);
+}
+.rnet-marketing a.rnet-mk-link:hover::after,
+.rnet-marketing a.rnet-mk-link:focus-visible::after,
+.rnet-marketing a.rnet-mk-link[aria-current='page']::after {
+  transform: scaleX(1);
+}
+
+/* Primary / secondary buttons. `rnet-shine`, `rnet-ripple` and `rnet-press` come
+   from the shared sheet and cover the sweep, the click ripple and the press
+   scale; this rule owns the hover lift and keeps it on `translate`, so it
+   composes with the tilt transform the card rules below own. */
+.rnet-marketing .rnet-mk-btn {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    translate 0.32s var(--rnet-ease),
+    scale 0.32s var(--rnet-ease),
+    box-shadow 0.32s var(--rnet-ease);
+}
+.rnet-marketing .rnet-mk-btn:hover {
+  translate: 0 -3px;
+}
+.rnet-marketing .rnet-mk-btn:active {
+  scale: 0.97;
+}
+/* Secondary buttons have no fill to lift away from, so the lift is carried by
+   the shadow instead. */
+.rnet-marketing .rnet-mk-btn-ghost:hover {
+  box-shadow: 0 10px 26px -16px rgba(76, 5, 25, 0.5);
+}
+
+/* Cards: hover lift + the pointer tilt the shared `useCardTilt` writes. Tilt
+   owns `transform`, so the lift is expressed as `translate` and the two
+   compose. */
+.rnet-marketing .glass-card,
+.rnet-marketing .rnet-card,
+.rnet-marketing .rnet-mk-card {
+  transition:
+    translate 0.45s var(--rnet-ease),
+    background 0.4s var(--rnet-ease),
+    border-color 0.4s var(--rnet-ease),
+    box-shadow 0.4s var(--rnet-ease),
+    transform 0.55s var(--rnet-ease);
+}
+.rnet-marketing .glass-card:hover,
+.rnet-marketing .rnet-card:hover,
+.rnet-marketing .rnet-mk-card:hover {
+  translate: 0 -5px;
+}
+
+/* Gallery / feature tiles: the frame lifts and the photo keeps zooming. */
+.rnet-marketing .rnet-mk-card:hover img {
+  scale: 1.08;
+}
+.rnet-marketing .rnet-mk-card img {
+  transition: scale 900ms var(--rnet-ease);
+}
+
+/* Filter chips and tags: a tinted, bordered glass pill. */
+.rnet-marketing .rnet-mk-chip {
+  transition:
+    translate 0.28s var(--rnet-ease),
+    background 0.28s var(--rnet-ease),
+    border-color 0.28s var(--rnet-ease);
+}
+.rnet-marketing .rnet-mk-chip:hover {
+  translate: 0 -2px;
+  background: rgba(255, 255, 255, 0.6);
+  border-color: var(--rnet-glass-line-lit);
+}
+.rnet-marketing .rnet-mk-chip[aria-pressed='true'],
+.rnet-marketing .rnet-mk-chip.is-on {
+  background: rgba(255, 255, 255, 0.72);
+  border-color: var(--rnet-rose-500);
+  color: var(--rnet-rose-700);
+}
+
+/* Icon float. `translate` on a small badge only, deliberately offset from the
+   per-card tilt so the two never land on the same element. */
+.rnet-marketing .rnet-mk-float {
+  animation: rnet-mk-float 7s var(--rnet-ease-in-out) infinite alternate;
+  animation-delay: var(--rnet-mk-float-delay, 0ms);
+}
+@keyframes rnet-mk-float {
+  from {
+    translate: 0 0;
+  }
+  to {
+    translate: 0 -8px;
+  }
+}
+
+/* Heart pop: a short scale punch plus two escaping hearts, both transform and
+   opacity. The hearts are pseudo-elements so the component stays a single
+   button with no extra nodes to reconcile. */
+.rnet-marketing .rnet-mk-heart-btn.is-popped .rnet-mk-heart-icon {
+  animation: rnet-mk-heart-pop 620ms var(--rnet-ease-spring, cubic-bezier(0.34, 1.46, 0.64, 1));
+}
+.rnet-marketing .rnet-mk-heart-btn::before,
+.rnet-marketing .rnet-mk-heart-btn::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 10px;
+  height: 10px;
+  border-radius: 50% 50% 50% 0;
+  rotate: -45deg;
+  background: var(--rnet-rose-500);
+  opacity: 0;
+  pointer-events: none;
+  z-index: 2;
+}
+.rnet-marketing .rnet-mk-heart-btn.is-popped::before {
+  animation: rnet-mk-heart-fly 640ms var(--rnet-ease) forwards;
+}
+.rnet-marketing .rnet-mk-heart-btn.is-popped::after {
+  animation: rnet-mk-heart-fly 640ms var(--rnet-ease) 90ms forwards;
+}
+@keyframes rnet-mk-heart-pop {
+  0% {
+    scale: 1;
+  }
+  32% {
+    scale: 1.32;
+  }
+  58% {
+    scale: 0.92;
+  }
+  100% {
+    scale: 1;
+  }
+}
+@keyframes rnet-mk-heart-fly {
+  0% {
+    opacity: 0;
+    translate: 0 0;
+    scale: 0.4;
+  }
+  22% {
+    opacity: 0.95;
+  }
+  100% {
+    opacity: 0;
+    translate: var(--rnet-mk-heart-x, -16px) -30px;
+    scale: 1.15;
+  }
+}
+
+/* Accordion. The panel animates `grid-template-rows: 0fr -> 1fr`, which is the
+   only collapse that needs no height measurement in JS and no inline style. The
+   row itself never has a box, so the only thing that changes size is the panel
+   the visitor asked to open. */
+.rnet-marketing .rnet-mk-accordion {
+  border: 1px solid var(--rnet-glass-rim);
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.42);
+  backdrop-filter: blur(14px) saturate(1.2);
+  -webkit-backdrop-filter: blur(14px) saturate(1.2);
+  box-shadow: var(--rnet-glass-shadow);
+  overflow: hidden;
+  transition: background 0.35s var(--rnet-ease), border-color 0.35s var(--rnet-ease);
+}
+.rnet-marketing .rnet-mk-accordion:hover {
+  border-color: var(--rnet-glass-line-lit);
+  background: rgba(255, 255, 255, 0.5);
+}
+.rnet-marketing .rnet-mk-accordion[data-open='true'] {
+  background: rgba(255, 255, 255, 0.55);
+}
+
+.rnet-marketing .rnet-mk-accordion-btn {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  min-height: 56px;
+  padding: 1rem 1.15rem;
+  text-align: left;
+  transition: background 0.3s var(--rnet-ease);
+}
+.rnet-marketing .rnet-mk-accordion-btn:hover {
+  background: rgba(255, 255, 255, 0.45);
+}
+
+.rnet-marketing .rnet-mk-accordion-panel {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 460ms var(--rnet-ease);
+}
+.rnet-marketing .rnet-mk-accordion[data-open='true'] .rnet-mk-accordion-panel {
+  grid-template-rows: 1fr;
+}
+.rnet-marketing .rnet-mk-accordion-panel > div {
+  overflow: hidden;
+  min-height: 0;
+}
+/* The body itself slides as it expands, so the text reads as arriving rather
+   than being uncovered by a moving box. */
+.rnet-marketing .rnet-mk-accordion-body {
+  opacity: 0;
+  translate: 0 -8px;
+  transition: opacity 380ms var(--rnet-ease), translate 380ms var(--rnet-ease);
+}
+.rnet-marketing .rnet-mk-accordion[data-open='true'] .rnet-mk-accordion-body {
+  opacity: 1;
+  translate: 0 0;
+  transition-delay: 120ms;
+}
+
+/* The plus rotates into a cross rather than being swapped for an X, so the two
+   states are one continuous gesture. */
+.rnet-marketing .rnet-mk-plus {
+  position: relative;
+  flex: 0 0 auto;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.7);
+  box-shadow: 0 4px 12px -8px rgba(76, 5, 25, 0.6);
+  rotate: 0deg;
+  transition: rotate 460ms var(--rnet-ease), background 0.3s var(--rnet-ease);
+}
+.rnet-marketing .rnet-mk-plus::before,
+.rnet-marketing .rnet-mk-plus::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  background: var(--rnet-rose-700);
+  border-radius: 999px;
+  translate: -50% -50%;
+}
+.rnet-marketing .rnet-mk-plus::before {
+  width: 11px;
+  height: 2px;
+}
+.rnet-marketing .rnet-mk-plus::after {
+  width: 2px;
+  height: 11px;
+}
+.rnet-marketing [aria-expanded='true'] .rnet-mk-plus,
+.rnet-marketing .rnet-mk-plus.is-open {
+  rotate: 135deg;
+  background: var(--rnet-rose-600);
+}
+.rnet-marketing [aria-expanded='true'] .rnet-mk-plus::before,
+.rnet-marketing [aria-expanded='true'] .rnet-mk-plus::after,
+.rnet-marketing .rnet-mk-plus.is-open::before,
+.rnet-marketing .rnet-mk-plus.is-open::after {
+  background: #fff;
+}
+
+/* ---------------------------------------------------------------
+   6. Navbar
+   --------------------------------------------------------------- */
+/* Nothing to re-skin here. `<Navbar landing />` already carries the rose glass
+   pane, the plum nav links and the `rnet-underline` wipe on these routes, and
+   `useNavMarker` only adds the sliding pill on top. Deliberately left empty so
+   a later reader does not go looking for navbar rules that are owned by the
+   shared sheet. */
+
+/* Sliding active-page marker. One absolutely positioned pill, moved by
+   `transform` between items, so the indicator travels instead of blinking out
+   on the old item and in on the new one. Injected by useNavMarker.js. */
+.rnet-marketing header nav {
+  position: relative;
+}
+.rnet-marketing .rnet-mk-nav-marker {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  height: calc(100% - 2px);
+  translate: 0 -50%;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.72);
+  box-shadow: 0 4px 14px -8px rgba(76, 5, 25, 0.55);
+  border: 1px solid var(--rnet-glass-rim);
+  pointer-events: none;
+  opacity: 0;
+  transition:
+    transform 0.52s var(--rnet-ease),
+    width 0.52s var(--rnet-ease),
+    opacity 0.3s var(--rnet-ease);
+  will-change: transform, width;
+}
+.rnet-marketing .rnet-mk-nav-marker.is-placed {
+  opacity: 1;
+}
+
+/* ---------------------------------------------------------------
+   7. Steps and timelines
+   --------------------------------------------------------------- */
+/* The connecting line draws itself once the list scrolls in: `scaleY` from the
+   top edge down. Each step then highlights as its own row arrives. */
+.rnet-marketing .rnet-mk-steps {
+  position: relative;
+}
+.rnet-marketing .rnet-mk-steps-line {
+  position: absolute;
+  left: 1.55rem;
+  top: 1.6rem;
+  bottom: 1.6rem;
+  width: 2px;
+  border-radius: 999px;
+  background: linear-gradient(
+    180deg,
+    var(--rnet-rose-400),
+    var(--rnet-rose-300),
+    var(--rnet-rose-200)
+  );
+  transform: scaleY(0);
+  transform-origin: top center;
+  transition: transform 1200ms var(--rnet-ease);
+}
+.rnet-marketing .rnet-mk-steps-line.is-drawn {
+  transform: scaleY(1);
+}
+
+.rnet-marketing .rnet-mk-step {
+  position: relative;
+  display: flex;
+  gap: 1rem;
+}
+.rnet-marketing .rnet-mk-step-badge {
+  position: relative;
+  z-index: 1;
+  flex: 0 0 auto;
+  width: 3.1rem;
+  height: 3.1rem;
+  border-radius: 999px;
+  display: grid;
+  place-items: center;
+  background: rgba(255, 255, 255, 0.86);
+  color: var(--rnet-plum);
+  font-weight: 800;
+  box-shadow: 0 6px 18px -12px rgba(76, 5, 25, 0.8);
+  transition: scale 0.5s var(--rnet-ease), background 0.4s var(--rnet-ease), color 0.4s var(--rnet-ease);
+}
+/* Active state as the row arrives — the only thing that changes is scale and
+   fill, both composited. */
+.rnet-marketing .rnet-mk-step.is-active .rnet-mk-step-badge {
+  scale: 1.12;
+  background: var(--rnet-rose-600);
+  color: #fff;
+}
+.rnet-marketing .rnet-mk-step.is-active .rnet-mk-step-title {
+  color: var(--rnet-rose-700);
+}
+
+/* ---------------------------------------------------------------
+   8. Forms, fields and modals
+   --------------------------------------------------------------- */
+
+/* Field wrapper: the glass well, the focus glow, and the label that rides up
+   out of the value line. */
+.rnet-marketing .rnet-mk-field {
+  position: relative;
+  border-radius: 16px;
+  border: 1px solid var(--rnet-glass-rim);
+  background: rgba(255, 255, 255, 0.5);
+  backdrop-filter: blur(16px) saturate(1.2);
+  -webkit-backdrop-filter: blur(16px) saturate(1.2);
+  box-shadow: var(--rnet-glass-shadow);
+  transition: border-color 0.32s var(--rnet-ease), box-shadow 0.32s var(--rnet-ease), background 0.32s var(--rnet-ease);
+}
+.rnet-marketing .rnet-mk-field:hover {
+  border-color: var(--rnet-glass-line-lit);
+}
+.rnet-marketing .rnet-mk-field:focus-within {
+  border-color: var(--rnet-rose-500);
+  background: rgba(255, 255, 255, 0.62);
+  box-shadow:
+    0 0 0 4px rgba(217, 38, 56, 0.16),
+    var(--rnet-glass-shadow-lit);
+}
+.rnet-marketing .rnet-mk-field-label {
+  display: block;
+  padding: 0.7rem 0.95rem 0.15rem;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--rnet-plum-soft);
+  opacity: 0.72;
+  transition: opacity 0.3s var(--rnet-ease), translate 0.3s var(--rnet-ease);
+}
+.rnet-marketing .rnet-mk-field:focus-within .rnet-mk-field-label,
+.rnet-marketing .rnet-mk-field.is-filled .rnet-mk-field-label {
+  opacity: 1;
+  translate: 0 -1px;
+}
+.rnet-marketing .rnet-mk-field-input {
+  width: 100%;
+  border: 0;
+  background: transparent;
+  padding: 0 0.95rem 0.7rem;
+  font-size: 0.95rem;
+  color: var(--rnet-plum);
+  outline: none;
+}
+
+/* Modals: the shared Drawer is `position: fixed` inside this root, so wrapping
+   it in `.rnet-mk-modal` is enough to re-skin it as glass. */
+.rnet-marketing .rnet-mk-modal .bg-white {
+  background: rgba(255, 255, 255, 0.55) !important;
+  -webkit-backdrop-filter: blur(18px) saturate(1.3) !important;
+  backdrop-filter: blur(18px) saturate(1.3) !important;
+  border-color: var(--rnet-glass-rim) !important;
+  color: var(--rnet-plum);
+}
+.rnet-marketing .rnet-mk-modal [role='dialog'] {
+  animation: rnet-mk-modal-in 420ms var(--rnet-ease) both;
+}
+@keyframes rnet-mk-modal-in {
+  from {
+    opacity: 0;
+    scale: 0.94;
+  }
+  to {
+    opacity: 1;
+    scale: 1;
+  }
+}
+
+/* ---------------------------------------------------------------
+   9. Tap feedback
+   --------------------------------------------------------------- */
+/* Everything above is a hover affordance. On a touch pointer there is no hover
+   state to read, so the same intent is delivered on press instead — and the
+   hover lift is dropped so nothing is left stuck in a hovered state after a
+   tap. `useCardTilt` and `useClickRipple` already branch on the same query. */
+@media (hover: none) {
+  .rnet-marketing .glass-card:hover,
+  .rnet-marketing .rnet-card:hover,
+  .rnet-marketing .rnet-mk-card:hover,
+  .rnet-marketing .rnet-mk-btn:hover,
+  .rnet-marketing .rnet-mk-chip:hover {
+    translate: 0 0;
+  }
+  .rnet-marketing .glass-card:active,
+  .rnet-marketing .rnet-card:active,
+  .rnet-marketing .rnet-mk-card:active,
+  .rnet-marketing .rnet-mk-btn:active,
+  .rnet-marketing .rnet-mk-chip:active {
+    scale: 0.975;
+  }
+  .rnet-marketing .rnet-mk-nav-marker {
+    display: none;
+  }
+}
+
+/* ---------------------------------------------------------------
+   10. Reduced motion
+   --------------------------------------------------------------- */
+/* Final states, no movement. Content that was mid-sequence lands in its `to`
+   frame; the heart field is handled by HeartsBackground, which never starts its
+   loop under this query. The shared sheet covers `.glass-card`, the reveals and
+   the hero sequence — this covers what is new here. */
+@media (prefers-reduced-motion: reduce) {
+  .rnet-marketing [data-mk-seq],
+  .rnet-marketing [data-mk-page],
+  .rnet-marketing .rnet-mk-heart-icon,
+  .rnet-marketing .rnet-mk-heart-btn::before,
+  .rnet-marketing .rnet-mk-heart-btn::after,
+  .rnet-marketing .rnet-mk-float,
+  .rnet-marketing .rnet-mk-steps-line,
+  .rnet-marketing .rnet-mk-step-badge,
+  .rnet-marketing .rnet-mk-plus,
+  .rnet-marketing .rnet-mk-accordion-panel,
+  .rnet-marketing .rnet-mk-accordion-body,
+  .rnet-marketing .rnet-mk-nav-marker,
+  .rnet-marketing [data-mk-img],
+  .rnet-marketing [data-animate][data-mk-side],
+  .rnet-marketing .rnet-mk-modal [role='dialog'] {
+    animation: none !important;
+    transition: none !important;
+  }
+
+  .rnet-marketing [data-mk-seq],
+  .rnet-marketing [data-mk-page] {
+    opacity: 1 !important;
+    translate: none !important;
+  }
+  .rnet-marketing [data-mk-img] {
+    clip-path: none !important;
+    scale: 1 !important;
+  }
+  .rnet-marketing [data-animate][data-mk-side] {
+    translate: none !important;
+  }
+  /* No draw animation to trigger, so the line is simply present. */
+  .rnet-marketing .rnet-mk-steps-line {
+    transform: scaleY(1) !important;
+  }
+  .rnet-marketing .rnet-mk-heart-btn::before,
+  .rnet-marketing .rnet-mk-heart-btn::after {
+    display: none !important;
+  }
+  /* The active marker has nothing to slide to, so it is dropped rather than
+     parked at a stale position. */
+  .rnet-marketing .rnet-mk-nav-marker {
+    display: none !important;
+  }
+  .rnet-marketing .glass-card:hover,
+  .rnet-marketing .rnet-card:hover,
+  .rnet-marketing .rnet-mk-card:hover,
+  .rnet-marketing .rnet-mk-btn:hover,
+  .rnet-marketing .rnet-mk-chip:hover {
+    translate: none !important;
+  }
+}
+
+/* ---------------------------------------------------------------
+   11. Backdrop-filter fallback
+   --------------------------------------------------------------- */
+/* Without a blur the heart field reads straight through every pane and body
+   copy lands on moving roses. Near-opaque is the only safe substitute. */
+@supports not (backdrop-filter: blur(1px)) {
+  .rnet-marketing .glass-card,
+  .rnet-marketing .rnet-card,
+  .rnet-marketing .rnet-glass,
+  .rnet-marketing .rnet-mk-accordion,
+  .rnet-marketing .rnet-mk-field,
+  .rnet-marketing .rnet-mk-modal .bg-white,
+  .rnet-scrolled .rnet-marketing .rnet-nav--glass {
+    background: rgba(255, 251, 250, 0.94) !important;
+  }
+}

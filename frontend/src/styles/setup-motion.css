@@ -1,0 +1,561 @@
+/* ==========================================================================
+   /setup — Profile & Create Account wizard motion layer
+   --------------------------------------------------------------------------
+   Covers the six-step wizard: direction-aware step enter/leave, staggered
+   field entrances, the progress indicator, the media crossfade, option /
+   upload selected states, validation feedback and the completion beat.
+
+   Scope contract
+   - Every rule hangs off `.rd-setup` (set on the wizard root) or a
+     `rd-setup-*` keyframe name, so the shared InterestPicker / LanguagePicker
+     / Form pieces keep their current behaviour on Register and Profile.
+   - `@keyframes` are global by spec, hence the `rd-setup-` prefix.
+
+   Cascade note
+   - main.jsx imports App (line 6) before ./index.css (line 7), so this file
+     usually lands BEFORE index.css and loses ties against it. Rules that
+     compete with index.css (notably `.rd-dark input:not(...)`) therefore carry
+     their own extra `:not()` steps instead of relying on source order.
+   - Entrance animations use fill `backwards` only: a `forwards`/`both` fill
+     would keep owning `transform` after the animation and silently kill the
+     hover lift on buttons and cards. Only exit animations fill `forwards`.
+   ========================================================================== */
+
+.rd-setup {
+  --rd-setup-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --rd-setup-out: cubic-bezier(0.4, 0, 1, 1);
+  --rd-setup-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+/* ------------------------------------------------------------------ motion */
+
+@keyframes rd-setup-step-in-fwd {
+  from { opacity: 0; transform: translate3d(36px, 0, 0); }
+  to { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+@keyframes rd-setup-step-in-back {
+  from { opacity: 0; transform: translate3d(-36px, 0, 0); }
+  to { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+@keyframes rd-setup-step-out-fwd {
+  from { opacity: 1; transform: translate3d(0, 0, 0); }
+  to { opacity: 0; transform: translate3d(-26px, 0, 0); }
+}
+@keyframes rd-setup-step-out-back {
+  from { opacity: 1; transform: translate3d(0, 0, 0); }
+  to { opacity: 0; transform: translate3d(26px, 0, 0); }
+}
+@keyframes rd-setup-rise {
+  from { opacity: 0; transform: translate3d(0, 12px, 0); }
+  to { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+@keyframes rd-setup-fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes rd-setup-pop {
+  0% { opacity: 0; transform: scale(0.84); }
+  62% { opacity: 1; transform: scale(1.05); }
+  100% { opacity: 1; transform: scale(1); }
+}
+@keyframes rd-setup-pop-soft {
+  0% { transform: scale(0.95); }
+  60% { transform: scale(1.025); }
+  100% { transform: scale(1); }
+}
+@keyframes rd-setup-tick {
+  from { opacity: 0; transform: scale(0.2) rotate(-20deg); }
+  to { opacity: 1; transform: scale(1) rotate(0deg); }
+}
+@keyframes rd-setup-error-in {
+  from { opacity: 0; transform: translate3d(0, -6px, 0); }
+  to { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+@keyframes rd-setup-preview-in {
+  from { opacity: 0; transform: scale(1.06); }
+  to { opacity: 1; transform: scale(1); }
+}
+@keyframes rd-setup-sweep {
+  from { transform: translateX(-160%); }
+  to { transform: translateX(260%); }
+}
+@keyframes rd-setup-dot-pop {
+  0% { transform: scale(0.7); }
+  60% { transform: scale(1.2); }
+  100% { transform: scale(1); }
+}
+@keyframes rd-setup-focus-ring {
+  from { box-shadow: 0 0 0 0 rgba(217, 38, 56, 0.4); }
+  to { box-shadow: 0 0 0 3px rgba(217, 38, 56, 0.18); }
+}
+@keyframes rd-setup-media-in-fwd {
+  from { opacity: 0; transform: translate3d(34px, 0, 0) scale(1.04); }
+  to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+}
+@keyframes rd-setup-media-in-back {
+  from { opacity: 0; transform: translate3d(-34px, 0, 0) scale(1.04); }
+  to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+}
+@keyframes rd-setup-media-out-fwd {
+  from { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+  to { opacity: 0; transform: translate3d(-30px, 0, 0) scale(1.03); }
+}
+@keyframes rd-setup-media-out-back {
+  from { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+  to { opacity: 0; transform: translate3d(30px, 0, 0) scale(1.03); }
+}
+
+/* ------------------------------------------------------- step stack (grid) */
+/* Both steps share one grid cell so the body never jumps height mid-swap.
+   The incoming step renders first: `document.querySelector('form')` in the
+   e2e suite must keep finding the active form, not the outgoing one. */
+
+.rd-setup .rd-step-stack {
+  display: grid;
+}
+.rd-setup .rd-step-stack > * {
+  grid-area: 1 / 1;
+  min-width: 0;
+}
+.rd-setup .rd-step {
+  position: relative;
+  outline: none;
+}
+.rd-setup .rd-step--in[data-dir='forward'] {
+  animation: rd-setup-step-in-fwd 0.45s var(--rd-setup-ease) backwards;
+}
+.rd-setup .rd-step--in[data-dir='back'] {
+  animation: rd-setup-step-in-back 0.45s var(--rd-setup-ease) backwards;
+}
+.rd-setup .rd-step--out {
+  pointer-events: none;
+}
+.rd-setup .rd-step--out[data-dir='forward'] {
+  animation: rd-setup-step-out-fwd 0.42s var(--rd-setup-out) forwards;
+}
+.rd-setup .rd-step--out[data-dir='back'] {
+  animation: rd-setup-step-out-back 0.42s var(--rd-setup-out) forwards;
+}
+
+/* Header copy re-mounts per step, so a single rise reads as the title swap. */
+.rd-setup .rd-step-head {
+  animation: rd-setup-rise 0.5s var(--rd-setup-ease) backwards;
+}
+
+/* ----------------------------------------------------- no-scroll contract */
+/* On desktop the wizard body never scrolls: the header and the step's action
+   row are fixed-height flex rows, and each step's content is `flex-1` with its
+   own overflow hidden. A step that cannot fit must be re-laid-out, never
+   clipped — the exit is `overflow: hidden`, so a too-tall step is a bug the
+   overflow test catches (content scrollHeight vs clientHeight). */
+
+@media (min-width: 1024px) {
+  .rd-setup .rd-step-body {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  .rd-setup .rd-step-stack {
+    flex: 1 1 auto;
+    height: 100%;
+    min-height: 0;
+  }
+  .rd-setup .rd-step {
+    height: 100%;
+    min-height: 0;
+  }
+  .rd-setup .rd-step > form {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    min-height: 0;
+  }
+  .rd-setup .rd-step__content {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow: hidden;
+  }
+  .rd-setup .rd-step__actions {
+    flex: none;
+  }
+}
+
+/* --------------------------------------------------------- staggered fields */
+/* Re-timed inside the wizard: index.css runs .rd-stagger at 0.6s with delays
+   up to 0.54s, which is too slow for a form the member is racing through. */
+
+.rd-setup .rd-stagger > * {
+  animation: rd-setup-rise 0.45s var(--rd-setup-ease) backwards;
+}
+.rd-setup .rd-stagger > *:nth-child(1) { animation-delay: 0.04s; }
+.rd-setup .rd-stagger > *:nth-child(2) { animation-delay: 0.1s; }
+.rd-setup .rd-stagger > *:nth-child(3) { animation-delay: 0.16s; }
+.rd-setup .rd-stagger > *:nth-child(4) { animation-delay: 0.22s; }
+.rd-setup .rd-stagger > *:nth-child(5) { animation-delay: 0.28s; }
+.rd-setup .rd-stagger > *:nth-child(6) { animation-delay: 0.34s; }
+.rd-setup .rd-stagger > *:nth-child(7) { animation-delay: 0.4s; }
+.rd-setup .rd-stagger > *:nth-child(8) { animation-delay: 0.46s; }
+.rd-setup .rd-stagger > *:nth-child(n + 9) { animation-delay: 0.52s; }
+
+/* -------------------------------------------------------- progress bar */
+
+.rd-setup .rd-progress {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  margin-top: 1rem;
+}
+.rd-setup .rd-progress__row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+.rd-setup .rd-progress__label {
+  animation: rd-setup-rise 0.4s var(--rd-setup-ease) backwards;
+}
+.rd-setup .rd-progress__track {
+  position: relative;
+  height: 4px;
+  overflow: hidden;
+  border-radius: 999px;
+  background-color: rgba(15, 23, 42, 0.1);
+}
+.rd-setup .rd-progress__fill {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  transform-origin: left center;
+  background-image: linear-gradient(90deg, #D92638 0%, #B71C2C 100%);
+  transition: transform 0.65s var(--rd-setup-ease);
+}
+.rd-setup .rd-progress__dots {
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+}
+.rd-setup .rd-dot {
+  display: inline-flex;
+  height: 1.5rem;
+  min-width: 1.5rem;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  padding: 0 0.25rem;
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1;
+  transition: transform 0.25s var(--rd-setup-ease), background-color 0.25s ease,
+    border-color 0.25s ease, color 0.25s ease, box-shadow 0.25s ease;
+}
+.rd-setup .rd-dot:hover:not(:disabled) {
+  transform: translateY(-1px);
+}
+.rd-setup .rd-dot:active:not(:disabled) {
+  transform: scale(0.92);
+}
+.rd-setup .rd-dot:disabled {
+  cursor: default;
+  opacity: 0.55;
+}
+.rd-setup .rd-dot.is-current {
+  animation: rd-setup-dot-pop 0.5s var(--rd-setup-spring);
+}
+.rd-setup .rd-dot.is-done svg {
+  animation: rd-setup-tick 0.35s var(--rd-setup-spring) backwards;
+}
+.rd-setup .rd-dot:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(217, 38, 56, 0.35);
+}
+
+/* ------------------------------------------------------- media crossfade */
+
+.rd-setup .rd-media-stack {
+  position: absolute;
+  inset: 0;
+}
+.rd-setup .rd-media-layer {
+  position: absolute;
+  inset: 0;
+}
+.rd-setup .rd-media-layer--in[data-dir='forward'] {
+  animation: rd-setup-media-in-fwd 0.6s var(--rd-setup-ease) backwards;
+}
+.rd-setup .rd-media-layer--in[data-dir='back'] {
+  animation: rd-setup-media-in-back 0.6s var(--rd-setup-ease) backwards;
+}
+.rd-setup .rd-media-layer--out {
+  pointer-events: none;
+}
+.rd-setup .rd-media-layer--out[data-dir='forward'] {
+  animation: rd-setup-media-out-fwd 0.5s var(--rd-setup-out) forwards;
+}
+.rd-setup .rd-media-layer--out[data-dir='back'] {
+  animation: rd-setup-media-out-back 0.5s var(--rd-setup-out) forwards;
+}
+
+/* ----------------------------------------------------------------- buttons */
+
+.rd-setup .rd-btn {
+  transition: transform 0.22s var(--rd-setup-ease), box-shadow 0.25s ease,
+    background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease,
+    opacity 0.2s ease;
+}
+.rd-setup .rd-btn:hover:not(:disabled) {
+  transform: translateY(-1px);
+}
+.rd-setup .rd-btn:active:not(:disabled) {
+  transform: translateY(0) scale(0.985);
+  transition-duration: 0.08s;
+}
+.rd-setup .rd-btn:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(217, 38, 56, 0.35);
+}
+.rd-setup .rd-btn:disabled {
+  cursor: not-allowed;
+}
+.rd-setup .rd-btn__label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  animation: rd-setup-rise 0.3s var(--rd-setup-ease) backwards;
+}
+.rd-setup .rd-btn--primary:hover:not(:disabled) {
+  box-shadow: 0 10px 24px -8px rgba(217, 38, 56, 0.5);
+}
+
+/* ----------------------------------------------------------- form controls */
+
+.rd-setup input:not([type='checkbox']):not([type='radio']),
+.rd-setup select,
+.rd-setup textarea {
+  transition: border-color 0.2s ease, box-shadow 0.25s ease,
+    background-color 0.2s ease;
+}
+/* The `:not()` ladder outranks index.css `.rd-dark input:not(...)`, which
+   otherwise wins the tie (this file is bundled before index.css). */
+.rd-setup input:not([type='checkbox']):not([type='radio']):not(:disabled):hover,
+.rd-setup input:not([type='checkbox']):not([type='radio']):not(:disabled):focus {
+  border-color: rgba(190, 18, 60, 0.75);
+}
+.rd-setup select:not(:disabled):hover,
+.rd-setup select:not(:disabled):focus,
+.rd-setup textarea:hover,
+.rd-setup textarea:focus {
+  border-color: rgba(190, 18, 60, 0.75);
+}
+.rd-setup input:focus,
+.rd-setup select:focus,
+.rd-setup textarea:focus {
+  animation: rd-setup-focus-ring 0.35s ease-out both;
+}
+.rd-setup .rd-field-icon {
+  transition: color 0.25s ease, transform 0.25s var(--rd-setup-ease);
+}
+.rd-setup .rd-field:focus-within .rd-field-icon {
+  color: #D92638;
+  transform: scale(1.08);
+}
+
+/* ------------------------------------------------- options, chips, pickers */
+
+.rd-setup .rd-opt {
+  position: relative;
+  transition: transform 0.22s var(--rd-setup-ease), border-color 0.25s ease,
+    background-color 0.25s ease, color 0.25s ease, box-shadow 0.25s ease;
+}
+.rd-setup .rd-opt:hover:not(:disabled) {
+  transform: translateY(-1px);
+}
+.rd-setup .rd-opt:active:not(:disabled) {
+  transform: scale(0.985);
+  transition-duration: 0.08s;
+}
+.rd-setup .rd-opt[aria-pressed='true'] {
+  animation: rd-setup-pop-soft 0.32s var(--rd-setup-spring);
+}
+.rd-setup .rd-tick {
+  display: inline-flex;
+  width: 0.9rem;
+  height: 0.9rem;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  /* Badge takes the option's own text colour; the glyph inside is forced
+     white, so no `color: transparent` here — that would clear the badge. */
+  background-color: currentColor;
+  opacity: 0;
+  transform: scale(0.2);
+  transition: opacity 0.2s ease, transform 0.3s var(--rd-setup-spring);
+}
+.rd-setup .rd-tick svg {
+  width: 0.6rem;
+  height: 0.6rem;
+  color: #fff;
+}
+.rd-setup [aria-pressed='true'] .rd-tick {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.rd-setup .rd-chips > * {
+  animation: rd-setup-pop-soft 0.35s var(--rd-setup-spring) backwards;
+}
+.rd-setup .rd-chips > *:nth-child(1) { animation-delay: 0.03s; }
+.rd-setup .rd-chips > *:nth-child(2) { animation-delay: 0.08s; }
+.rd-setup .rd-chips > *:nth-child(3) { animation-delay: 0.13s; }
+.rd-setup .rd-chips > *:nth-child(4) { animation-delay: 0.18s; }
+.rd-setup .rd-chips > *:nth-child(5) { animation-delay: 0.23s; }
+.rd-setup .rd-chips > *:nth-child(6) { animation-delay: 0.28s; }
+.rd-setup .rd-chips > *:nth-child(7) { animation-delay: 0.33s; }
+.rd-setup .rd-chips > *:nth-child(8) { animation-delay: 0.38s; }
+.rd-setup .rd-chips > *:nth-child(n + 9) { animation-delay: 0.43s; }
+.rd-setup .rd-chips > * {
+  transition: transform 0.2s var(--rd-setup-ease), box-shadow 0.2s ease;
+}
+.rd-setup .rd-chips > *:hover {
+  transform: translateY(-1px);
+}
+.rd-setup .rd-chips > *:active {
+  transform: scale(0.97);
+}
+.rd-setup .rd-chip[aria-pressed='true'] {
+  animation: rd-setup-pop-soft 0.32s var(--rd-setup-spring);
+}
+.rd-setup .rd-lang-chip {
+  animation: rd-setup-pop 0.35s var(--rd-setup-spring) backwards;
+}
+.rd-setup .rd-chip-sel {
+  animation: rd-setup-pop 0.35s var(--rd-setup-spring) backwards;
+}
+.rd-setup .rd-note {
+  animation: rd-setup-error-in 0.3s var(--rd-setup-ease) backwards;
+}
+
+/* ----------------------------------------------------------- upload cards */
+
+.rd-setup .rd-upload {
+  transition: border-color 0.3s ease, background-color 0.3s ease,
+    box-shadow 0.3s ease, transform 0.3s var(--rd-setup-ease);
+}
+.rd-setup .rd-upload--on {
+  box-shadow: 0 10px 24px -20px rgba(6, 78, 59, 0.6);
+}
+.rd-setup .rd-upload__empty {
+  transition: transform 0.28s var(--rd-setup-ease), border-color 0.25s ease,
+    background-color 0.25s ease, box-shadow 0.25s ease;
+}
+.rd-setup .rd-upload__empty:hover:not(:disabled) {
+  transform: scale(1.015);
+  box-shadow: 0 12px 26px -22px rgba(190, 18, 60, 0.7);
+}
+.rd-setup .rd-upload__empty:active:not(:disabled) {
+  transform: scale(0.99);
+}
+.rd-setup .rd-upload__preview {
+  animation: rd-setup-preview-in 0.45s var(--rd-setup-ease) backwards;
+}
+.rd-setup .rd-upload__badge {
+  animation: rd-setup-pop 0.4s var(--rd-setup-spring) 0.1s backwards;
+}
+.rd-setup .rd-upload__remove {
+  animation: rd-setup-pop 0.35s var(--rd-setup-spring) 0.16s backwards;
+  transition: background-color 0.2s ease, transform 0.25s var(--rd-setup-ease);
+}
+.rd-setup .rd-upload__remove:hover {
+  transform: rotate(90deg) scale(1.06);
+}
+.rd-setup .rd-upload__scan {
+  animation: rd-setup-fade 0.25s ease backwards;
+}
+.rd-setup .rd-upload__scan::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 45%;
+  background-image: linear-gradient(
+    100deg,
+    transparent 0%,
+    rgba(217, 38, 56, 0.35) 50%,
+    transparent 100%
+  );
+  animation: rd-setup-sweep 1.5s linear infinite;
+}
+
+/* ------------------------------------------------- validation and banners */
+
+.rd-setup .rd-banner {
+  animation: rd-setup-error-in 0.3s var(--rd-setup-ease) backwards;
+}
+.rd-setup p.text-red-600,
+.rd-setup p.text-red-700 {
+  animation: rd-setup-error-in 0.28s var(--rd-setup-ease) backwards;
+}
+
+/* ------------------------------------------------- conditional side panels */
+
+.rd-setup .rd-panel {
+  animation: rd-setup-rise 0.4s var(--rd-setup-ease) backwards;
+}
+
+/* ------------------------------------------------------- success beat */
+
+.rd-success {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: grid;
+  place-items: center;
+  padding: 1.5rem;
+  background-color: rgba(9, 4, 7, 0.55);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  animation: rd-setup-fade 0.3s ease both;
+}
+.rd-success__card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.75rem;
+  max-width: 20rem;
+  border-radius: 1.5rem;
+  background-color: #fff;
+  padding: 2rem 1.75rem;
+  text-align: center;
+  box-shadow: 0 30px 60px -30px rgba(9, 4, 7, 0.7);
+  animation: rd-setup-pop 0.5s var(--rd-setup-spring) 0.05s backwards;
+}
+.rd-success__badge {
+  display: inline-flex;
+  height: 3.5rem;
+  width: 3.5rem;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  background-image: linear-gradient(135deg, #D92638 0%, #B71C2C 100%);
+  color: #fff;
+  box-shadow: 0 12px 26px -12px rgba(217, 38, 56, 0.7);
+  animation: rd-setup-pop 0.5s var(--rd-setup-spring) 0.22s backwards;
+}
+
+/* --------------------------------------------------------- reduced motion */
+/* index.css caps duration but never clears `animation-delay`, and every
+   entrance above fills `backwards` — without this, a reduced-motion member
+   would stare at an invisible form for up to half a second. */
+
+@media (prefers-reduced-motion: reduce) {
+  .rd-setup *,
+  .rd-setup *::before,
+  .rd-setup *::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    transition-delay: 0ms !important;
+  }
+}

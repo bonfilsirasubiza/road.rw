@@ -1,0 +1,1842 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* One unified type system: the elegant Playfair Display serif for every
+   heading, body copy, form field and UI element — loaded once in index.html.
+   No second typeface exists. */
+html,
+body,
+*,
+*::before,
+*::after,
+button,
+input,
+select,
+textarea,
+optgroup,
+option {
+  font-family: 'Playfair Display', Georgia, 'Times New Roman', serif;
+}
+
+body {
+  margin: 0;
+  font-family: 'Playfair Display', Georgia, 'Times New Roman', serif;
+  /* Plus Jakarta Sans defaults to proportional figures; force lining tabular
+     figures so every count, price, timer and stat aligns in tables, KPI tiles,
+     chat timestamps and countdowns. Applied on the root so every page inherits
+     it rather than each component opting in. */
+  font-variant-numeric: lining-nums tabular-nums;
+  font-feature-settings: 'kern' 1, 'liga' 1, 'calt' 1, 'lnum' 1, 'tnum' 1;
+  font-kerning: normal;
+  font-variant-ligatures: contextual;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  background-color: #FFFFFF;
+  color: #111111;
+  cursor: default;
+}
+
+/* One unified font for all headings, body and UI. */
+h1, h2, h3, h4, h5, h6,
+.font-display,
+.font-serif {
+  font-family: var(--rd-font);
+  color: #000000;
+}
+
+/* Unified font for all accents — italic crimson for emphasis words. */
+.font-hand {
+  font-family: var(--rd-font);
+  font-weight: 600;
+  font-style: italic;
+  letter-spacing: 0.01em;
+  color: #D92638;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  overflow-x: hidden;
+  max-width: 100vw;
+}
+
+/* Smooth anchor scrolling, scoped to the marketing/landing routes only (Landing
+   adds this class to <html>). Kept off the global document so in-app route
+   changes that intentionally jump to the top — e.g. ExperienceDetailPage's
+   `scrollTo({ behavior: 'auto' })` — still land instantly instead of animating
+   from wherever the previous page was scrolled to. The reduced-motion block
+   below forces `scroll-behavior: auto !important`, so this is inert there. */
+html.rnet-smooth {
+  scroll-behavior: smooth;
+}
+
+body {
+  overflow-x: hidden;
+  max-width: 100vw;
+}
+
+/* Section 0 — one white canvas for the whole individual portal. Declared once
+   here and applied to the app roots so no page/section can paint a global
+   background of its own. */
+html,
+body,
+#root {
+  background-color: var(--portal-bg, #ffffff);
+}
+
+/* Portal design tokens: one font, palette, 8px spacing, radius and shadow
+   scale, declared once and referenced across every Individual Portal page so
+   Discover, Rewards, Community and the rest read as a single system. */
+:root {
+  --rd-font: 'Playfair Display', Georgia, 'Times New Roman', serif;
+  --rd-font-display: 'Playfair Display', Georgia, 'Times New Roman', serif;
+  --rd-font-hand: 'Playfair Display', Georgia, 'Times New Roman', serif;
+
+  /* Palette — white / red / black only */
+  --rd-ink: #000000;
+  --rd-ink-muted: #1F2937;
+  --rd-brand: #D92638;
+  --rd-brand-strong: #B71C2C;
+  --rd-surface: #ffffff;
+  --rd-canvas: #ffffff;
+  --rd-line: rgba(10, 10, 10, 0.16);
+
+  /* Section 0 — the single portal background token (white only). */
+  --portal-bg: #ffffff;
+
+  /* 8px spacing scale */
+  --rd-space-1: 0.5rem;
+  --rd-space-2: 1rem;
+  --rd-space-3: 1.5rem;
+  --rd-space-4: 2rem;
+  --rd-space-5: 2.5rem;
+  --rd-space-6: 3rem;
+
+  /* Radius scale */
+  --rd-radius-sm: 0.5rem;
+  --rd-radius-md: 0.75rem;
+  --rd-radius-lg: 1rem;
+  --rd-radius-xl: 1.5rem;
+
+  /* Shadow scale */
+  --rd-shadow-sm: 0 1px 2px rgba(10, 10, 10, 0.06), 0 1px 3px rgba(10, 10, 10, 0.08);
+  --rd-shadow-md: 0 4px 12px rgba(10, 10, 10, 0.08);
+  --rd-shadow-lg: 0 12px 32px rgba(10, 10, 10, 0.12);
+}
+
+/* One type system for the whole portal: a single font for body, UI and
+   headings. Scoped to the portal content + right rail so the app shell
+   (sidebar, top bar) keeps its own typography. */
+.rd-portal-type {
+  font-family: var(--rd-font);
+}
+
+.rd-portal-type h1,
+.rd-portal-type h2,
+.rd-portal-type h3,
+.rd-portal-type h4,
+.rd-portal-type h5,
+.rd-portal-type h6,
+.rd-portal-type .rd-person-name,
+.rd-portal-type .font-serif,
+.rd-portal-type .font-display {
+  font-family: var(--rd-font-display);
+  letter-spacing: -0.01em;
+}
+
+.font-sans,
+.font-body {
+  font-family: var(--rd-font);
+}
+
+/* Legacy utility aliases resolve to the one unified font. */
+.font-serif,
+.font-display {
+  font-family: var(--rd-font-display);
+}
+
+.font-hand {
+  font-family: var(--rd-font-hand);
+  font-weight: 600;
+}
+
+.font-mono {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace;
+}
+
+/* Discover page type system: one font for body, UI, headings and member
+   names. Scoped to the Discover wrapper only. */
+.font-discover,
+.font-discover .font-body {
+  font-family: var(--rd-font);
+}
+
+.font-discover h1,
+.font-discover h2,
+.font-discover h3,
+.font-discover h4,
+.font-discover .rd-person-name,
+.font-discover .font-display {
+  font-family: var(--rd-font-display);
+  letter-spacing: -0.01em;
+}
+
+/* Explicit numeric style for anywhere a figure is the point of the element:
+   stat values, counters, timers, prices. Inherits the root lining/tabular
+   figures, and tightens tracking so dense numeric blocks read as data. */
+.rd-num {
+  font-variant-numeric: lining-nums tabular-nums;
+  font-feature-settings: 'lnum' 1, 'tnum' 1;
+  letter-spacing: -0.01em;
+}
+
+/* Placeholders use the secondary charcoal so no faded grey text remains. */
+input::placeholder,
+textarea::placeholder,
+input::-moz-placeholder,
+textarea::-moz-placeholder {
+  color: #374151;
+}
+
+/* Active nav indicator is an underline — never a filled pill or weight change. */
+.rd-nav-underline {
+  position: relative;
+}
+.rd-nav-underline::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -2px;
+  height: 2px;
+  border-radius: 9999px;
+  background-image: linear-gradient(135deg, #D92638 0%, #B71C2C 100%);
+}
+
+/* Slow cinematic zoom on the active hero slide (Ken Burns feel). */
+@keyframes rd-hero-zoom {
+  from { transform: scale(1); }
+  to   { transform: scale(1.08); }
+}
+
+/* Only show text cursor on actual input elements */
+input, textarea, select, [contenteditable="true"] {
+  cursor: text;
+}
+
+/* Hide the scrollbar on horizontal nav strips while keeping them scrollable. */
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* =========================================================
+   Light-mode overrides (default)
+   ========================================================= */
+.rd-sunrise {
+  color-scheme: light;
+}
+
+/* =========================================================
+   Dark-mode overrides
+   ========================================================= */
+.rd-dark {
+  color-scheme: dark;
+}
+
+/* =========================================================
+   Shared UI utilities
+   ========================================================= */
+.bg-sunrise {
+  background: #ffffff;
+}
+
+.glass-card {
+  background: rgba(255, 255, 255, 0.42);
+  backdrop-filter: blur(20px) saturate(1.15);
+  -webkit-backdrop-filter: blur(20px) saturate(1.15);
+  border: 1px solid rgba(190, 18, 60, 0.12);
+  border-radius: 16px;
+  box-shadow: 0 8px 32px -14px rgba(13, 5, 7, 0.3);
+}
+
+/* Dark mode: the pane goes near-black and translucent with a crimson rim.
+   Call sites previously swapped in a fully opaque bg-night-800 here, which
+   is why the dark theme read as heavier than the light one. */
+/* Matched to the global glass fill so landing/auth cards and portal cards are
+   the same material. At 0.46 a bright photo showing through was enough to drop
+   warm body copy under the contrast threshold. */
+.rd-dark .glass-card,
+.dark .glass-card {
+  background: var(--rd-fill);
+  backdrop-filter: blur(20px) saturate(1.2);
+  -webkit-backdrop-filter: blur(20px) saturate(1.2);
+  border: 1px solid rgba(217, 38, 56, 0.2);
+  box-shadow: 0 8px 32px -14px rgba(0, 0, 0, 0.6);
+}
+
+/* Interactive card: lift and warm on hover. */
+.glass-card-hover {
+  transition: background 0.35s ease, border-color 0.35s ease, box-shadow 0.35s ease,
+    transform 0.35s ease;
+}
+.glass-card-hover:hover {
+  background: rgba(255, 255, 255, 0.62);
+  border-color: rgba(190, 18, 60, 0.28);
+  box-shadow: 0 18px 48px -16px rgba(13, 5, 7, 0.38);
+}
+.rd-dark .glass-card-hover:hover,
+.dark .glass-card-hover:hover {
+  background: rgba(46, 21, 29, 0.58);
+  border-color: rgba(217, 38, 56, 0.4);
+}
+
+/* No backdrop-filter support: fall back to an opaque-enough tint so text
+   never sits on an unreadable image. */
+@supports not (backdrop-filter: blur(1px)) {
+  .glass-card {
+    background: rgba(255, 255, 255, 0.93);
+  }
+  .rd-dark .glass-card,
+  .dark .glass-card {
+    background: rgba(24, 10, 14, 0.97);
+  }
+}
+
+/* =========================================================
+   Gradient border helpers (padding-box / border-box trick)
+   ========================================================= */
+.rd-border-gradient {
+  border: 1px solid transparent;
+  background:
+    linear-gradient(135deg, rgba(46, 29, 24, 0.02), rgba(255, 255, 255, 0.99) 55%, rgba(46, 29, 24, 0.02)) padding-box,
+    linear-gradient(135deg, rgba(190, 18, 60, 0.4), rgba(190, 18, 60, 0.22) 50%, rgba(190, 18, 60, 0.4)) border-box;
+}
+
+.rd-border-gradient-night {
+  border: 1px solid transparent;
+  background:
+    linear-gradient(#180A0E, #180A0E) padding-box,
+    linear-gradient(135deg, rgba(180, 139, 122, 0.35), rgba(190, 18, 60, 0.4) 50%, rgba(180, 139, 122, 0.35)) border-box;
+}
+
+.rd-border-gradient-soft {
+  border: 1px solid transparent;
+  background:
+    linear-gradient(rgba(46, 29, 24, 0.02), rgba(46, 29, 24, 0.02)) padding-box,
+    linear-gradient(135deg, rgba(190, 18, 60, 0.25), rgba(138, 87, 71, 0.18) 50%, rgba(190, 18, 60, 0.25)) border-box;
+}
+
+.rd-border-gradient-night-soft {
+  border: 1px solid transparent;
+  background:
+    linear-gradient(rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0.06)) padding-box,
+    linear-gradient(135deg, rgba(180, 139, 122, 0.3), rgba(190, 18, 60, 0.35) 50%, rgba(180, 139, 122, 0.3)) border-box;
+}
+
+.text-plum {
+  color: #000000;
+}
+
+.text-mauve {
+  color: #1F2937;
+}
+
+.bg-accent-pill {
+  background: linear-gradient(135deg, #B71C2C, #D92638);
+  color: #fff;
+}
+
+.sunrise-btn-primary {
+  background: linear-gradient(135deg, #B71C2C, #D92638);
+  color: #fff;
+  border-radius: 9999px;
+  box-shadow: 0 4px 14px rgba(217, 38, 56, 0.30);
+  transition: box-shadow 0.2s ease;
+}
+.sunrise-btn-primary:hover {
+  box-shadow: 0 6px 20px rgba(217, 38, 56, 0.36);
+}
+
+.sunrise-btn-secondary {
+  background: rgba(217, 38, 56, 0.06);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(217, 38, 56, 0.16);
+  color: #0A0A0A;
+  border-radius: 9999px;
+  transition: background 0.2s ease;
+}
+.sunrise-btn-secondary:hover {
+  background: rgba(217, 38, 56, 0.12);
+}
+
+.bg-sunrise::-webkit-scrollbar {
+  width: 10px;
+}
+.bg-sunrise::-webkit-scrollbar-thumb {
+  background: rgba(138, 87, 71, 0.35);
+  border-radius: 8px;
+}
+
+/* =========================================================
+   Animated content-swap utilities
+   ========================================================= */
+@keyframes rd-fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes rd-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes rd-scale-in {
+  from {
+    opacity: 0;
+    transform: scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes rd-slide-forward {
+  from {
+    opacity: 0;
+    transform: translateX(48px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes rd-slide-back {
+  from {
+    opacity: 0;
+    transform: translateX(-48px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes rd-float {
+  0%, 100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-12px);
+  }
+}
+
+@keyframes rd-marquee {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+
+.rd-anim-fade-up {
+  animation: rd-fade-up 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.rd-anim-fade-in {
+  animation: rd-fade-in 0.5s ease both;
+}
+.rd-anim-scale-in {
+  animation: rd-scale-in 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.rd-slide-forward {
+  animation: rd-slide-forward 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.rd-slide-back {
+  animation: rd-slide-back 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.rd-anim-float {
+  animation: rd-float 6s ease-in-out infinite;
+}
+.rd-anim-marquee {
+  animation: rd-marquee 40s linear infinite;
+}
+/* Announcement marquee — edge fade so the ticker never touches the chrome. */
+.rd-marquee-mask {
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 1.5rem, #000 calc(100% - 1.5rem), transparent);
+  mask-image: linear-gradient(to right, transparent, #000 1.5rem, #000 calc(100% - 1.5rem), transparent);
+}
+
+/* Honor reduced motion: marquee content becomes a static, readable strip. */
+@media (prefers-reduced-motion: reduce) {
+  .rd-anim-marquee {
+    animation: none !important;
+  }
+}
+
+.rd-stagger > * {
+  animation: rd-fade-up 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.rd-stagger > *:nth-child(1) { animation-delay: 0.05s; }
+.rd-stagger > *:nth-child(2) { animation-delay: 0.12s; }
+.rd-stagger > *:nth-child(3) { animation-delay: 0.19s; }
+.rd-stagger > *:nth-child(4) { animation-delay: 0.26s; }
+.rd-stagger > *:nth-child(5) { animation-delay: 0.33s; }
+.rd-stagger > *:nth-child(6) { animation-delay: 0.4s; }
+.rd-stagger > *:nth-child(7) { animation-delay: 0.47s; }
+.rd-stagger > *:nth-child(8) { animation-delay: 0.54s; }
+
+/* Discover right-rail: a conic-gradient compatibility ring and thin progress
+   bars that both fill in once, the first time they scroll into view. */
+@property --rd-ring {
+  syntax: '<number>';
+  inherits: false;
+  initial-value: 0;
+}
+
+.rd-rail-ring {
+  background: conic-gradient(
+    var(--rd-ring-color, #D92638) calc(var(--rd-ring, 0) * 1%),
+    rgba(148, 163, 184, 0.28) 0
+  );
+  transition: --rd-ring 900ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.rd-rail-ring.is-in {
+  --rd-ring: var(--rd-ring-target, 0);
+}
+
+.rd-rail-bar {
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 900ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.rd-rail-bar.is-in {
+  transform: scaleX(var(--rd-rail-scale, 0));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rd-rail-ring,
+  .rd-rail-bar {
+    transition: none !important;
+  }
+}
+
+@keyframes rd-toast-in {
+  from {
+    opacity: 0;
+    transform: translateX(40px) translateY(-8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0) translateY(0);
+  }
+}
+
+@keyframes rd-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.rd-toast {
+  animation: rd-toast-in 0.35s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.rd-spin {
+  animation: rd-spin 0.9s linear infinite;
+}
+
+/* =========================================================
+   Emotional / onboarding animation utilities
+   ========================================================= */
+@keyframes rd-kenburns {
+  from {
+    transform: scale(1.06);
+  }
+  to {
+    transform: scale(1);
+  }
+}
+@keyframes rd-pop {
+  0% {
+    opacity: 0;
+    transform: scale(0.85);
+  }
+  70% {
+    transform: scale(1.04);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+@keyframes rd-drift {
+  0%, 100% {
+    transform: translateY(0) translateX(0);
+  }
+  50% {
+    transform: translateY(-16px) translateX(6px);
+  }
+}
+@keyframes rd-glowPulse {
+  0%, 100% {
+    opacity: 0.55;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+@keyframes rd-slideUp {
+  from {
+    opacity: 0;
+    transform: translateY(28px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+@keyframes rd-fadeSwap {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.rd-anim-kenburns {
+  animation: rd-kenburns 7s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.rd-anim-pop {
+  animation: rd-pop 0.42s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.rd-anim-drift {
+  animation: rd-drift 5s ease-in-out infinite;
+}
+.rd-anim-glow {
+  animation: rd-glowPulse 2.6s ease-in-out infinite;
+}
+.rd-anim-slide-up {
+  animation: rd-slideUp 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.rd-fade-swap {
+  animation: rd-fadeSwap 0.7s ease both;
+}
+
+/* =========================================================
+   Admin components (white bg / black text / red accent)
+   ========================================================= */
+@layer components {
+  .card {
+    background-color: rgba(255, 255, 255, 0.92);
+    backdrop-filter: blur(24px) saturate(120%);
+    -webkit-backdrop-filter: blur(24px) saturate(120%);
+    border: 1px solid rgba(255, 255, 255, 0.5);
+    border-radius: 1rem;
+    box-shadow: 0 1px 2px rgba(10, 10, 10, 0.03), 0 8px 32px rgba(10, 10, 10, 0.08);
+  }
+
+  /* =========================================================
+     PORTAL 60/30/10 component utilities (ROAD.rw design system)
+     These are authored once here and referenced by portal
+     components (KpiCard, RoadManager, StatusBadge, …). They
+     layer on top of the default palette without overwriting it.
+     ========================================================= */
+  /* 60% base canvas — clean white. */
+  .portal-page-bg {
+    background-color: #FFFFFF;
+  }
+  .rd-dark .portal-page-bg {
+    background-color: #0A0A0A;
+  }
+
+  /* Interactive content/profile card: rounded-2xl geometry, clean white
+     surface with a subtle neutral hairline. No colored outlines, no glows. */
+  .card-interactive {
+    border: 1px solid rgba(138, 87, 71, 0.18);
+    border-radius: 1rem;
+    background-color: #ffffff;
+    box-shadow: 0 1px 2px rgba(46, 29, 24, 0.04), 0 1px 3px rgba(46, 29, 24, 0.06);
+    transition: box-shadow 300ms cubic-bezier(0.22, 1, 0.36, 1),
+      transform 300ms cubic-bezier(0.22, 1, 0.36, 1),
+      border-color 300ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .card-interactive:hover {
+    transform: translateY(-0.25rem) scale(1.012);
+    box-shadow: 0 3px 10px rgba(46, 29, 24, 0.06), 0 8px 26px rgba(46, 29, 24, 0.08);
+    border-color: rgba(138, 87, 71, 0.3);
+  }
+  .card-interactive:active {
+    transform: translateY(-0.125rem) scale(0.99);
+  }
+  .rd-dark .card-interactive {
+    background-color: #1A1015;
+    border-color: rgba(180, 139, 122, 0.16);
+  }
+
+  /* Primary CTA — muted professional rose, strictly for critical actions. */
+  .btn-portal-primary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    border-radius: 0.75rem;
+    background: linear-gradient(135deg, #D92638 0%, #B71C2C 100%);
+    padding: 0.5rem 1.25rem;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: #fff;
+    box-shadow: 0 1px 2px rgba(46, 29, 24, 0.04), 0 1px 3px rgba(46, 29, 24, 0.06), 0 4px 12px rgba(217, 38, 56, 0.24);
+    transition: all 250ms cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+  .btn-portal-primary:hover {
+    transform: translateY(-0.125rem) scale(1.02);
+    background: linear-gradient(135deg, #B71C2C 0%, #9A1522 100%);
+    box-shadow: 0 3px 10px rgba(46, 29, 24, 0.06), 0 8px 26px rgba(46, 29, 24, 0.08), 0 10px 24px rgba(217, 38, 56, 0.3);
+  }
+  .btn-portal-primary:active {
+    transform: translateY(0) scale(0.98);
+  }
+  .btn-portal-primary:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 3px rgba(217, 38, 56, 0.35);
+  }
+  .btn-portal-primary:disabled {
+    opacity: 0.6;
+    pointer-events: none;
+  }
+
+  /* High-priority notification badge dot — muted rose (10% alert accent). */
+  .portal-alert-dot {
+    display: inline-block;
+    width: 0.5rem;
+    height: 0.5rem;
+    border-radius: 9999px;
+    background-color: #D92638;
+  }
+
+  .card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 1rem 1.25rem;
+    border-bottom: 1px solid #F3DCD3;
+  }
+
+  .input-dark {
+    width: 100%;
+    background-color: #ffffff;
+    border: 1px solid #E7C2B4;
+    border-radius: 0.75rem;
+    padding: 0.5rem 0.875rem;
+    font-size: 0.875rem;
+    line-height: 1.4;
+    color: #111111;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  }
+  .input-dark::placeholder {
+    color: #BDBDBD;
+  }
+  .input-dark:focus {
+    outline: none;
+    border-color: #D92638;
+    box-shadow: 0 0 0 3px rgba(217, 38, 56, 0.2);
+  }
+  select.input-dark option {
+    background-color: #ffffff;
+    color: #0A0A0A;
+  }
+
+  .btn-primary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    padding: 0.5rem 1rem;
+    border-radius: 0.75rem;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: #fff;
+background-image: linear-gradient(135deg, #D92638 0%, #B71C2C 100%);
+    border: 1px solid transparent;
+    box-shadow: 0 4px 12px rgba(217, 38, 56, 0.22);
+    transition: box-shadow 0.2s ease;
+  }
+  .btn-primary:hover:not(:disabled) {
+    box-shadow: 0 8px 20px rgba(217, 38, 56, 0.3);
+  }
+  .btn-primary:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
+
+  .btn-ghost {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    padding: 0.5rem 0.875rem;
+    border-radius: 0.75rem;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: #3D3D3D;
+    background-color: #ffffff;
+    border: 1px solid #E7C2B4;
+    transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+  }
+  .btn-ghost:hover:not(:disabled) {
+    background-color: #FAEDE8;
+    color: #0A0A0A;
+  }
+  .btn-ghost:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
+
+  .admin-scroll::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+  .admin-scroll::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  .admin-scroll::-webkit-scrollbar-thumb {
+    background: rgba(138, 87, 71, 0.35);
+    border-radius: 8px;
+  }
+  .admin-scroll::-webkit-scrollbar-thumb:hover {
+    background: rgba(138, 87, 71, 0.5);
+  }
+}
+/* =========================================================
+   SCROLL REVEAL + AMBIENT BACKDROP MOTION
+   =========================================================
+   `.rd-reveal` starts hidden and is released by the Reveal
+   component's IntersectionObserver (see components/motion).
+   The element keeps its final state in markup, so if the
+   observer never runs (SSR, tests, JS off) content is still
+   visible -- only the animation is skipped.
+   ========================================================= */
+
+.rd-reveal {
+  opacity: 0;
+  transform: translate3d(0, 22px, 0);
+  transition:
+    opacity 0.7s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: opacity, transform;
+}
+.rd-reveal[data-dir="left"] {
+  transform: translate3d(-26px, 0, 0);
+}
+.rd-reveal[data-dir="right"] {
+  transform: translate3d(26px, 0, 0);
+}
+.rd-reveal[data-dir="scale"] {
+  transform: scale(0.94);
+}
+.rd-reveal[data-dir="none"] {
+  transform: none;
+}
+
+/* The "in" state. Set by JS once the node crosses the viewport. */
+.rd-reveal.is-in {
+  opacity: 1;
+  transform: none;
+}
+
+/* Variant timing -- different weights of motion for the same entrance. */
+.rd-reveal[data-tone="soft"] {
+  transition-duration: 0.85s;
+}
+.rd-reveal[data-tone="brisk"] {
+  transition-duration: 0.45s;
+}
+
+/* ------------------------------------------------------------
+   GLASS SURFACES
+
+   The landing page sits on a love-themed photographic backdrop.
+   Flat `bg-white` cards hid it completely, so every card, the
+   navbar and the footer now use a translucent pane instead: the
+   photo reads through the surface while heavy blur keeps body
+   copy above the contrast threshold for legibility.
+
+   Palette is the brand one — muted crimson on near-black —
+   so the glass is warm rather than cold grey.
+   ------------------------------------------------------------ */
+
+.rd-glass {
+  background-color: rgba(255, 255, 255, 0.55);
+  backdrop-filter: blur(20px) saturate(1.15);
+  -webkit-backdrop-filter: blur(20px) saturate(1.15);
+  border: 1px solid rgba(190, 18, 60, 0.14);
+  box-shadow: 0 8px 32px -12px rgba(13, 5, 7, 0.28);
+}
+
+.rd-glass-hover {
+  transition: background-color 0.35s ease, border-color 0.35s ease, box-shadow 0.35s ease,
+    transform 0.35s ease;
+}
+.rd-glass-hover:hover {
+  background-color: rgba(255, 255, 255, 0.72);
+  border-color: rgba(190, 18, 60, 0.3);
+  box-shadow: 0 18px 48px -16px rgba(13, 5, 7, 0.38);
+}
+
+/* Dark: the pane goes near-black and translucent, with a crimson
+   rim light so the edge of each card is still readable. */
+.rd-dark .rd-glass,
+.dark .rd-glass {
+  background-color: rgba(24, 10, 14, 0.5);
+  backdrop-filter: blur(20px) saturate(1.2);
+  -webkit-backdrop-filter: blur(20px) saturate(1.2);
+  border: 1px solid rgba(217, 38, 56, 0.22);
+  box-shadow: 0 8px 32px -12px rgba(0, 0, 0, 0.6);
+}
+.rd-dark .rd-glass-hover:hover,
+.dark .rd-glass-hover:hover {
+  background-color: rgba(46, 21, 29, 0.6);
+  border-color: rgba(217, 38, 56, 0.42);
+}
+
+/* Navbar / footer: thinner glass, since they sit over content and
+   must not fight the hero behind them. */
+.rd-glass-bar {
+  background-color: rgba(255, 255, 255, 0.38);
+  backdrop-filter: blur(26px) saturate(1.25);
+  -webkit-backdrop-filter: blur(26px) saturate(1.25);
+  border-color: rgba(190, 18, 60, 0.12);
+}
+.rd-dark .rd-glass-bar,
+.dark .rd-glass-bar {
+  background-color: rgba(13, 5, 7, 0.42);
+  border-color: rgba(217, 38, 56, 0.16);
+}
+/* Denser glass once the page has scrolled, so content does not bleed through
+   the fixed header. Defined here (not via a Tailwind bg utility) because this
+   class is declared after `@tailwind utilities` and would otherwise win. */
+.rd-dark .rd-glass-bar-strong,
+.dark .rd-glass-bar-strong {
+  background-color: rgba(0, 0, 0, 0.62);
+}
+
+/* Backdrop-filter is unsupported in older engines; without a
+   fallback the panes would be see-through and text unreadable,
+   so fall back to an opaque-enough tint. */
+@supports not (backdrop-filter: blur(1px)) {
+  .rd-glass,
+  .rd-glass-bar {
+    background-color: rgba(255, 255, 255, 0.92);
+  }
+  .rd-dark .rd-glass,
+  .dark .rd-glass,
+  .rd-dark .rd-glass-bar,
+  .dark .rd-glass-bar {
+    background-color: rgba(24, 10, 14, 0.96);
+  }
+}
+
+/* Reduced motion: keep the glass, drop the drift. */
+@media (prefers-reduced-motion: reduce) {
+  .rd-glass,
+  .rd-glass-hover {
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+}
+
+
+/* ------------------------------------------------------------
+   Parallax photo backdrop (landing page).
+
+   Sits behind BrandBackdrop. Absolutely positioned to the page
+   container, so the image spans the full document and has travel
+   to parallax against --rd-par as the page scrolls. The layer is
+   inset -14% so translating the image never exposes an edge.
+   Blurred and dimmed enough that body copy stays readable on
+   top of it.
+   ------------------------------------------------------------ */
+
+.rd-par-bg {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  /* A touch of zoom so the blur has no visible edge to sharpen against. */
+  filter: saturate(0.85) blur(2px);
+  z-index: 0;
+}
+
+.rd-par-bg img {
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+/* Reduced-motion users get a static photo rather than a moving one:
+   the image stays, the scroll translation is dropped. */
+@media (prefers-reduced-motion: reduce) {
+  .rd-par-bg .rd-parallax {
+    transform: none !important;
+    transition: none !important;
+  }
+}
+
+/* Each layer drifts on its own long, offset loop. The loops are
+   deliberately prime-ish durations so the composite never
+   visibly repeats. */
+.rd-ambient-slow {
+  animation: rd-ambient-drift 46s ease-in-out infinite;
+}
+.rd-ambient-mid {
+  animation: rd-ambient-drift 31s ease-in-out infinite reverse;
+}
+
+@keyframes rd-ambient-drift {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  33% {
+    transform: translate3d(2.2%, -1.8%, 0) scale(1.05);
+  }
+  66% {
+    transform: translate3d(-2%, 1.6%, 0) scale(0.98);
+  }
+}
+
+
+
+/* Road dashes crawl forward, like lanes in motion. */
+.rd-road-dash {
+  stroke-dasharray: 10 14;
+  animation: rd-road-crawl 2.6s linear infinite;
+}
+@keyframes rd-road-crawl {
+  to {
+    stroke-dashoffset: -24;
+  }
+}
+
+/* Parallax shift driven by CSS custom properties set from a
+   scroll listener (--rd-par: -1 .. 1). */
+.rd-parallax {
+  transform: translate3d(0, calc(var(--rd-par, 0) * var(--rd-par-amp, 26px)), 0);
+  transition: transform 0.12s linear;
+}
+
+/* Gradient sweep used on premium surfaces (subscription tier
+   headers, plan highlight, portal accents). */
+.rd-sheen {
+  position: relative;
+  overflow: hidden;
+}
+.rd-sheen::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: -140%;
+  width: 60%;
+  height: 100%;
+  background: linear-gradient(
+    100deg,
+    transparent,
+    rgba(255, 255, 255, 0.32),
+    transparent
+  );
+  transform: skewX(-18deg);
+  animation: rd-sheen-sweep 5.5s ease-in-out infinite;
+  pointer-events: none;
+}
+@keyframes rd-sheen-sweep {
+  0%,
+  62% {
+    left: -140%;
+  }
+  100% {
+    left: 160%;
+  }
+}
+
+/* Stagger children of a revealed block without inline delays. */
+.rd-stagger-children > * {
+  opacity: 0;
+  transform: translate3d(0, 14px, 0);
+  transition:
+    opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.rd-stagger-children.is-in > * {
+  opacity: 1;
+  transform: none;
+}
+.rd-stagger-children.is-in > *:nth-child(1) { transition-delay: 0.04s; }
+.rd-stagger-children.is-in > *:nth-child(2) { transition-delay: 0.11s; }
+.rd-stagger-children.is-in > *:nth-child(3) { transition-delay: 0.18s; }
+.rd-stagger-children.is-in > *:nth-child(4) { transition-delay: 0.25s; }
+.rd-stagger-children.is-in > *:nth-child(5) { transition-delay: 0.32s; }
+.rd-stagger-children.is-in > *:nth-child(6) { transition-delay: 0.39s; }
+.rd-stagger-children.is-in > *:nth-child(7) { transition-delay: 0.46s; }
+.rd-stagger-children.is-in > *:nth-child(8) { transition-delay: 0.53s; }
+.rd-stagger-children.is-in > *:nth-child(n + 9) { transition-delay: 0.6s; }
+
+/* ------------------------------------------------------------
+   GLOBAL FROSTED-GLASS LAYER
+
+   The product reads as one surface system rather than a pile of
+   pages. Hand-authoring glass on ~200 components is not maintainable
+   and drifts within a release, so the treatment is applied here as a
+   single layer over the utility classes the product actually uses.
+
+   Two things make this safe:
+
+   1. Cascade layers. `@tailwind utilities` compiles inside the
+      `utilities` layer, and unlayered rules outrank every layered
+      rule, so these declarations win over the generated utilities
+      without needing `!important` anywhere.
+
+   2. Only the neutral surface ramp is touched. Gradients
+      (`bg-accent-gradient`, `bg-gradient-*`), gradient-clipped text,
+      and the semantic status families (red / emerald / amber /
+      danger / success) are deliberately left alone, so brand CTAs
+      and status pills keep their meaning.
+
+   In dark mode the warm neutral ramp is re-pointed from dark-on-
+   light to light-on-dark. A large share of components were authored
+   before dark existed and pair `text-slate-9xx` with `bg-white`
+   without a `dark:` variant; remapping the ramp keeps all of them
+   legible on the new dark glass instead of near-black on near-black.
+   ------------------------------------------------------------ */
+
+:root {
+  --rd-glass-blur: blur(18px) saturate(1.12);
+  --rd-fill: rgba(255, 255, 255, 0.64);
+  --rd-fill-strong: rgba(255, 255, 255, 0.74);
+  --rd-fill-soft: rgba(255, 255, 255, 0.46);
+}
+
+.rd-dark {
+  --rd-glass-blur: blur(20px) saturate(1.25);
+  --rd-fill: rgba(30, 14, 20, 0.62);
+  --rd-fill-strong: rgba(42, 20, 27, 0.72);
+  --rd-fill-soft: rgba(255, 255, 255, 0.05);
+}
+
+/* Canvas. `body` is declared with element specificity above, so this
+   scoped rule wins and the page stops flashing ivory under dark glass. The
+   inherited colour is remapped here too — without it, anything relying on the
+   body colour renders near-black on near-black in dark mode. */
+.rd-dark body {
+  background-color: #0a0a0a;
+  color: #EDE3E8;
+}
+
+/* Gradient stops set `background-image`, which the `background-color` remaps
+   above can never reach. Loading skeletons and empty-state washes are authored
+   with light stops, so they stayed a bright shimmer against dark glass. Re-point
+   the three stock stop utilities in dark mode. */
+.rd-dark .from-slate-100 {
+  --tw-gradient-from: rgba(255, 255, 255, 0.06) var(--tw-gradient-from-position);
+  --tw-gradient-to: rgba(255, 255, 255, 0.06) var(--tw-gradient-to-position);
+  --tw-gradient-stops: var(--tw-gradient-from), var(--tw-gradient-to);
+}
+
+.rd-dark .via-slate-200,
+.rd-dark .via-slate-200\/70 {
+  --tw-gradient-via: rgba(255, 255, 255, 0.12) var(--tw-gradient-via-position);
+  --tw-gradient-stops: var(--tw-gradient-from), var(--tw-gradient-via), var(--tw-gradient-to);
+}
+
+.rd-dark .from-slate-50 {
+  --tw-gradient-from: rgba(255, 255, 255, 0.05) var(--tw-gradient-from-position);
+  --tw-gradient-to: rgba(255, 255, 255, 0.05) var(--tw-gradient-to-position);
+  --tw-gradient-stops: var(--tw-gradient-from), var(--tw-gradient-to);
+}
+
+.rd-dark .to-white,
+.rd-dark .via-white,
+.rd-dark .to-brand-50,
+.rd-dark .to-slate-100,
+.rd-dark .to-slate-50,
+.rd-dark .to-slate-200 {
+  --tw-gradient-to: rgba(255, 255, 255, 0.06) var(--tw-gradient-to-position);
+}
+
+/* The shimmer wash is always authored `from-X via-Y to-X` — the same stop
+   colour on both ends. Remapping only the `from-` side left the `to-` end stop
+   pointing at real ivory, so the sheen still swept a bright band across the
+   skeleton on dark glass: the from/via rules above looked like they worked
+   because the gradient *starts* dark, and the bright end only arrives at the
+   far side of the sweep. PageShell's LoadingSkeleton is the visible case.
+
+   Rebuilding the whole stop list from --tw-gradient-from / -via / -to is what
+   actually closes that gap: `--tw-gradient-to` is set above, but Tailwind only
+   re-emits `--tw-gradient-stops` inside the `to-*` utility, so overriding the
+   colour variable alone is not enough on its own.
+
+   Scoped to the to-slate-* utilities rather than to-white / to-brand-50 because
+   those are also used in genuine two-stop gradients, where splicing in a third
+   stop would change the geometry. The shimmer pattern is always three-stop. */
+.rd-dark .to-slate-100,
+.rd-dark .to-slate-50,
+.rd-dark .to-slate-200 {
+  --tw-gradient-stops: var(--tw-gradient-from), var(--tw-gradient-via, var(--tw-gradient-from)),
+    var(--tw-gradient-to);
+}
+
+.rd-dark .via-white {
+  --tw-gradient-via: rgba(255, 255, 255, 0.06) var(--tw-gradient-via-position);
+  --tw-gradient-stops: var(--tw-gradient-from), var(--tw-gradient-via), var(--tw-gradient-to);
+}
+
+.rd-dark .to-brand-50 {
+  --tw-gradient-stops: var(--tw-gradient-from), var(--tw-gradient-to);
+}
+
+/* ---- Surfaces: solid fills become frosted panes ---- */
+.bg-white {
+  background-color: var(--rd-fill);
+  backdrop-filter: var(--rd-glass-blur);
+  -webkit-backdrop-filter: var(--rd-glass-blur);
+}
+
+/* The landing root also carries `.bg-white`, but a backdrop-filter on an
+   ancestor creates a containing block, which makes the fixed navbar scroll
+   away with the page. Keep the page shell filter-free so `position: fixed`
+   stays relative to the viewport. */
+.rnet-landing.bg-white {
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+.bg-white\/95,
+.bg-white\/90,
+.bg-white\/80,
+.bg-white\/75,
+.bg-white\/70,
+.bg-white\/60 {
+  background-color: var(--rd-fill-strong);
+  backdrop-filter: var(--rd-glass-blur);
+  -webkit-backdrop-filter: var(--rd-glass-blur);
+}
+
+/* Soft page fills and tag/chip grounds. These are small and numerous, so
+   they get the tint without the blur — the cost is not worth a chip. */
+.bg-slate-50,
+.bg-slate-100,
+.bg-slate-50\/60,
+.bg-slate-50\/80,
+.bg-slate-100\/80 {
+  background-color: var(--rd-fill-soft);
+}
+
+.rd-dark .bg-slate-200,
+.rd-dark .bg-slate-300,
+.rd-dark .bg-slate-400 {
+  background-color: rgba(255, 255, 255, 0.08);
+}
+
+.rd-dark .bg-brand-50 {
+  background-color: rgba(217, 38, 56, 0.12);
+}
+
+/* `ink` is the warm ivory family, i.e. another name for "a pale chip".
+   On dark it has to invert or pale hover states light up white. */
+.rd-dark .bg-ink-DEFAULT,
+.rd-dark .bg-ink-deep {
+  background-color: rgba(255, 255, 255, 0.06);
+}
+.rd-dark .bg-ink-600 {
+  background-color: rgba(255, 255, 255, 0.09);
+}
+.rd-dark .bg-ink-700 {
+  background-color: rgba(255, 255, 255, 0.11);
+}
+.rd-dark .bg-ink-800 {
+  background-color: rgba(255, 255, 255, 0.13);
+}
+
+/* Hover grounds that stay opaque in the generated utilities, which would
+   otherwise flash a pale slab under the remapped light text. */
+.rd-dark .hover\:bg-white:hover,
+.rd-dark .hover\:bg-slate-50:hover,
+.rd-dark .hover\:bg-slate-100:hover,
+.rd-dark .hover\:bg-slate-200:hover,
+.rd-dark .hover\:bg-ink-600:hover {
+  background-color: rgba(255, 255, 255, 0.09);
+}
+
+/* ---- Text: re-point the neutral ramp for a dark canvas ---- */
+.rd-dark .text-slate-900,
+.rd-dark .text-slate-950,
+.rd-dark .text-heading,
+.rd-dark .text-plum {
+  color: #F5F5F5;
+}
+.rd-dark .text-slate-800 {
+  color: #F3F4F6;
+}
+.rd-dark .text-slate-700 {
+  color: #E5E7EB;
+}
+.rd-dark .text-slate-600 {
+  color: #D1D5DB;
+}
+.rd-dark .text-slate-500 {
+  color: #9CA3AF;
+}
+.rd-dark .text-slate-400 {
+  color: #9CA3AF;
+}
+.rd-dark .text-slate-300 {
+  color: #CBD5E1;
+}
+.rd-dark .text-slate-200 {
+  color: #E5E7EB;
+}
+
+/* The brand crimson was picked against an ivory canvas and lands at 3.07:1 on
+   dark glass, so links and inline CTAs lose legibility. Step up to the brand's
+   own lighter tone on dark rather than leaving near-invisible crimson text. */
+.rd-dark .text-primary {
+  color: #fb7185;
+}
+.rd-dark .text-primary-dark {
+  color: #f43f5e;
+}
+.rd-dark .text-mauve {
+  color: #D1D5DB;
+}
+.rd-dark .text-ink-DEFAULT {
+  color: #9CA3AF;
+}
+.rd-dark .text-ink-600 {
+  color: #9CA3AF;
+}
+.rd-dark .text-ink-700,
+.rd-dark .text-ink-800 {
+  color: #D1D5DB;
+}
+
+/* ---- Hairlines ---- */
+.rd-dark .border-line,
+.rd-dark .border-slate-100,
+.rd-dark .border-slate-200 {
+  border-color: rgba(255, 255, 255, 0.1);
+}
+.rd-dark .border-slate-300 {
+  border-color: rgba(255, 255, 255, 0.16);
+}
+.rd-dark .border-slate-400 {
+  border-color: rgba(255, 255, 255, 0.22);
+}
+
+/* `ring-*` colour utilities set a custom property, not `border-color`,
+   so they need remapping separately or the old pale ring stays. */
+.rd-dark .ring-slate-100,
+.rd-dark .ring-slate-200 {
+  --tw-ring-color: rgba(255, 255, 255, 0.1);
+}
+.rd-dark .ring-slate-300,
+.rd-dark .ring-slate-400 {
+  --tw-ring-color: rgba(255, 255, 255, 0.18);
+}
+
+/* `divide-*` paints the children, so the parent class is not enough. */
+.rd-dark .divide-line > :not([hidden]) ~ :not([hidden]),
+.rd-dark .divide-slate-100 > :not([hidden]) ~ :not([hidden]),
+.rd-dark .divide-slate-50 > :not([hidden]) ~ :not([hidden]) {
+  border-color: rgba(255, 255, 255, 0.1);
+}
+
+/* ---- Form controls ----
+   `input-dark`, bare `bg-white` fields and `select` all land here. The
+   selectors outrank the `.input-dark` class so every field matches. */
+.rd-dark input:not([type='checkbox']):not([type='radio']):not([type='range']),
+.rd-dark textarea,
+.rd-dark select {
+  background-color: rgba(255, 255, 255, 0.05);
+  border-color: rgba(255, 255, 255, 0.14);
+  color: #f6eef1;
+}
+.rd-dark input::placeholder,
+.rd-dark textarea::placeholder {
+  color: #9b8891;
+}
+.rd-dark select option {
+  background-color: #24131a;
+  color: #f6eef1;
+}
+
+/* ---- Shared component classes ---- */
+.rd-dark .card {
+  background-color: var(--rd-fill-strong);
+  border-color: rgba(255, 255, 255, 0.1);
+  backdrop-filter: var(--rd-glass-blur);
+  -webkit-backdrop-filter: var(--rd-glass-blur);
+}
+.rd-dark .card-header {
+  border-color: rgba(255, 255, 255, 0.1);
+}
+.rd-dark .card-interactive {
+  background-color: var(--rd-fill);
+  border-color: rgba(255, 255, 255, 0.1);
+  backdrop-filter: var(--rd-glass-blur);
+  -webkit-backdrop-filter: var(--rd-glass-blur);
+}
+.rd-dark .btn-ghost {
+  background-color: rgba(255, 255, 255, 0.06);
+  border-color: rgba(255, 255, 255, 0.14);
+  color: #ebdde2;
+}
+.rd-dark .btn-ghost:hover:not(:disabled) {
+  background-color: rgba(255, 255, 255, 0.12);
+  color: #ffffff;
+}
+
+/* Scrollbars follow the same frosted family so they do not read as a
+   bright solid bar sitting on a translucent pane. */
+.rd-dark .admin-scroll::-webkit-scrollbar-thumb,
+.rd-dark .bg-sunrise::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.18);
+}
+
+/* Where blur is unavailable the panes must still be opaque enough to carry
+   body copy, or the whole product degrades to text over a photo. */
+@supports not (backdrop-filter: blur(1px)) {
+  .bg-white,
+  .bg-white\/95,
+  .bg-white\/90,
+  .bg-white\/80,
+  .bg-white\/75,
+  .bg-white\/70,
+  .bg-white\/60 {
+    background-color: #ffffff;
+  }
+  .bg-slate-50,
+  .bg-slate-100,
+  .bg-slate-50\/60,
+  .bg-slate-50\/80,
+  .bg-slate-100\/80 {
+    background-color: #faede8;
+  }
+  .rd-dark .bg-white,
+  .rd-dark .bg-white\/95,
+  .rd-dark .bg-white\/90,
+  .rd-dark .bg-white\/80,
+  .rd-dark .bg-white\/75,
+  .rd-dark .bg-white\/70,
+  .rd-dark .bg-white\/60 {
+    background-color: #1e0e14;
+  }
+}
+
+/* Glass is the resting state of the product, so a reduced-motion visitor
+   still gets the material — only the movement stops. */
+@media (prefers-reduced-motion: reduce) {
+  .bg-white,
+  .card,
+  .card-interactive {
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+  .rd-dark .bg-white,
+  .rd-dark .card,
+  .rd-dark .card-interactive {
+    background-color: rgba(30, 14, 20, 0.92);
+  }
+.bg-white {
+    background-color: rgba(255, 255, 255, 0.92);
+  }
+}
+
+/* ------------------------------------------------------------
+   Reduced motion: keep every reveal and ambient surface readable and
+   fully laid out. Nothing disappears, nothing shifts -- motion
+   is simply not performed.
+   ------------------------------------------------------------ */
+@media (prefers-reduced-motion: reduce) {
+  .rd-reveal,
+  .rd-stagger-children > * {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+  .rd-ambient-slow,
+  .rd-ambient-mid,
+  .rd-road-dash,
+  .rd-parallax,
+  .rd-sheen::after {
+    animation: none !important;
+    transform: none !important;
+  }
+.rd-stagger-children > * {
+    opacity: 1 !important;
+  }
+}
+
+/* ------------------------------------------------------------
+   Protected chat messages
+
+   The capture guard is implemented in JS, not CSS, because the
+   requirement is that protected content is *replaced* (an opaque
+   white card) rather than blurred. Blurring leaves the pixels in
+   the frame, so a blurred screenshot is still a readable screenshot.
+
+   The previous implementation here blurred the whole page through
+   unbounded [class*="message"] attribute selectors on <body>,
+   which protected nothing and hid messages the reader was entitled
+   to see. See components/ProtectedContent.jsx for the controls that
+   a browser can actually enforce, and for what it cannot.
+   ------------------------------------------------------------ */
+/* ------------------------------------------------------------
+   Navbar route/loading progress indicator
+
+   A thin red bar pinned to the very top of the fixed navbar. It
+   replays on every route change (React remounts the bar via a
+   `key`), reading as a load/navigation indicator rather than a
+   static accent. It is transform-only and lives inside an
+   overflow-hidden track, so it can never cause horizontal
+   overflow.
+   ------------------------------------------------------------ */
+.rnet-navprogress-track {
+  position: absolute;
+  inset-inline: 0;
+  top: 0;
+  z-index: 60;
+  height: 3px;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.rnet-navprogress-bar {
+  height: 100%;
+  width: 100%;
+  transform-origin: left center;
+  background-image: linear-gradient(90deg, #D92638 0%, #B71C2C 55%, #9A1522 100%);
+  box-shadow: 0 0 10px rgba(190, 18, 60, 0.55);
+  animation: rnet-navprogress-run 0.75s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes rnet-navprogress-run {
+  0% { transform: scaleX(0); opacity: 1; }
+  35% { transform: scaleX(0.45); opacity: 1; }
+  70% { transform: scaleX(0.82); opacity: 1; }
+  100% { transform: scaleX(1); opacity: 0; }
+}
+
+/* ------------------------------------------------------------
+   Phone scroll: navbar auto-hide
+
+   On a phone the fixed bar slides away while the page scrolls down
+   and returns on the first upward scroll (or back at the top), so a
+   reader gets the whole viewport while browsing. The transform is set
+   on the bar itself — `translateY(-100%)` moves it fully off-screen —
+   and `pointer-events: none` keeps the hidden bar from swallowing a
+   tap near the top edge.
+
+   Gated to phone widths only: the desktop bar stays pinned. This uses
+   the `transform` property, which composes with (rather than fights)
+   the landing bar's `rnet-nav-wake` entrance animation that animates
+   `translate`.
+   ------------------------------------------------------------ */
+@media (max-width: 1023px) {
+  .rnet-nav--hidden {
+    transform: translateY(-100%);
+    pointer-events: none;
+  }
+}
+
+/* =========================================================================
+   Messages / Chats surface.
+
+   Scoped to `.rd-messages` so the design tokens below apply to the chat page
+   center content only — never the sidebar, top bar or any other page. Colours
+   are declared once as custom properties and re-declared under `.rd-dark`, so
+   dark mode is automatic wherever the token is referenced.
+   ========================================================================= */
+.rd-messages {
+  --c-crimson: #d3173f;
+  --c-crimson-hover: #a60f2f;
+  /* Pure black body text keeps names, snippets and header titles at maximum
+     contrast, as the messaging spec requires. */
+  --c-ink: #000000;
+  --c-muted: #4b5563;
+  --c-blush: #fbf3f5;
+  --c-chat: #fdf8f9;
+  --c-border: #e2e8f0;
+  --c-card: #ffffff;
+  --c-hover: #f1f5f9;
+  --c-online: #1f9d62;
+  --c-amber: #d97706;
+  --c-verified: #1f6fe0;
+  --c-danger-bg: #fff5f7;
+  --c-danger-border: #f4c4cf;
+  --c-danger-ink: #b3123a;
+  /* Bubble palette — sent bubbles carry the primary crimson accent with white
+     copy so they read clearly against the received bubbles, which stay a calm
+     white/slate wash with dark text. Keeping them as tokens means dark mode
+     stays automatic. */
+  --c-bubble-out-bg: #d3173f;
+  --c-bubble-out-ink: #ffffff;
+  --c-bubble-out-border: #b3123a;
+  --c-bubble-in-bg: #ffffff;
+  --c-bubble-in-ink: #1e293b;
+  --c-bubble-in-border: #e2e8f0;
+  /* Selected conversation — a soft tint with a crimson rail, never a red block. */
+  --c-conv-active-bg: #fff1f2;
+  --c-conv-active-ink: #000000;
+  --sh-card: 0 12px 34px rgba(120, 20, 50, 0.06);
+  --sh-pop: 0 18px 46px rgba(120, 20, 50, 0.14);
+  font-family: var(--rd-font);
+  color: var(--c-ink);
+}
+
+.rd-dark .rd-messages {
+  --c-ink: #f3eaf0;
+  --c-muted: #b6a9c0;
+  --c-blush: #221528;
+  --c-chat: #150e19;
+  --c-border: #35223a;
+  --c-card: #1f1524;
+  --c-hover: #2a1c30;
+  --c-bubble-out-bg: #b3123a;
+  --c-bubble-out-ink: #ffffff;
+  --c-bubble-out-border: #d3173f;
+  --c-bubble-in-bg: #221528;
+  --c-bubble-in-ink: #f3eaf0;
+  --c-bubble-in-border: #35223a;
+  --c-conv-active-bg: #2a1c30;
+  --c-conv-active-ink: #f7eef4;
+  --c-danger-bg: #2a141c;
+  --c-danger-border: #5a2a38;
+  --c-danger-ink: #ff8aa6;
+  --sh-card: 0 14px 36px rgba(0, 0, 0, 0.38);
+  --sh-pop: 0 20px 48px rgba(0, 0, 0, 0.5);
+}
+
+/* One font throughout the chat surface, like the rest of the portal. */
+.rd-msg-heading {
+  font-family: var(--rd-font);
+}
+
+.rd-msg-card {
+  background: var(--c-card);
+  border: 1px solid var(--c-border);
+  border-radius: 22px;
+  box-shadow: var(--sh-card);
+}
+.rd-msg-panel { background: var(--c-card); }
+.rd-msg-surface { background: var(--c-chat); }
+.rd-msg-blush { background: var(--c-blush); }
+.rd-msg-ink { color: var(--c-ink); }
+.rd-msg-muted { color: var(--c-muted); }
+.rd-msg-bd { border-color: var(--c-border); }
+.rd-msg-hover:hover { background: var(--c-hover); }
+.rd-msg-online { color: var(--c-online); }
+.rd-msg-verified { color: var(--c-verified); }
+
+/* Buttons — pill or 12px radius, min 44px touch target. */
+.rd-msg-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 44px;
+  border-radius: 9999px;
+  font-weight: 600;
+  transition: background-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+}
+.rd-msg-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+.rd-msg-btn-primary {
+  background: var(--c-crimson);
+  color: #fff;
+  box-shadow: 0 6px 16px rgba(211, 23, 63, 0.28);
+}
+.rd-msg-btn-primary:hover:not(:disabled) { background: var(--c-crimson-hover); }
+.rd-msg-btn-ghost { background: transparent; color: var(--c-muted); }
+.rd-msg-btn-ghost:hover:not(:disabled) { background: var(--c-hover); color: var(--c-ink); }
+.rd-msg-btn-outline { background: var(--c-card); border: 1px solid var(--c-border); color: var(--c-ink); }
+.rd-msg-btn-outline:hover:not(:disabled) { background: var(--c-hover); }
+
+.rd-msg-danger {
+  background: var(--c-danger-bg);
+  border: 1px solid var(--c-danger-border);
+  color: var(--c-danger-ink);
+}
+.rd-msg-danger:hover:not(:disabled) { filter: brightness(0.98); }
+
+/* Inputs / textareas — pill or 12px radius. */
+.rd-msg-input {
+  background: var(--c-card);
+  border: 1px solid var(--c-border);
+  color: var(--c-ink);
+  border-radius: 9999px;
+  min-height: 44px;
+}
+.rd-msg-input::placeholder { color: var(--c-muted); }
+.rd-msg-input:focus { outline: none; border-color: var(--c-crimson); box-shadow: 0 0 0 3px rgba(211, 23, 63, 0.18); }
+
+/* Filter chips. */
+.rd-msg-chip {
+  border-radius: 9999px;
+  border: 1px solid var(--c-border);
+  color: var(--c-muted);
+  background: transparent;
+  transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+.rd-msg-chip:hover { background: var(--c-hover); color: var(--c-ink); }
+.rd-msg-chip-active { background: var(--c-crimson); border-color: var(--c-crimson); color: #fff; }
+.rd-msg-chip-active:hover { background: var(--c-crimson-hover); color: #fff; }
+
+/* Message bubbles. */
+.rd-msg-bubble-in { border-radius: 18px 18px 18px 6px; }
+.rd-msg-bubble-out { border-radius: 18px 18px 6px 18px; }
+
+/* Visible keyboard focus everywhere inside the surface. */
+.rd-msg-focus:focus-visible { outline: 2px solid var(--c-crimson); outline-offset: 2px; border-radius: 12px; }
+
+/* Independent column scrolling with no visible scrollbar — the columns stay
+   scrollable (wheel, keyboard, touch) but never show a scroll track, which is
+   what keeps the Messages surface looking calm. */
+.rd-msg-scroll { scrollbar-width: none; -ms-overflow-style: none; }
+.rd-msg-scroll::-webkit-scrollbar { width: 0; height: 0; display: none; }
+
+/* Perf: once a thread passes 100 rows the browser may skip painting the rows
+   that are outside the viewport, which keeps a long conversation cheap without
+   a virtualization dependency. */
+.rd-msg-long .rd-msg-row { content-visibility: auto; contain-intrinsic-size: auto 64px; }
+
+/* Skeleton rows. */
+.rd-msg-skeleton {
+  background: linear-gradient(90deg, var(--c-hover) 25%, var(--c-blush) 37%, var(--c-hover) 63%);
+  background-size: 400% 100%;
+  animation: rd-msg-shimmer 1.4s ease infinite;
+  border-radius: 10px;
+}
+@keyframes rd-msg-shimmer {
+  0% { background-position: 100% 0; }
+  100% { background-position: 0 0; }
+}
+
+/* Typing indicator dots. */
+.rd-msg-dot {
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  border-radius: 9999px;
+  background: currentColor;
+  animation: rd-msg-bounce 1.2s infinite ease-in-out;
+}
+.rd-msg-dot:nth-child(2) { animation-delay: 0.16s; }
+.rd-msg-dot:nth-child(3) { animation-delay: 0.32s; }
+@keyframes rd-msg-bounce {
+  0%, 80%, 100% { transform: translateY(0); opacity: 0.5; }
+  40% { transform: translateY(-4px); opacity: 1; }
+}
+
+/* Entrance animations for modals, sheets and slide-overs. */
+@keyframes rd-msg-slide-right { from { transform: translateX(100%); } to { transform: translateX(0); } }
+@keyframes rd-msg-slide-up { from { transform: translateY(100%); } to { transform: translateY(0); } }
+@keyframes rd-msg-pop { from { transform: scale(0.96); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+.rd-msg-pop { animation: rd-msg-pop 0.16s ease-out both; }
+/* Details panel: bottom sheet on phones, slide-over from the right from sm. */
+.rd-msg-sheet { animation: rd-msg-slide-up 0.22s cubic-bezier(0.22, 1, 0.36, 1) both; }
+@media (min-width: 640px) {
+  .rd-msg-sheet { animation: rd-msg-slide-right 0.22s cubic-bezier(0.22, 1, 0.36, 1) both; }
+}
+
+/* ---------------------------------------------------------------------------
+   P5 reduced-motion sweep.
+
+   Earlier blocks in this file cover the marquee and a few specific surfaces,
+   but the entrance/stagger/toast/hero animations were not covered, so a
+   visitor who asked the OS to reduce motion still got a page that floated,
+   zoomed and slid. One consolidated rule is used rather than another
+   per-animation block so anything added later is covered by default
+   instead of being forgotten.
+
+   Transitions are capped rather than removed: a 1ms transition still lets
+   components that rely on transitionend fire, so removing them entirely
+   would break the drawer/modal logic that waits for the event.
+   --------------------------------------------------------------------------- */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  /* Named helpers are kept explicit so the intent survives future edits. */
+  .rd-anim-fade-up,
+  .rd-anim-fade-in,
+  .rd-anim-scale-in,
+  .rd-anim-marquee,
+  .rd-stagger > *,
+  .rd-hero-zoom,
+  .rd-float {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}
+
+/* Print / "save as PDF" defence. Any surface that mounts a capture guard marks
+   the document root with `rn-capguard`; under print those pages render nothing,
+   so Ctrl+P or print-to-PDF cannot export protected content. */
+@media print {
+  html.rn-capguard body * {
+    visibility: hidden !important;
+  }
+}
+
+/* ── Dark-surface text legibility ───────────────────────────────────────────
+   The light-mode palette remaps the neutral text steps to crisp charcoal
+   (#111111 / #1F2937 / #374151) so no faded grey remains on white. On the dark
+   canvas (`html.rd-dark`, the near-black portal shell) those same utilities
+   must stay light. These rules load last and win over the utilities they
+   mirror, keeping one palette correct in both modes. */
+.rd-dark .text-slate-300 { color: #CBD5E1; }
+.rd-dark .text-slate-400 { color: #9CA3AF; }
+.rd-dark .text-slate-500 { color: #9CA3AF; }
+.rd-dark .text-slate-600 { color: #D1D5DB; }
+.rd-dark .text-slate-700 { color: #E5E7EB; }
+.rd-dark .text-slate-800 { color: #F3F4F6; }
+.rd-dark .placeholder-slate-400::placeholder { color: #6B7280; }
+.rd-dark .text-portal mirror, keeping one palette correct in both modes. */
+.rd-dark .text-slate-300 { color: #CBD5E1; }
+.rd-dark .text-slate-400 { color: #9CA3AF; }
+.rd-dark .text-slate-500 { color: #9CA3AF; }
+.rd-dark .text-slate-600 { color: #D1D5DB; }
+.rd-dark .text-slate-700 { color: #E5E7EB; }
+.rd-dark .text-slate-800 { color: #F3F4F6; }
+.rd-dark .placeholder-slate-400::placeholder { color: #6B7280; }
+.rd-dark .text-portal-structure { color: #F5F5F5; }
+.rd-dark .text-portal-structure-700 { color: #E5E7EB; }
+.rd-dark .text-portal-structure-600 { color: #D1D5DB; }
+.rd-dark .text-portal-structure-500 { color: #9CA3AF; }
+.rd-dark .text-portal-structure-400 { color: #9CA3AF; }

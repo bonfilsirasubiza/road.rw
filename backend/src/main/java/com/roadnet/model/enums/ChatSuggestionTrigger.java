@@ -1,0 +1,8 @@
+package com.roadnet.model.enums;
+
+public enum ChatSuggestionTrigger {
+    ROAD_MANAGER_REQUEST_RECEIVED,
+    ROAD_MANAGER_REQUEST_REVOKED,
+    ROAD_MANAGER_ACCESS_GRANTED,
+    ROAD_MANAGER_PERMISSION_CHANGED
+}
