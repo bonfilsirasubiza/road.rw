@@ -1,4 +1,4 @@
-﻿import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+﻿import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import {
   ArrowRight,
@@ -32,9 +32,10 @@ import '../styles/homepage-cinematic.css'
 const SLIDE_INTERVAL = 6500
 const FALLBACK_IMAGE = '/assets/images/1529156069898-49953e39b3ac.jpg'
 const HERO_TITLE = [
-  { words: ['Find', 'Your', 'People'] },
-  { words: ['Where', 'You', 'Are.'], accent: true },
+  { words: ['Find', 'Your', 'People.'] },
+  { words: ['Feel', 'at', 'Home.'], accent: true },
 ]
+const HERO_COPY = 'Real connections begin with feeling understood. Discover people who share your interests, your values, and the experiences that make life meaningful. Your next meaningful connection could start here.'
 const CAPTIONS = [
   'Real people, real moments',
   'Friendship, love and everything between',
@@ -54,25 +55,29 @@ const STORY_IMAGES = {
 const FEATURES = [
   {
     Icon: Sparkles,
-    title: 'Compatibility with context',
-    text: 'Values, interests, intent and location — a clear picture, not a mystery score.',
+    title: 'Discover people who fit',
+    text: 'Shared interests, values and intent make introductions feel natural.',
+    image: STORY_IMAGES.friends,
+    imageAlt: 'Friends laughing together in warm light',
   },
   {
     Icon: BadgeCheck,
     title: 'Verified by design',
-    text: 'Email, phone and identity checks, with verification before first conversations.',
+    text: 'Real profiles, checked before conversations begin.',
     image: '/assets/images/1531545514256-b1400bc00f31.jpg',
     imageAlt: 'People meeting and talking in a bright city',
   },
   {
     Icon: MessageCircle,
     title: 'Introductions, not noise',
-    text: 'Say hello with clear intent and let a real conversation grow at your pace.',
+    text: 'Say hello with clear intent and let the conversation grow.',
   },
   {
     Icon: LockKeyhole,
     title: 'Privacy in your hands',
-    text: 'Choose what you share, adjust visibility, and block or report whenever you need.',
+    text: 'Choose what you share, and stay in control of every step.',
+    image: STORY_IMAGES.coffee,
+    imageAlt: 'Friends sharing a quiet coffee together',
   },
 ]
 
@@ -81,13 +86,13 @@ const STEPS = [
     Icon: Sparkles,
     num: '01',
     title: 'Discover',
-    text: 'Meet people who share your values, interests and plans.',
+    text: 'Meet people whose interests and values feel familiar.',
   },
   {
     Icon: MessageCircle,
     num: '02',
     title: 'Connect',
-    text: 'Start with clear intent, then let a real conversation grow.',
+    text: 'Start with a clear hello. Let something real grow.',
   },
   {
     Icon: MapPin,
@@ -99,7 +104,7 @@ const STEPS = [
     Icon: Users,
     num: '04',
     title: 'Build',
-    text: 'Keep showing up and trust grows one conversation at a time.',
+    text: 'Keep showing up. Trust grows one conversation at a time.',
   },
   {
     Icon: Heart,
@@ -116,11 +121,6 @@ const GALLERY = [
   { image: STORY_IMAGES.table, alt: 'A group gathered around a table', title: 'Better together', text: 'Experiences worth sharing.', className: 'rp-gallery-card--four' },
   { image: STORY_IMAGES.event, alt: 'People at a lively community event', title: 'Real community', text: 'A place to keep returning to.', className: 'rp-gallery-card--five' },
 ]
-
-function settingText(settings, key, fallback) {
-  const value = settings?.[key]
-  return typeof value === 'string' && value.trim() ? value.trim() : fallback
-}
 
 function slideRole(index, active, count) {
   if (index === active) return 'active'
@@ -188,11 +188,6 @@ export default function Landing() {
   const heroSlides = useMemo(() => resolveHeroSlides(heroImages, slides), [heroImages, slides])
   const activeIndex = slideIndex % Math.max(heroSlides.length, 1)
   const activeSlide = heroSlides[activeIndex] || heroSlides[0]
-  const description = settingText(
-    settings,
-    'landing.heroSubheadline',
-    'Meet people nearby who share your interests, values and kind of connection. Discover real profiles, shared experiences and a community where you can belong.',
-  )
   const slideCaption = activeSlide?.id?.startsWith('cms-') ? activeSlide.name : CAPTIONS[activeIndex]
 
   useScrollParallax(heroVisualRef)
@@ -251,31 +246,35 @@ export default function Landing() {
           <div className="rp-container rp-hero-grid">
             <div>
               <div className="rp-kicker" data-animate="fade-down">
-                <Sparkles size={14} aria-hidden="true" /> A more human way to connect
+                <Sparkles size={14} aria-hidden="true" /> Where real connections begin
               </div>
               <h1 id="rp-hero-title" className="rp-hero-title" data-animate="fade-up">
                 {HERO_TITLE.map((line, lineIndex) => (
-                  <span className={`rp-hero-line${line.accent ? ' is-accent' : ''}`} key={line.words.join('-')}>
-                    {line.words.map((word, wordIndex) => (
-                      <span
-                        className="rp-hero-word"
-                        style={{ '--word-index': lineIndex * 3 + wordIndex }}
-                        key={`${lineIndex}-${word}`}
-                      >
-                        {word}
-                      </span>
-                    ))}
-                  </span>
+                  <Fragment key={line.words.join('-')}>
+                    <span className={`rp-hero-line${line.accent ? ' is-accent' : ''}`}>
+                      {line.words.map((word, wordIndex) => (
+                        <span
+                          className="rp-hero-word"
+                          style={{ '--word-index': lineIndex * 3 + wordIndex }}
+                          key={`${lineIndex}-${word}`}
+                        >
+                          {word}{wordIndex < line.words.length - 1 ? ' ' : ''}
+                        </span>
+                      ))}
+                    </span>
+                    {lineIndex < HERO_TITLE.length - 1 ? ' ' : ''}
+                  </Fragment>
                 ))}
+
               </h1>
-              <p key={activeSlide?.id || 'hero-copy'} className="rp-hero-copy rp-copy-swap" data-animate="fade-up" data-delay="80">{description}</p>
+              <p className="rp-hero-copy" data-animate="fade-up" data-delay="80">{HERO_COPY}</p>
               <div className="rp-hero-actions" data-animate="fade-up" data-delay="140">
                 <Link to="/register" className="rp-btn rp-btn--red">
-                  Join Now
+                  Join ROAD.NET
                   <ArrowRight size={17} aria-hidden="true" />
                 </Link>
                 <Link to="/experiences/browse" className="rp-btn rp-btn--light">
-                  Explore
+                  Explore Connections
                   <ArrowRight size={17} aria-hidden="true" />
                 </Link>
               </div>
@@ -289,9 +288,13 @@ export default function Landing() {
             <div
               className="rp-hero-visual"
               ref={heroVisualRef}
+              data-animate="fade-up"
+              data-delay="120"
               onPointerMove={onStagePointerMove}
               onPointerLeave={onStagePointerLeave}
             >
+              <span className="rp-hero-light rp-hero-light--warm" aria-hidden="true" />
+              <span className="rp-hero-light rp-hero-light--cool" aria-hidden="true" />
               <div
                 className="rp-photo-stage"
                 ref={heroStageRef}
@@ -315,6 +318,7 @@ export default function Landing() {
                         sizes="(max-width: 760px) 90vw, 380px"
                         alt={role === 'active' ? slide.alt : ''}
                         loading={index === 0 ? 'eager' : 'lazy'}
+                        decoding="async"
                         onError={onImageError}
                         style={{ objectPosition: `${slide.focalPointX ?? 50}% ${slide.focalPointY ?? 30}%` }}
                       />
@@ -366,12 +370,12 @@ export default function Landing() {
         <section id="features" className="rp-section rp-section--soft" aria-labelledby="rp-features-title">
           <div className="rp-container">
             <div className="rp-section-head rp-section-head--center" data-animate="fade-up">
-              <div className="rp-kicker">Designed for real connection</div>
+              <div className="rp-kicker">Made for real connection</div>
               <h2 id="rp-features-title" className="rp-section-title">
-                Thoughtful tools for <em>meaningful connection</em>
+                Thoughtful tools for <em>meaningful connection.</em>
               </h2>
               <p className="rp-section-lead">
-                From a verified profile to a real conversation, every step helps the right people find each other — with trust, privacy and respect built in.
+                Every feature has one job: help the right people find each other, feel respected, and build something that lasts.
               </p>
             </div>
             <div className="rp-feature-grid" data-animate-stagger data-stagger-step="90">
@@ -380,7 +384,7 @@ export default function Landing() {
                   <span className="rp-feature-icon"><Icon size={22} aria-hidden="true" /></span>
                   {image && (
                     <div className="rp-feature-image">
-                      <img src={image} alt={imageAlt} loading="lazy" onError={onImageError} />
+                      <img src={image} alt={imageAlt} loading="lazy" decoding="async" onError={onImageError} />
                     </div>
                   )}
                   <h3>{title}</h3>
@@ -399,10 +403,10 @@ export default function Landing() {
           <div className="rp-container rp-about-grid">
             <div className="rp-about-visual" data-animate="fade-up" data-tilt>
               <div className="rp-about-photo rp-about-photo--main rp-mask">
-                <img src={STORY_IMAGES.embrace} alt="Two friends embracing warmly" loading="lazy" onError={onImageError} />
+                <img src={STORY_IMAGES.embrace} alt="Two friends embracing warmly" loading="lazy" decoding="async" onError={onImageError} />
               </div>
               <div className="rp-about-photo rp-about-photo--small rp-mask">
-                <img src={STORY_IMAGES.together} alt="People enjoying time together" loading="lazy" onError={onImageError} />
+                <img src={STORY_IMAGES.together} alt="People enjoying time together" loading="lazy" decoding="async" onError={onImageError} />
               </div>
               <div className="rp-about-badge">
                 <Heart size={18} fill="currentColor" aria-hidden="true" />
@@ -415,10 +419,10 @@ export default function Landing() {
             <div className="rp-about-copy" data-animate="fade-up" data-delay="80">
               <div className="rp-kicker">Feel understood</div>
               <h2 id="rp-about-title" className="rp-section-title">
-                Find people who <em>understand you.</em>
+                Discover people who <em>understand you.</em>
               </h2>
               <p className="rp-section-lead">
-                No perfect stranger routine. Just people with shared interests, honest intent and room to be yourself — right where you are.
+                Meet people whose interests, values, and experiences bring you closer.
               </p>
               <Link to="/about" className="rp-btn rp-btn--light">
                 Our story
@@ -433,10 +437,10 @@ export default function Landing() {
             <div className="rp-section-head rp-section-head--center" data-animate="fade-up">
               <div className="rp-kicker">A simpler way in</div>
               <h2 id="rp-steps-title" className="rp-section-title">
-                From hello to <em>belonging.</em>
+                Every connection <em>has a beginning.</em>
               </h2>
               <p className="rp-section-lead">
-                Small, thoughtful steps make it easy to meet well, keep talking and build something real.
+                Start with a conversation, share an experience, and let something meaningful grow.
               </p>
             </div>
             <div className="rp-steps" data-animate-stagger data-stagger-step="80">
@@ -458,16 +462,16 @@ export default function Landing() {
             <div className="rp-section-head" data-animate="fade-up">
               <div className="rp-kicker">Shared experiences</div>
               <h2 id="rp-experiences-title" className="rp-section-title">
-                Good company, <em>real moments.</em>
+                More than <em>meeting people.</em>
               </h2>
               <p className="rp-section-lead">
-                Coffee, city walks, shared tables and local plans — the little things that turn a match into a memory.
+                Discover opportunities to connect, share moments, and create meaningful experiences.
               </p>
             </div>
             <div className="rp-gallery" data-animate-stagger data-stagger-step="90">
               {GALLERY.map(({ image, alt, title, text, className }) => (
                 <Link className={`rp-gallery-card ${className}`} to="/experiences/browse" key={title} data-tilt>
-                  <img src={image} alt={alt} loading="lazy" onError={onImageError} />
+                  <img src={image} alt={alt} loading="lazy" decoding="async" onError={onImageError} />
                   <span className="rp-gallery-caption">
                     <strong>{title}</strong>
                     <span>{text}</span>
@@ -483,10 +487,10 @@ export default function Landing() {
             <div data-animate="fade-up">
               <div className="rp-kicker">A place to belong</div>
               <h2 id="rp-community-title" className="rp-section-title">
-                Feel welcomed, <em>then stay.</em>
+                Be yourself. <em>Belong naturally.</em>
               </h2>
               <p className="rp-section-lead">
-                Community is built one genuine hello at a time. Here, the people you meet become the reason you come back.
+                Find a welcoming space where you can express yourself and build genuine connections.
               </p>
               <div className="rp-hero-proof">
                 <span className="rp-proof-chip"><Check size={14} aria-hidden="true" /> Verified profiles</span>
@@ -499,10 +503,10 @@ export default function Landing() {
             </div>
             <div className="rp-community-photos" data-animate-stagger data-stagger-step="90">
               <div className="rp-community-photo rp-community-photo--one" data-tilt>
-                <img src={STORY_IMAGES.group} alt="A group of friends together" loading="lazy" onError={onImageError} />
+                <img src={STORY_IMAGES.group} alt="A group of friends together" loading="lazy" decoding="async" onError={onImageError} />
               </div>
               <div className="rp-community-photo rp-community-photo--two" data-tilt>
-                <img src={STORY_IMAGES.walk} alt="People walking together outdoors" loading="lazy" onError={onImageError} />
+                <img src={STORY_IMAGES.walk} alt="People walking together outdoors" loading="lazy" decoding="async" onError={onImageError} />
               </div>
               <div className="rp-community-mark">
                 <Heart size={24} fill="currentColor" aria-hidden="true" />
@@ -515,8 +519,8 @@ export default function Landing() {
           <div className="rp-container">
             <div className="rp-final-card" data-animate="zoom-in" data-tilt>
               <div>
-                <h2 id="rp-final-title">Your road to <em>meaning</em> starts here.</h2>
-                <p>Meet people who are ready for the same kind of connection you are. Take the first step at your own pace.</p>
+                <h2 id="rp-final-title">Your road to <em>belonging</em> starts here.</h2>
+                <p>Start with one honest hello. Stay for the people who make you feel at home.</p>
               </div>
               <button type="button" className="rp-btn rp-btn--red" onClick={openDiscover}>
                 Discover People

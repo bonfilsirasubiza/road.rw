@@ -97,8 +97,8 @@ export default function PremiumLandingNav() {
 
           <div className="rp-nav-actions">
             <Link to="/login" className="rp-nav-login">Login</Link>
-            <Link to="/register" className="rp-btn rp-btn--red" aria-label="Join ROAD.rw">
-              <span>Join ROAD.rw</span>
+            <Link to="/register" className="rp-btn rp-btn--red" aria-label="Join ROAD.NET">
+              <span>Join ROAD.NET</span>
               <ArrowRight size={16} aria-hidden="true" />
             </Link>
             <button
@@ -134,7 +134,7 @@ export default function PremiumLandingNav() {
           <div className="rp-mobile-actions">
             <Link to="/login" className="rp-btn rp-btn--light" onClick={() => setOpen(false)}>Login</Link>
             <Link to="/register" className="rp-btn rp-btn--red" onClick={() => setOpen(false)}>
-              Join ROAD.rw
+              Join ROAD.NET
               <ArrowRight size={16} aria-hidden="true" />
             </Link>
           </div>
