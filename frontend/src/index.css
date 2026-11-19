@@ -127,8 +127,7 @@ body,
 }
 
 /* One type system for the whole portal: a single font for body, UI and
-   headings. Scoped to the portal content + right rail so the app shell
-   (sidebar, top bar) keeps its own typography. */
+   headings. Scoped to portal content so the app shell keeps its own typography. */
 .rd-portal-type {
   font-family: var(--rd-font);
 }
@@ -504,41 +503,6 @@ input, textarea, select, [contenteditable="true"] {
 .rd-stagger > *:nth-child(6) { animation-delay: 0.4s; }
 .rd-stagger > *:nth-child(7) { animation-delay: 0.47s; }
 .rd-stagger > *:nth-child(8) { animation-delay: 0.54s; }
-
-/* Discover right-rail: a conic-gradient compatibility ring and thin progress
-   bars that both fill in once, the first time they scroll into view. */
-@property --rd-ring {
-  syntax: '<number>';
-  inherits: false;
-  initial-value: 0;
-}
-
-.rd-rail-ring {
-  background: conic-gradient(
-    var(--rd-ring-color, #D92638) calc(var(--rd-ring, 0) * 1%),
-    rgba(148, 163, 184, 0.28) 0
-  );
-  transition: --rd-ring 900ms cubic-bezier(0.22, 1, 0.36, 1);
-}
-.rd-rail-ring.is-in {
-  --rd-ring: var(--rd-ring-target, 0);
-}
-
-.rd-rail-bar {
-  transform: scaleX(0);
-  transform-origin: left center;
-  transition: transform 900ms cubic-bezier(0.22, 1, 0.36, 1);
-}
-.rd-rail-bar.is-in {
-  transform: scaleX(var(--rd-rail-scale, 0));
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .rd-rail-ring,
-  .rd-rail-bar {
-    transition: none !important;
-  }
-}
 
 @keyframes rd-toast-in {
   from {
@@ -1820,14 +1784,6 @@ background-image: linear-gradient(135deg, #D92638 0%, #B71C2C 100%);
    canvas (`html.rd-dark`, the near-black portal shell) those same utilities
    must stay light. These rules load last and win over the utilities they
    mirror, keeping one palette correct in both modes. */
-.rd-dark .text-slate-300 { color: #CBD5E1; }
-.rd-dark .text-slate-400 { color: #9CA3AF; }
-.rd-dark .text-slate-500 { color: #9CA3AF; }
-.rd-dark .text-slate-600 { color: #D1D5DB; }
-.rd-dark .text-slate-700 { color: #E5E7EB; }
-.rd-dark .text-slate-800 { color: #F3F4F6; }
-.rd-dark .placeholder-slate-400::placeholder { color: #6B7280; }
-.rd-dark .text-portal mirror, keeping one palette correct in both modes. */
 .rd-dark .text-slate-300 { color: #CBD5E1; }
 .rd-dark .text-slate-400 { color: #9CA3AF; }
 .rd-dark .text-slate-500 { color: #9CA3AF; }

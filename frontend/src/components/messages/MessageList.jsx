@@ -1,4 +1,4 @@
-import { forwardRef, useCallback, useEffect, useImperativeHandle, useMemo, useRef, useState } from 'react'
+import { Fragment, forwardRef, useCallback, useEffect, useImperativeHandle, useMemo, useRef, useState } from 'react'
 import { ArrowDown, ArrowUp } from 'lucide-react'
 import MessageBubble from './MessageBubble'
 import Avatar from './Avatar'
@@ -11,20 +11,20 @@ import usePrefersReducedMotion from '../../hooks/usePrefersReducedMotion'
  */
 function PassportPlane() {
   return (
-    <div className="flex justify-center mb-2 pt-2">
+    <div className="mb-1 flex justify-center pt-2">
       <button
         type="button"
-        className="flex items-center justify-center gap-1 rounded-xl bg-gradient-to-br from-amber-400 to-[#E11D2E] px-3 py-2 text-xs font-bold text-white shadow-md shadow-amber-400/30 transition hover:scale-105"
+        className="px-msg-rise flex items-center gap-2 rounded-full border border-[color:var(--c-border)] rd-msg-panel px-3.5 py-1.5 text-[11px] font-semibold text-[color:var(--c-ink)] shadow-sm transition-colors hover:border-[color:var(--c-crimson)] hover:text-[color:var(--c-crimson)]"
         aria-label="Open Passport"
       >
-        <span className="flex items-center gap-1.5 animate-pulse">
-          <span className="relative h-3 w-3 flex items-center justify-center">
-            <svg className="h-2 w-2 -rotate-45 animate-pulse" fill="currentColor" viewBox="0 0 24 24">
+        <span className="flex items-center gap-1.5">
+          <span className="flex h-3 w-3 items-center justify-center text-[color:var(--c-crimson)]">
+            <svg className="h-2.5 w-2.5 -rotate-45" fill="currentColor" viewBox="0 0 24 24">
               <path d="M12 2L4.5 20.29l.71.71L12 4l4.29 4.29L19.5 20.29z"/>
               <path d="M12 16l4-4-4-4-4-4-4 4-4 4z" fill="currentColor" opacity=".3"/>
             </svg>
           </span>
-          <span className="text-[11px] font-bold text-white">Passport</span>
+          <span className="font-semibold">Passport</span>
         </span>
       </button>
     </div>
@@ -36,14 +36,14 @@ function PassportPlane() {
  */
 function GiftMarquee() {
   return (
-    <div className="mx-auto mt-3 mb-2 flex items-center gap-2 rounded-xl bg-gradient-to-r from-amber-400 to-[#E11D2E] px-4 py-2 text-white text-xs font-bold shadow-lg shadow-amber-400/30 animate-pulse">
-      <div className="flex items-center gap-1">
-        <span className="text-[11px]">Gift Card</span>
-        <span className="flex items-center gap-1 rounded-full bg-white/20 px-2 py-0.5 text-[10px] font-semibold">
-          <span className="h-1.5 w-1.5 rounded-full bg-white/50 animate-pulse" />
+    <div className="px-msg-rise mx-auto mb-1 mt-2 flex items-center gap-2 rounded-full border border-[color:var(--c-border)] rd-msg-panel px-4 py-1.5 text-[11px] font-semibold text-[color:var(--c-ink)] shadow-sm">
+      <span className="flex items-center gap-2">
+        <span>Gift Card</span>
+        <span className="flex items-center gap-1 rounded-full rd-msg-blush px-2 py-0.5 text-[10px] font-bold text-[color:var(--c-crimson)]">
+          <span className="h-1.5 w-1.5 rounded-full bg-[color:var(--c-crimson)]" />
           Buy now
         </span>
-      </div>
+      </span>
     </div>
   )
 }
@@ -186,16 +186,16 @@ const MessageList = forwardRef(function MessageList({
         role="log"
         aria-live="polite"
         aria-label="Messages"
-        className={`flex-1 overflow-y-auto rd-msg-scroll no-scrollbar space-y-1 bg-slate-50/30 px-3 py-4 outline-none sm:px-4 ${messages.length > 100 ? 'rd-msg-long' : ''}`}
+        className={`rd-msg-panel flex-1 overflow-y-auto rd-msg-scroll no-scrollbar space-y-1 px-3 py-4 outline-none sm:px-4 ${messages.length > 100 ? 'rd-msg-long' : ''}`}
       >
         {loading && <ThreadSkeleton />}
 
         {!loading && messages.length === 0 && (
-          <div className="flex h-full flex-col items-center justify-center text-center">
-            <span className="flex h-16 w-16 items-center justify-center rounded-3xl rd-msg-blush text-[var(--c-crimson)]">
-              <span className="rd-msg-heading text-2xl font-bold">Hi</span>
+          <div className="flex h-full flex-col items-center justify-center px-6 text-center">
+            <span className="rd-msg-card flex h-16 w-16 items-center justify-center text-[var(--c-crimson)]">
+              <span className="rd-msg-heading text-2xl font-semibold">Hi</span>
             </span>
-            <p className="rd-msg-heading mt-4 text-lg font-bold">Say hello to {otherUser?.displayName || 'them'}</p>
+            <p className="rd-msg-heading mt-4 text-lg font-semibold">Say hello to {otherUser?.displayName || 'them'}</p>
             <p className="rd-msg-muted mt-1 text-sm">This is the start of your conversation.</p>
           </div>
         )}
@@ -228,7 +228,7 @@ const MessageList = forwardRef(function MessageList({
             {g.items.map((m) => {
               const globalIdx = messages.indexOf(m)
               return (
-                <>
+                <Fragment key={m.id}>
                   {msgCount > 0 && globalIdx > 0 && globalIdx % 20 === 0 && (
                     <div className="flex justify-center my-2">
                       <PassportPlane />
@@ -240,7 +240,6 @@ const MessageList = forwardRef(function MessageList({
                     </div>
                   )}
                   <MessageBubble
-                    key={m.id}
                     message={m}
                     myId={myId}
                     user={otherUser}
@@ -249,7 +248,7 @@ const MessageList = forwardRef(function MessageList({
                     editing={!!editing && editing.id === m.id}
                     {...bubbleHandlers}
                   />
-                </>
+                </Fragment>
               )
             })}
             </div>

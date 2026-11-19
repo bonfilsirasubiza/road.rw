@@ -1,6 +1,5 @@
 import { useState } from 'react'
-import { UserRound } from 'lucide-react'
-import { memberAvatars, imageFor } from '../utils/imageLibrary'
+import { initialsFor } from '../config/images'
 
 const SIZES = {
   sm: 'h-8 w-8',
@@ -11,9 +10,6 @@ const SIZES = {
 
 export default function Avatar({ name = '', src, size = 'md', className = '' }) {
   const [broken, setBroken] = useState(false)
-  const idx = (name || '').length
-  const fallback = memberAvatars[idx % memberAvatars.length]
-  const fallbackImage = imageFor(fallback, { w: 200, h: 200 }).src
 
   if (src && !broken) {
     return (
@@ -26,13 +22,13 @@ export default function Avatar({ name = '', src, size = 'md', className = '' }) 
     )
   }
 
-  // Fallback to high-quality Unsplash portrait based on name hash — never a
-  // blank initials circle, so every member looks like a real person.
   return (
-    <img
-      src={fallbackImage}
-      alt={name || 'Profile'}
-      className={`${SIZES[size]} ${className} rounded-full object-cover border border-line`}
-    />
+    <span
+      aria-label={name || 'Profile'}
+      className={`${SIZES[size]} ${className} inline-flex items-center justify-center rounded-full border border-line text-[10px] font-semibold`}
+      style={{ background: 'var(--px-red-soft)', color: 'var(--px-red)' }}
+    >
+      {initialsFor(name)}
+    </span>
   )
 }

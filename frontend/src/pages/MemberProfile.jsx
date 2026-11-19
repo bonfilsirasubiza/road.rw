@@ -15,14 +15,15 @@ function initials(name) {
 }
 
 function Avatar({ member, size = 'h-24 w-24' }) {
-  if (member?.profileImage) {
+  const [broken, setBroken] = useState(false)
+  if (member?.profileImage && !broken) {
     return (
       <img
         src={member.profileImage}
         alt={member.displayName || 'Member'}
         draggable={false}
         className={`${size} rounded-full object-cover ring-4 ring-white shadow-lg`}
-        onError={(e) => { e.currentTarget.style.display = 'none' }}
+        onError={() => setBroken(true)}
       />
     )
   }
@@ -69,21 +70,21 @@ function MemberProfileInner() {
 
   if (loading) {
     return (
-      <div className="flex min-h-[50vh] flex-col items-center justify-center gap-3">
+      <div className="px-cine-page px-cine-empty" data-px-reveal>
         <Loader2 className="h-7 w-7 animate-spin text-primary" />
-        <p className="text-sm text-slate-400">Loading profile...</p>
+        <p className="px-cine-copy">Loading profile...</p>
       </div>
     )
   }
 
   if (error || !member) {
     return (
-      <div className="mx-auto flex max-w-md flex-col items-center px-6 py-20 text-center">
-        <span className="flex h-16 w-16 items-center justify-center rounded-3xl bg-slate-50 text-slate-400 ring-1 ring-slate-200">
+      <div className="px-cine-page px-cine-empty" data-px-reveal>
+        <span className="px-cine-badge flex h-16 w-16 items-center justify-center rounded-3xl">
           <ShieldAlert className="h-8 w-8" />
         </span>
-        <h1 className="mt-5 text-lg font-extrabold text-slate-900">Profile unavailable</h1>
-        <p className="mt-2 text-sm text-slate-500">{error}</p>
+        <h1 className="px-cine-title">Profile unavailable</h1>
+        <p className="px-cine-copy">{error}</p>
         <button
           onClick={() => navigate(-1)}
           className="mt-6 rounded-xl bg-primary px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-primary/90"
@@ -101,31 +102,31 @@ function MemberProfileInner() {
     : null
 
   return (
-    <div className="mx-auto max-w-5xl px-4 py-8 sm:px-6">
+    <div className="px-cine-page" data-px-reveal>
       <SecurityShield />
       <button
         onClick={() => navigate(-1)}
-        className="mb-5 inline-flex items-center gap-1.5 text-sm font-medium text-slate-500 transition hover:text-slate-900"
+        className="px-cine-badge mb-5 inline-flex items-center gap-1.5 text-sm font-medium"
       >
         <ArrowLeft className="h-4 w-4" /> Back
       </button>
 
-      <div className="relative select-none overflow-hidden rounded-[2rem] bg-white shadow-xl ring-1 ring-slate-100" data-secure>
+      <div className="px-cine-card relative select-none" data-secure>
         <SecurityWatermark />
         {member.backgroundImage && (
-          <div className="h-36 w-full overflow-hidden sm:h-44">
+          <div className="px-cine-media h-36 w-full sm:h-44">
             <img src={member.backgroundImage} alt="" draggable={false} className="h-full w-full object-cover" />
           </div>
         )}
 
-        <div className="grid gap-8 px-6 pb-6 pt-6 sm:px-8 md:grid-cols-[300px_1fr]">
+        <div className="px-cine-split px-6 pb-6 pt-6 sm:px-8">
           <div className="md:border-r md:border-slate-100 md:pr-8">
             <Avatar member={member} size="h-28 w-28" />
 
-            <h1 className="mt-4 flex flex-wrap items-center gap-2 text-2xl font-extrabold tracking-tight text-slate-900">
+            <h1 className="px-cine-title mt-4 flex flex-wrap items-center gap-2">
               {member.displayName || 'ROAD.rw member'}
               {member.verified && (
-                <span className="rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-emerald-700">
+                <span className="px-cine-badge rounded-full px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide">
                   Verified
                 </span>
               )}
@@ -164,9 +165,9 @@ function MemberProfileInner() {
           </div>
 
           <div className="min-w-0">
-            {member.bio && <p className="text-sm leading-relaxed text-slate-600">{member.bio}</p>}
+            {member.bio && <p className="px-cine-copy">{member.bio}</p>}
 
-            <div className="mt-5 rounded-2xl bg-slate-50 p-4">
+            <div className="px-cine-card px-cine-card--pad mt-5">
               <p className="text-[11px] font-bold uppercase tracking-wide text-slate-400">Community Trust</p>
               <div className="mt-2.5">
                 <TrustBadge trust={member.trust} size="lg" />
@@ -174,7 +175,7 @@ function MemberProfileInner() {
             </div>
 
             {passport && passportPlace && (
-              <div className="mt-4 rounded-2xl border border-primary/15 bg-primary/5 p-4">
+              <div className="px-cine-card px-cine-card--pad mt-4">
                 <p className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wide text-primary">
                   <Plane className="h-3.5 w-3.5" />
                   {passport.currentlyTraveling ? 'Travelling now' : passport.upcoming ? 'Upcoming trip' : 'Passport'}

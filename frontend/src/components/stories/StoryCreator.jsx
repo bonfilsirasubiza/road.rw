@@ -240,7 +240,7 @@ export default function StoryCreator({ open, onClose, onPublished, currentUser =
       aria-modal="true"
       aria-label="Create a story"
     >
-      <div className="flex h-[88dvh] w-full max-w-5xl flex-col overflow-hidden rounded-2xl bg-white text-slate-900 shadow-2xl ring-1 ring-slate-200">
+      <div className="px-cine-card flex h-[88dvh] w-full max-w-6xl flex-col overflow-hidden rounded-2xl bg-white text-slate-900 shadow-2xl ring-1 ring-slate-200" data-px-reveal>
         <header className="flex items-center justify-between gap-3 border-b border-slate-200 px-4 py-3 sm:px-5">
           <div className="flex items-center gap-2">
             <Sparkles className="h-4 w-4 text-rose-600" aria-hidden="true" />
@@ -278,7 +278,7 @@ export default function StoryCreator({ open, onClose, onPublished, currentUser =
           </div>
         </header>
 
-        <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-hidden bg-slate-50 px-4 py-4 sm:px-5 lg:flex-row">
+        <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-hidden bg-slate-50 px-4 py-4 sm:px-5 lg:flex-row xl:gap-6">
           <div className="flex min-h-0 flex-1 flex-col items-center justify-center gap-3 [--preview-h:32dvh] lg:[--preview-h:58dvh]">
             <div
               ref={canvasRef}
@@ -432,7 +432,7 @@ export default function StoryCreator({ open, onClose, onPublished, currentUser =
             )}
           </div>
 
-          <aside className="flex min-h-0 w-full flex-1 flex-col gap-3 lg:w-[22rem] lg:flex-none">
+          <aside className="flex min-h-0 w-full flex-1 flex-col gap-3 lg:w-[22rem] lg:flex-none xl:w-[26rem]">
             <div
               data-testid="story-creator-step-type"
               className="flex rounded-xl bg-slate-100 p-1 ring-1 ring-slate-200"

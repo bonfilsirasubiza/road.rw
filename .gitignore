@@ -29,6 +29,7 @@ pgpass.txt
 logfile
 query
 *.tmp.out
+*.log
 
 # Scratch/backup copies of source files
 *.jsx.new

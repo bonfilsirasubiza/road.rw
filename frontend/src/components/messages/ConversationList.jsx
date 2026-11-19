@@ -302,7 +302,7 @@ export default function ConversationList({
           </p>
         ) : (
           <>
-            <ul className="space-y-0.5" role="list">
+            <ul className="space-y-1" role="list">
             {rows.slice(0, visibleCount).map((row, index) => {
               const isActive = activeId === row.conn.connectionId
               const status = row.recording
@@ -319,7 +319,7 @@ export default function ConversationList({
                     onClick={() => onSelect(row.conn)}
                     onKeyDown={(e) => onRowKeyDown(e, index)}
                     aria-current={isActive ? 'true' : undefined}
-                    className={`rd-msg-focus flex w-full items-center gap-3 rounded-2xl px-2.5 py-2.5 text-left transition ${
+                    className={`rd-msg-focus flex w-full items-center gap-3 rounded-2xl px-3 py-2.5 text-left transition ${
                       isActive ? 'rd-msg-conv-active' : 'rd-msg-hover'
                     }`}
                   >

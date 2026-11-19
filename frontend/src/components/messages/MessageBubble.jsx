@@ -12,7 +12,7 @@ const LINK_CLASS = 'underline underline-offset-2 break-all'
 function BodyText({ text }) {
   const tokens = tokenizeText(text)
   return (
-    <p className="whitespace-pre-wrap break-words text-sm [overflow-wrap:anywhere]">
+    <p className="whitespace-pre-wrap break-words text-sm leading-[1.55] [overflow-wrap:anywhere]">
       {tokens.map((tok, i) =>
         tok.type === 'link' ? (
           <a
@@ -81,7 +81,7 @@ function MessageBubble({
 
   const replyStrip = replyTo ? (
     <div className="mb-1.5 rounded-lg border-l-2 border-[color:var(--c-crimson)] bg-[color:var(--c-hover)] px-2.5 py-1.5 text-xs text-[color:var(--c-muted)]">
-      <span className="font-semibold">{replyTo.senderId === myId ? 'You' : user?.displayName || 'Them'}</span>
+      <span className="font-semibold">{String(replyTo.senderId) === String(myId) ? 'You' : user?.displayName || 'Them'}</span>
       <p className="mt-0.5 truncate text-[11px]">{replyTo.protectedMessage ? 'Protected message' : replyTo.content || 'Attachment'}</p>
     </div>
   ) : null
@@ -166,7 +166,7 @@ function MessageBubble({
         </span>
       )}
       <div
-        className={`relative max-w-[72%] px-3.5 py-2.5 shadow-sm ${
+        className={`relative max-w-[78%] px-3.5 py-2.5 shadow-sm sm:max-w-[64%] ${
           mine
             ? 'rd-msg-bubble-out border border-[color:var(--c-bubble-out-border)]'
             : 'rd-msg-bubble-in border border-[color:var(--c-bubble-in-border)]'

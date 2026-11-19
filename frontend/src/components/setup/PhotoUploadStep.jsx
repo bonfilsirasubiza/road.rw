@@ -147,13 +147,16 @@ export default function PhotoUploadStep({ data, update, goBack, goNext }) {
         </div>
       )}
 
-      <div className="rd-step__content">
+      <div className="rd-step__content aj-section">
         <div className="rd-stagger">
-          <div className="lg-photo-grid">
+          <div className="lg-photo-grid aj-photo-grid">
             {SLOTS.map((slot) => {
               const cur = photos[slot.key]
               const scanning = busy === slot.key
               const Icon = slot.Icon
+              const statusText = cur?.status === 'verified' ? `Verified · ${cur.score}%`
+                : cur?.status === 'no-person' ? 'No face'
+                  : 'Added'
               return (
                 <div key={slot.key} className="lg-photo-col">
                   <input
@@ -168,7 +171,7 @@ export default function PhotoUploadStep({ data, update, goBack, goNext }) {
                     onClick={() => refs[slot.key].current?.click()}
                     disabled={busy !== null && !scanning}
                     aria-label={`${cur?.dataUrl ? 'Change' : 'Upload'} ${slot.title}`}
-                    className={`lg-photo ${slot.size} ${cur?.dataUrl ? 'has' : ''} ${
+                    className={`lg-photo aj-photo-tile ${slot.size} ${cur?.dataUrl ? 'has' : ''} ${
                       busy !== null && !scanning ? 'cursor-not-allowed opacity-60' : ''
                     }`}
                   >
@@ -180,22 +183,21 @@ export default function PhotoUploadStep({ data, update, goBack, goNext }) {
                         <small>Add photo</small>
                       </span>
                     )}
+                    {cur?.dataUrl && !scanning && (
+                      <span className="aj-photo-badge lg-photo-badge" style={badgeStyle(cur.status)}>
+                        {statusText}
+                      </span>
+                    )}
                     {scanning && (
                       <span className="rd-upload__scan absolute inset-0 flex flex-col items-center justify-center gap-1 rounded-full bg-black/70 px-2 text-center text-white">
                         <Loader2 className="rd-spin h-5 w-5" aria-hidden="true" />
                         <span className="text-[10px] font-medium text-white/80">{slowScan ? 'Still checking…' : 'AI checking…'}</span>
+                        <span className="aj-upload-progress w-full"><span /></span>
                       </span>
                     )}
                   </button>
 
                   <div className="lg-photo-meta">
-                    {cur?.dataUrl && !scanning && (
-                      <span className="lg-photo-badge" style={badgeStyle(cur.status)}>
-                        {cur.status === 'verified' ? `Verified · ${cur.score}%`
-                          : cur.status === 'no-person' ? 'No face'
-                            : 'Added'}
-                      </span>
-                    )}
                     <span>
                       {slot.title}{slot.required && <span className="text-[var(--red)]">*</span>}
                     </span>

@@ -9,7 +9,6 @@ import {
   ArrowRight,
   Mail,
 } from 'lucide-react'
-import PageShell, { PageHeader, SectionCard } from '../components/PageShell'
 
 const TOPICS = [
   {
@@ -75,19 +74,18 @@ const FAQ = [
 
 export default function HelpCenter() {
   return (
-    <PageShell>
-      <PageHeader
-        icon={LifeBuoy}
-        title="Help Center"
-        subtitle="Answers, safety tools, and the fastest way to reach the ROAD.RW team."
-      />
+    <div className="px-cine-page">
+      <section className="px-cine-card px-cine-card--pad" data-px-reveal>
+        <div className="px-cine-head">
+          <div>
+            <span className="px-cine-badge"><LifeBuoy size={12} aria-hidden="true" /> Support</span>
+            <h1 className="px-cine-title" style={{ marginTop: 10 }}>Help Center</h1>
+            <p className="px-cine-copy">Answers, safety tools, and the fastest way to reach the ROAD.RW team.</p>
+          </div>
+        </div>
+      </section>
 
-      {/*
-        Emergency guidance stays above the fold. This is intentionally plain
-        text with no action links: the platform cannot dispatch emergency
-        services, and pretending otherwise would be dangerous.
-      */}
-      <div className="mt-5 rounded-2xl border border-red-200 bg-red-50 px-5 py-4">
+      <div className="rounded-2xl border border-red-200 bg-red-50 px-5 py-4" data-px-reveal>
         <p className="text-sm font-bold text-red-800">In immediate danger?</p>
         <p className="mt-1 text-sm text-red-700">
           Contact local emergency services first. ROAD.RW safety tools support
@@ -95,44 +93,58 @@ export default function HelpCenter() {
         </p>
       </div>
 
-      <h2 className="mt-8 text-lg font-extrabold text-slate-900">Browse topics</h2>
-      <div className="mt-3 grid gap-3 sm:grid-cols-2">
-        {TOPICS.map(({ id, icon: Icon, title, body, to, cta }) => (
-          <SectionCard key={id} className="flex flex-col">
-            <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-slate-50 text-portal-accent ring-1 ring-slate-100">
-              <Icon className="h-5 w-5" aria-hidden="true" />
-            </span>
-            <h3 className="mt-4 text-base font-extrabold text-slate-900">{title}</h3>
-            <p className="mt-1.5 flex-1 text-sm text-slate-600">{body}</p>
-            <Link
-              to={to}
-              className="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-portal-accent hover:underline"
-            >
-              {cta}
-              <ArrowRight className="h-4 w-4" aria-hidden="true" />
-            </Link>
-          </SectionCard>
-        ))}
-      </div>
-
-      <h2 className="mt-8 text-lg font-extrabold text-slate-900">Common questions</h2>
-      <SectionCard className="mt-3" noPad>
-        <div className="divide-y divide-slate-100">
-          {FAQ.map(({ q, a }) => (
-            <details key={q} className="group px-5 py-4 sm:px-6">
-              <summary className="cursor-pointer list-none text-sm font-semibold text-slate-900 marker:content-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">
-                <span className="flex items-center justify-between gap-3">
-                  {q}
-                  <span className="text-lg leading-none text-slate-400 transition-transform group-open:rotate-45 motion-reduce:transition-none" aria-hidden="true">+</span>
-                </span>
-              </summary>
-              <p className="mt-2 text-sm text-slate-600">{a}</p>
-            </details>
+      <section className="px-cine-section" data-px-reveal>
+        <div className="px-cine-head">
+          <div>
+            <h2 className="px-cine-title" style={{ fontSize: 26 }}>Browse topics</h2>
+            <p className="px-cine-copy">Find help for safety, reports, plans, messages, and account settings.</p>
+          </div>
+        </div>
+        <div className="px-cine-grid px-cine-grid--wide">
+          {TOPICS.map(({ id, icon: Icon, title, body, to, cta }) => (
+            <div key={id} className="px-cine-card px-cine-card--pad flex flex-col" data-px-reveal>
+              <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-slate-50 text-portal-accent ring-1 ring-slate-100">
+                <Icon className="h-5 w-5" aria-hidden="true" />
+              </span>
+              <h3 className="mt-4 text-base font-extrabold text-slate-900">{title}</h3>
+              <p className="mt-1.5 flex-1 text-sm text-slate-600">{body}</p>
+              <Link
+                to={to}
+                className="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-portal-accent hover:underline"
+              >
+                {cta}
+                <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              </Link>
+            </div>
           ))}
         </div>
-      </SectionCard>
+      </section>
 
-      <SectionCard className="mt-8">
+      <section className="px-cine-section" data-px-reveal>
+        <div className="px-cine-head">
+          <div>
+            <h2 className="px-cine-title" style={{ fontSize: 26 }}>Common questions</h2>
+            <p className="px-cine-copy">Quick answers to frequent questions about safety, limits, and support.</p>
+          </div>
+        </div>
+        <div className="px-cine-card overflow-hidden">
+          <div className="divide-y divide-slate-100">
+            {FAQ.map(({ q, a }) => (
+              <details key={q} className="group px-5 py-4 sm:px-6">
+                <summary className="cursor-pointer list-none text-sm font-semibold text-slate-900 marker:content-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">
+                  <span className="flex items-center justify-between gap-3">
+                    {q}
+                    <span className="text-lg leading-none text-slate-400 transition-transform group-open:rotate-45 motion-reduce:transition-none" aria-hidden="true">+</span>
+                  </span>
+                </summary>
+                <p className="mt-2 text-sm text-slate-600">{a}</p>
+              </details>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section className="px-cine-card px-cine-card--pad" data-px-reveal>
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div className="flex items-start gap-3">
             <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-slate-50 text-portal-accent ring-1 ring-slate-100">
@@ -147,12 +159,12 @@ export default function HelpCenter() {
           </div>
           <a
             href="mailto:support@road.rw"
-            className="rounded-full bg-accent-gradient px-5 py-2.5 text-sm font-semibold text-white shadow-lg shadow-primary/25 transition hover:shadow-primary/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+            className="px-btn px-btn--red"
           >
             Email support
           </a>
         </div>
-      </SectionCard>
-    </PageShell>
+      </section>
+    </div>
   )
 }

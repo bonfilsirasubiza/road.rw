@@ -124,7 +124,7 @@ export default function MomentsStrip({
                   className={`relative flex h-[56px] w-[56px] items-center justify-center rounded-full p-[3px] transition ${
                     seen
                       ? 'border-2 border-slate-300 bg-transparent'
-                      : 'bg-gradient-to-tr from-amber-500 via-rose-500 to-purple-600 p-[2px] border-transparent'
+                      : 'bg-gradient-to-tr from-amber-500 via-rose-500 to-red-600 p-[2px] border-transparent'
                   }`}
                 >
                   <span className="flex h-full w-full items-center justify-center rounded-full bg-white p-[2px] ring-1 ring-slate-200">

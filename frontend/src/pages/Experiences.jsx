@@ -109,110 +109,125 @@ export default function Experiences() {
   const shown = filtered.slice(0, visible)
   const hasMore = filtered.length > visible
 
-  const chip = (on) =>
-    `shrink-0 rounded-full px-3.5 py-1.5 text-sm font-semibold transition ${
-      on ? 'bg-[#E11D2E] text-white shadow-sm' : 'bg-white text-slate-600 ring-1 ring-slate-200 hover:bg-slate-50'
-    }`
-
   const resetAll = () => {
     setQuery(''); setCat('all'); setPriceBand('all'); setLocation('all')
     setResetSignal((s) => s + 1)
   }
 
   return (
-    <div className="mx-auto w-full max-w-5xl p-5 sm:p-7" data-testid="activities-page">
-      <div className="flex flex-col gap-1">
-        <span className="inline-flex w-fit items-center gap-2 rounded-full bg-red-50 px-3 py-1 text-[11px] font-semibold text-[#E11D2E] ring-1 ring-red-100">
-          <CalendarRange className="h-3.5 w-3.5" /> Activities
-        </span>
-        <h1 className="text-xl font-extrabold tracking-tight text-slate-900 sm:text-2xl">Book real experiences</h1>
-        <p className="text-sm text-slate-500">Wellness, culture, tours and more from verified providers. Search, filter and book an open time slot.</p>
-      </div>
+    <div className="px-cine-page" data-testid="activities-page">
+      <section className="px-cine-section px-cine-card px-cine-card--pad" data-px-reveal>
+        <div className="px-cine-split">
+          <div>
+            <span className="px-cine-badge inline-flex items-center gap-2">
+              <CalendarRange className="h-3.5 w-3.5" aria-hidden="true" /> Activities
+            </span>
+            <h1 className="px-cine-title mt-3">Book real experiences</h1>
+            <p className="px-cine-copy">
+              Wellness, culture, tours and more from verified providers. Search, filter and book an open time slot.
+            </p>
+          </div>
+          <div className="relative min-h-[190px] overflow-hidden rounded-[26px]" aria-hidden="true">
+            <img
+              src="/assets/images/1517248135467-4c7edcad34c4.jpg"
+              alt=""
+              loading="lazy"
+              className="absolute inset-0 h-full w-full object-cover"
+            />
+            <div className="absolute inset-0 bg-gradient-to-tr from-[#1c1516]/70 via-[#1c1516]/10 to-transparent" />
+            <img
+              src="/assets/images/1469854523086-cc02fe5d8800.jpg"
+              alt=""
+              loading="lazy"
+              className="absolute -bottom-8 right-[-8%] h-[78%] w-[58%] rotate-6 rounded-[34px] object-cover shadow-2xl ring-[6px] ring-white/80"
+            />
+            <span className="px-cine-floating-mark" style={{ bottom: 14, left: 14 }}>
+              <Sparkles className="h-5 w-5" />
+            </span>
+          </div>
+        </div>
 
-      <div className="mt-5 max-w-xl">
-        <SearchBox
-          placeholder="Search activities, providers…"
-          trending={TRENDING}
-          onQueryChange={setQuery}
-          resetSignal={resetSignal}
-          onSubmit={setQuery}
-        />
-      </div>
+        <div className="px-cine-form mt-6">
+          <SearchBox
+            placeholder="Search activities, providers…"
+            trending={TRENDING}
+            onQueryChange={setQuery}
+            resetSignal={resetSignal}
+            onSubmit={setQuery}
+          />
+        </div>
 
-      {/* Filters */}
-      <div className="mt-4 flex flex-wrap items-center gap-2">
-        <button type="button" onClick={() => setCat('all')} className={chip(cat === 'all')}>All</button>
-        {categories.map((c) => (
-          <button key={c} type="button" onClick={() => setCat(c)} className={chip(cat === c)}>{categoryLabel(c)}</button>
-        ))}
-        <span className="mx-1 hidden h-5 w-px bg-slate-200 sm:block" aria-hidden="true" />
-        {PRICE_BANDS.map((b) => (
-          <button key={b.key} type="button" onClick={() => setPriceBand(b.key)} className={chip(priceBand === b.key)}>{b.label}</button>
-        ))}
-        <select
-          value={location}
-          onChange={(e) => setLocation(e.target.value)}
-          aria-label="Filter by location"
-          className="rounded-full bg-white px-3.5 py-1.5 text-sm font-semibold text-slate-600 ring-1 ring-slate-200 focus:outline-none focus:ring-2 focus:ring-[#E11D2E]"
-        >
-          <option value="all">All locations</option>
-          {locations.map((l) => <option key={l} value={l}>{l}</option>)}
-        </select>
-        {(query || cat !== 'all' || priceBand !== 'all' || location !== 'all') && (
-          <button type="button" onClick={resetAll} className="text-sm font-semibold text-slate-500 underline-offset-2 hover:underline">Reset</button>
-        )}
-      </div>
+        <div className="px-cine-tabs mt-5">
+          <button type="button" onClick={() => setCat('all')} aria-pressed={cat === 'all'}>All</button>
+          {categories.map((c) => (
+            <button key={c} type="button" onClick={() => setCat(c)} aria-pressed={cat === c}>{categoryLabel(c)}</button>
+          ))}
+          <span className="mx-1 hidden h-5 w-px bg-slate-200 sm:block" aria-hidden="true" />
+          {PRICE_BANDS.map((b) => (
+            <button key={b.key} type="button" onClick={() => setPriceBand(b.key)} aria-pressed={priceBand === b.key}>{b.label}</button>
+          ))}
+          <select
+            value={location}
+            onChange={(e) => setLocation(e.target.value)}
+            aria-label="Filter by location"
+            className="rounded-full bg-white px-3.5 py-1.5 text-sm font-semibold text-slate-600 ring-1 ring-slate-200 focus:outline-none focus:ring-2 focus:ring-[#E11D2E]"
+          >
+            <option value="all">All locations</option>
+            {locations.map((l) => <option key={l} value={l}>{l}</option>)}
+          </select>
+          {(query || cat !== 'all' || priceBand !== 'all' || location !== 'all') && (
+            <button type="button" onClick={resetAll} className="underline underline-offset-2">Reset</button>
+          )}
+        </div>
+      </section>
 
-      {/* Grid — three cards first, the rest behind See more */}
-      <div className="mt-6" data-testid="activities-grid">
+      <section className="px-cine-section" data-testid="activities-grid" data-px-reveal>
         {loading ? (
-          <div className="flex justify-center py-16"><Loader2 className="h-7 w-7 animate-spin text-[#E11D2E]" /></div>
+          <div className="px-cine-card px-cine-card--pad flex justify-center py-16"><Loader2 className="h-7 w-7 animate-spin text-[#E11D2E]" /></div>
         ) : shown.length === 0 ? (
-          <div className="rounded-2xl border border-slate-200 bg-white py-14 text-center">
-            <Sparkles className="mx-auto h-7 w-7 text-[#E11D2E]" />
-            <h3 className="mt-4 text-lg font-extrabold text-slate-900">No activities match</h3>
-            <p className="mx-auto mt-1 max-w-md text-sm text-slate-500">Try a different search, price or location.</p>
-            <button type="button" onClick={resetAll} className="mt-5 inline-flex items-center gap-2 rounded-full bg-[#E11D2E] px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-[#B71C2C]">
-              Reset search <ArrowRight className="h-4 w-4" />
+          <div className="px-cine-empty">
+            <Sparkles className="h-7 w-7 text-[#E11D2E]" aria-hidden="true" />
+            <h3>No activities match</h3>
+            <p>Try a different search, price or location.</p>
+            <button type="button" onClick={resetAll} className="inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-[#E0123F] to-[#B8002F] px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:from-[#D61C38] hover:to-[#9E0027] active:scale-95">
+              Reset search <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </button>
           </div>
         ) : (
           <>
-            <div className="grid gap-6 sm:grid-cols-2 xl:grid-cols-3" data-testid="activities-cards">
+            <div className="px-cine-grid px-cine-grid--wide" data-testid="activities-cards">
               {shown.map((x) => (
                 <ExperienceCard key={x.id} experience={x} onLearnMore={setSelected} onBook={setBooking} />
               ))}
             </div>
             {hasMore && (
-              <div className="mt-8 flex justify-center">
+              <div className="px-cine-tabs mt-8 justify-center">
                 <button
                   type="button"
                   onClick={() => setVisible((v) => v + PAGE)}
                   data-testid="activities-see-more"
-                  className="inline-flex items-center gap-2 rounded-full border border-[#E11D2E]/25 bg-white px-6 py-3 text-sm font-semibold text-[#E11D2E] transition hover:bg-rose-50"
                 >
-                  See more <ArrowRight className="h-4 w-4" />
+                  See more <ArrowRight className="h-4 w-4" aria-hidden="true" />
                 </button>
               </div>
             )}
           </>
         )}
-      </div>
+      </section>
 
-      {/* My bookings sub-link */}
       <Link
         to="/bookings"
         data-testid="activities-my-bookings"
-        className="mt-10 flex items-center justify-between gap-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition hover:border-[#E11D2E]/30"
+        className="px-cine-card px-cine-card--pad flex items-center justify-between gap-4 transition"
       >
         <span className="flex items-center gap-3">
-          <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-red-50 text-[#E11D2E]"><CalendarCheck className="h-5 w-5" /></span>
+          <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#FCE8ED] text-[#D61C38]"><CalendarCheck className="h-5 w-5" aria-hidden="true" /></span>
           <span>
             <span className="block text-sm font-bold text-slate-900">My bookings</span>
             <span className="block text-xs text-slate-500">Track the status of everything you have booked.</span>
           </span>
         </span>
-        <ArrowRight className="h-4 w-4 shrink-0 text-[#E11D2E]" />
+        <ArrowRight className="h-4 w-4 shrink-0 text-[#D61C38]" aria-hidden="true" />
       </Link>
 
       <Drawer open={!!selected} onClose={() => { setSelected(null); closeDeepLink() }} title="Activity details" width="2xl">

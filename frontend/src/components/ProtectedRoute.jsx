@@ -2,19 +2,18 @@ import { useEffect } from 'react'
 import { Navigate, Outlet, useLocation } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 import roadnetLogo from '../assets/logo.png'
-import RoadNetLogoSvg from './RoadNetLogoSvg'
 import { ROLES } from '../config/nav'
 import {
   endSetupCompletion,
   intendedDestination,
   isSetupCompletionInFlight,
-  peekIntended,
+  MEMBER_HOME,
   rememberIntended,
 } from '../utils/authRedirect'
 
 const isStaff = (user) => !!(user.role && ROLES.includes(user.role))
 
-const memberHome = (user) => (user.profileCompleted ? '/discover' : '/setup')
+const memberHome = (user) => (user.profileCompleted ? MEMBER_HOME : '/setup')
 
 export default function ProtectedRoute({ require, requireAdmin, children }) {
   const { user, ready } = useAuth()
@@ -112,15 +111,8 @@ export default function ProtectedRoute({ require, requireAdmin, children }) {
   }
 
   if (user.profileCompleted && location.pathname === '/setup') {
-    // The wizard completes the profile and then navigates to whatever the member
-    // was originally trying to reach. This guard renders in the same pass, from
-    // the still-current `/setup` location, so redirecting here would `replace`
-    // that navigation and silently drop the intended destination — every member
-    // who signed up from a CTA would land somewhere they never asked for. While
-    // the wizard owns the transition the guard stays out of the way; the intent
-    // is read (not consumed) as a second line of defence for a stale render.
     if (isSetupCompletionInFlight()) return children ?? <Outlet />
-    return <Navigate to={peekIntended() || '/discover'} replace />
+    return <Navigate to={memberHome(user)} replace />
   }
 
   // Layout-route children render through Outlet; a directly-wrapped page (the

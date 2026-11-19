@@ -30,6 +30,7 @@ export function normalizeMatch(c = {}) {
     bio: String(c.bio || c.about || ''),
     gallery: toArray(c.gallery || c.photos).map(String).slice(0, 4),
     interactionStatus: String(c.interactionStatus || 'NONE'),
+    canIntroduce: c.canIntroduce !== false,
     badges,
     likeCount: Number(c.likeCount ?? c.likesCount ?? c.likes ?? 0),
     commentCount: Number(c.commentCount ?? c.commentsCount ?? c.comments ?? 0),

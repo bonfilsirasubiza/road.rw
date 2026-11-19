@@ -13,7 +13,7 @@ function readJson(key, fallback) {
 }
 
 function writeJson(key, value) {
-  try { localStorage.setItem(key, JSON.stringify(value)) } catch {}
+  try { localStorage.setItem(key, JSON.stringify(value)) } catch (e) { /* ignore */ }
 }
 
 export const SAMPLE_BOOKINGS = [
@@ -68,7 +68,7 @@ export function ensureSeededBookings() {
     if (!readJson(BOOKINGS_KEY, null)?.length) writeJson(BOOKINGS_KEY, SAMPLE_BOOKINGS)
     if (!readJson(RECEIPTS_KEY, null)?.length) writeJson(RECEIPTS_KEY, SAMPLE_RECEIPTS)
     localStorage.setItem(SEEDED_KEY, '1')
-  } catch {}
+  } catch (e) { /* ignore */ }
 }
 
 export function getLocalBookings() {

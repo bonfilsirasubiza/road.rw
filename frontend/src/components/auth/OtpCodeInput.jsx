@@ -8,6 +8,7 @@ export default function OtpCodeInput({
   autoFocus = false,
   name = 'code',
   dark = false,
+  className = '',
 }) {
   const refs = useRef([])
   const digits = (value || '').replace(/\D/g, '').slice(0, length).split('')
@@ -38,7 +39,7 @@ export default function OtpCodeInput({
   }
 
   return (
-    <div className="flex gap-2" onPaste={handlePaste}>
+    <div className={`aj-otp flex gap-2${className ? ` ${className}` : ''}`} onPaste={handlePaste}>
       {Array.from({ length }).map((_, i) => (
         <input
           key={i}
@@ -52,11 +53,11 @@ export default function OtpCodeInput({
           onChange={handleInput(i)}
           onKeyDown={handleKeyDown(i)}
           onFocus={(e) => e.target.select()}
-          className={`h-12 w-10 text-center text-lg font-bold outline-none transition focus:ring-2 focus:ring-primary/25 sm:w-11 ${
+          className={`h-12 w-11 text-center text-lg font-extrabold outline-none transition focus:ring-4 focus:ring-red-100 sm:w-12 ${
             dark
-              ? 'border border-white/10 bg-white/[0.04] text-white focus:border-primary/50'
-              : 'border border-slate-300 bg-white text-slate-900 focus:border-primary'
-          } rounded-xl disabled:opacity-50`}
+              ? 'rounded-2xl border border-white/10 bg-white/[0.04] text-white focus:border-red-300'
+              : 'rounded-2xl border border-black/10 bg-white text-[#111] focus:border-[#d92638] shadow-sm'
+          } disabled:opacity-50`}
         />
       ))}
     </div>

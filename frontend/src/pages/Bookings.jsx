@@ -91,82 +91,116 @@ export default function Bookings() {
   }
 
   return (
-    <div className="flex h-screen w-full flex-col overflow-hidden bg-slate-50/50 p-0 text-slate-800">
-      <div className="no-scrollbar flex-1 overflow-y-auto p-4 sm:p-6">
-        <div className="mx-auto w-full max-w-6xl space-y-6">
-          <div className="flex flex-col justify-between gap-4 rounded-2xl border border-slate-200/70 bg-white p-5 shadow-sm sm:flex-row sm:items-center sm:p-6">
-            <div>
-              <h1 className="flex items-center gap-2 text-2xl font-bold tracking-tight text-slate-900">
-                <span>My Bookings & Receipts</span>
-                <span className="rounded-full border border-rose-100 bg-rose-50 px-2.5 py-0.5 text-xs font-semibold text-rose-600">{bookings.length} Active</span>
-              </h1>
-              <p className="mt-1 text-xs text-slate-500 sm:text-sm">Manage confirmed experiences, view schedules, and download payment receipts/tickets.</p>
+    <div className="px-cine-page">
+      <section className="px-cine-section px-cine-card px-cine-card--pad" data-px-reveal>
+        <div className="px-cine-split">
+          <div>
+            <span className="px-cine-badge inline-flex items-center gap-2">
+              <Receipt className="h-3.5 w-3.5" aria-hidden="true" /> Itinerary
+            </span>
+            <h1 className="px-cine-title mt-3">
+              My Bookings &amp; <span className="italic text-[#D61C38]">Receipts</span>
+            </h1>
+            <p className="px-cine-copy">
+              Manage confirmed experiences, view schedules, and download payment receipts/tickets.
+            </p>
+            <div className="px-cine-tabs mt-5">
+              <button type="button" onClick={load}>Refresh</button>
             </div>
-            <button type="button" onClick={load} className="rounded-full border border-slate-200 bg-white px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50">Refresh</button>
           </div>
+          <div className="relative min-h-[190px] overflow-hidden rounded-[26px]" aria-hidden="true">
+            <img
+              src="/assets/images/1566073771259-6a8506099945.jpg"
+              alt=""
+              loading="lazy"
+              className="absolute inset-0 h-full w-full object-cover"
+            />
+            <div className="absolute inset-0 bg-gradient-to-tr from-[#1c1516]/70 via-[#1c1516]/10 to-transparent" />
+            <img
+              src="/assets/images/1533130061792-64b345e4a833.jpg"
+              alt=""
+              loading="lazy"
+              className="absolute -bottom-8 right-[-8%] h-[78%] w-[58%] rotate-6 rounded-[34px] object-cover shadow-2xl ring-[6px] ring-white/80"
+            />
+            <span className="px-cine-floating-mark" style={{ bottom: 14, left: 14 }}>
+              <Calendar className="h-5 w-5" />
+            </span>
+          </div>
+        </div>
+        <div className="px-cine-stat-strip mt-6">
+          <div className="px-cine-stat"><strong>{bookings.length}</strong><span>Active bookings</span></div>
+          <div className="px-cine-stat"><strong>{receipts.length}</strong><span>Saved receipts</span></div>
+        </div>
+      </section>
 
-          <section className="space-y-4">
-            <h2 className="flex items-center gap-2 px-1 text-sm font-bold uppercase tracking-wider text-slate-900"><Calendar className="h-4 w-4 text-rose-600" /> Confirmed Bookings</h2>
-            {loading ? (
-              <div className="flex justify-center py-12"><Loader2 className="h-6 w-6 animate-spin text-rose-600" /></div>
-            ) : bookings.length === 0 ? (
-              <div className="space-y-3 rounded-2xl border border-slate-200/80 bg-white p-12 text-center">
-                <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-slate-100 text-slate-400"><Calendar className="h-6 w-6" /></div>
-                <h3 className="text-sm font-bold text-slate-900">No bookings yet</h3>
-                <p className="mx-auto max-w-sm text-xs text-slate-500">Book an experience or event from the dashboard or marketplace and it will appear here.</p>
-                <Link to="/experiences" className="mt-2 inline-flex items-center gap-2 rounded-full bg-rose-600 px-5 py-2.5 text-xs font-semibold text-white shadow-sm hover:bg-rose-700">Find an experience <ArrowRight className="h-3.5 w-3.5" /></Link>
-              </div>
-            ) : (
-              <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-                {bookings.map((booking) => (
-                  <article key={booking.reference || booking.id} className="flex flex-col justify-between space-y-4 rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm transition-shadow hover:shadow-md">
-                    <div className="space-y-2">
-                      <div className="flex items-center justify-between gap-2">
-                        <span className="flex items-center gap-1 rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 text-[10px] font-bold text-emerald-700"><CheckCircle2 className="h-3 w-3" />{booking.status || 'Confirmed'}</span>
-                        <span className="font-mono text-xs font-bold text-slate-400">{booking.reference}</span>
-                      </div>
-                      <h3 className="text-base font-bold text-slate-900">{booking.title}</h3>
-                      <div className="space-y-1 text-xs text-slate-500">
-                        <p className="flex items-center gap-1.5"><MapPin className="h-3.5 w-3.5 shrink-0 text-rose-500" /><span>{booking.location}</span></p>
-                        <p className="flex items-center gap-1.5"><Calendar className="h-3.5 w-3.5 shrink-0 text-rose-500" /><span>{booking.date}</span></p>
-                      </div>
+      <section className="px-cine-section" data-px-reveal>
+        <div className="px-cine-head">
+          <h2 className="px-cine-title flex items-center gap-2"><Calendar className="h-5 w-5 text-[#D61C38]" aria-hidden="true" /> Confirmed Bookings</h2>
+          <p className="px-cine-copy">Your confirmed plans, ready when you are.</p>
+        </div>
+        {loading ? (
+          <div className="px-cine-card px-cine-card--pad flex justify-center py-12"><Loader2 className="h-6 w-6 animate-spin text-[#D61C38]" /></div>
+        ) : bookings.length === 0 ? (
+          <div className="px-cine-empty">
+            <Calendar className="h-8 w-8 text-[#D61C38]" aria-hidden="true" />
+            <h3>No bookings yet</h3>
+            <p>Book an experience or event from the dashboard or marketplace and it will appear here.</p>
+            <Link to="/experiences" className="inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-[#E0123F] to-[#B8002F] px-5 py-2.5 text-xs font-semibold text-white shadow-sm transition hover:from-[#D61C38] hover:to-[#9E0027] active:scale-95">Find an experience <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" /></Link>
+          </div>
+        ) : (
+          <div className="px-cine-grid px-cine-grid--wide">
+            {bookings.map((booking) => (
+              <article key={booking.reference || booking.id} className="px-cine-card px-cine-card--pad flex flex-col justify-between gap-4">
+                <div className="space-y-2">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="px-cine-badge inline-flex items-center gap-1"><CheckCircle2 className="h-3 w-3" aria-hidden="true" />{booking.status || 'Confirmed'}</span>
+                    <span className="font-mono text-xs font-bold text-slate-400">{booking.reference}</span>
+                  </div>
+                  <h3 className="px-cine-title text-lg">{booking.title}</h3>
+                  <div className="space-y-1 text-xs text-slate-500">
+                    <p className="flex items-center gap-1.5"><MapPin className="h-3.5 w-3.5 shrink-0 text-[#D61C38]" aria-hidden="true" /><span>{booking.location}</span></p>
+                    <p className="flex items-center gap-1.5"><Calendar className="h-3.5 w-3.5 shrink-0 text-[#D61C38]" aria-hidden="true" /><span>{booking.date}</span></p>
+                  </div>
+                </div>
+                <div className="flex items-center justify-between gap-2 border-t border-slate-100 pt-3">
+                  <button type="button" onClick={() => downloadBookingReceipt(booking)} className="flex flex-1 items-center justify-center gap-1.5 rounded-full bg-gradient-to-r from-[#E0123F] to-[#B8002F] py-2 text-xs font-semibold text-white shadow-sm transition hover:from-[#D61C38] hover:to-[#9E0027] active:scale-95"><Download className="h-3.5 w-3.5" aria-hidden="true" />Download Ticket</button>
+                  <button type="button" onClick={() => window.open(`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(booking.location || '')}`, '_blank', 'noopener,noreferrer')} className="rounded-full bg-slate-100 px-3 py-2 text-xs font-semibold text-slate-700 transition hover:bg-slate-200" title="Get directions"><ExternalLink className="h-3.5 w-3.5" aria-hidden="true" /></button>
+                  <button type="button" onClick={() => handleCancelBooking(booking)} className="rounded-full bg-slate-100 px-3 py-2 text-xs font-semibold text-slate-600 transition hover:bg-rose-50 hover:text-[#D61C38]" title="Cancel/remove booking"><Trash2 className="h-3.5 w-3.5" aria-hidden="true" /></button>
+                </div>
+              </article>
+            ))}
+          </div>
+        )}
+      </section>
+
+      <section className="px-cine-section" data-px-reveal>
+        <div className="px-cine-head">
+          <h2 className="px-cine-title flex items-center gap-2"><Receipt className="h-5 w-5 text-[#D61C38]" aria-hidden="true" /> Immutable Receipts</h2>
+          <p className="px-cine-copy">Every payment, kept for the record.</p>
+        </div>
+        <div className="px-cine-card overflow-hidden">
+          {receipts.length === 0 ? (
+            <div className="px-cine-empty border-0 bg-transparent">No receipts yet. They appear here after a payment succeeds.</div>
+          ) : (
+            <div className="px-cine-table-wrap m-3">
+              <div className="px-cine-list p-2">
+                {receipts.map((receipt) => (
+                  <div key={receipt.reference || receipt.id} className="px-cine-list-item flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                    <div className="space-y-1">
+                      <div className="flex items-center gap-2"><h4 className="text-xs font-bold text-slate-900">{receipt.title}</h4><span className="font-mono text-[10px] text-slate-400">({receipt.reference})</span></div>
+                      <p className="text-[11px] text-slate-500">Issued on {receipt.date || '—'} • Amount: <span className="font-semibold text-slate-700">{receipt.amount}</span></p>
                     </div>
-                    <div className="flex items-center justify-between gap-2 border-t border-slate-100 pt-3">
-                      <button type="button" onClick={() => downloadBookingReceipt(booking)} className="flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-rose-600 py-2 text-xs font-semibold text-white shadow-sm transition hover:bg-rose-700 active:scale-95"><Download className="h-3.5 w-3.5" />Download Ticket</button>
-                      <button type="button" onClick={() => window.open(`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(booking.location || '')}`, '_blank', 'noopener,noreferrer')} className="rounded-xl bg-slate-100 px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-200" title="Get directions"><ExternalLink className="h-3.5 w-3.5" /></button>
-                      <button type="button" onClick={() => handleCancelBooking(booking)} className="rounded-xl bg-slate-100 px-3 py-2 text-xs font-semibold text-slate-600 hover:bg-rose-50 hover:text-rose-600" title="Cancel/remove booking"><Trash2 className="h-3.5 w-3.5" /></button>
+                    <div className="flex items-center gap-3">
+                      <span className="px-cine-badge">{receipt.status}</span>
+                      <button type="button" onClick={() => downloadBookingReceipt({ ...receipt, location: receipt.location || '' })} className="inline-flex items-center gap-1 rounded-full bg-slate-100 px-3 py-1.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-200"><Download className="h-3.5 w-3.5" aria-hidden="true" />Receipt</button>
                     </div>
-                  </article>
+                  </div>
                 ))}
               </div>
-            )}
-          </section>
-
-          <section className="space-y-4 pt-2">
-            <h2 className="flex items-center gap-2 px-1 text-sm font-bold uppercase tracking-wider text-slate-900"><Receipt className="h-4 w-4 text-rose-600" /> Immutable Receipts</h2>
-            <div className="overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-sm">
-              {receipts.length === 0 ? (
-                <div className="p-8 text-center text-xs text-slate-400">No receipts yet. They appear here after a payment succeeds.</div>
-              ) : (
-                <div className="divide-y divide-slate-100">
-                  {receipts.map((receipt) => (
-                    <div key={receipt.reference || receipt.id} className="flex flex-col gap-3 p-4 transition-colors hover:bg-slate-50/60 sm:flex-row sm:items-center sm:justify-between">
-                      <div className="space-y-1">
-                        <div className="flex items-center gap-2"><h4 className="text-xs font-bold text-slate-900">{receipt.title}</h4><span className="font-mono text-[10px] text-slate-400">({receipt.reference})</span></div>
-                        <p className="text-[11px] text-slate-500">Issued on {receipt.date || '—'} • Amount: <span className="font-semibold text-slate-700">{receipt.amount}</span></p>
-                      </div>
-                      <div className="flex items-center gap-3">
-                        <span className="rounded-full bg-emerald-50 px-2.5 py-1 text-[10px] font-bold text-emerald-700">{receipt.status}</span>
-                        <button type="button" onClick={() => downloadBookingReceipt({ ...receipt, location: receipt.location || '' })} className="flex items-center gap-1 rounded-lg bg-slate-100 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-200"><Download className="h-3.5 w-3.5" />Receipt</button>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              )}
             </div>
-          </section>
+          )}
         </div>
-      </div>
+      </section>
     </div>
   )
 }

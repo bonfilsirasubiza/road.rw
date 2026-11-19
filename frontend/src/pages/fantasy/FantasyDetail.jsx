@@ -155,21 +155,20 @@ export default function FantasyDetail() {
 
   if (loading) {
     return (
-      <div className="mx-auto w-full max-w-4xl space-y-4 px-1 py-6">
-        <Skeleton className="h-64 rounded-portal-card" />
-        <Skeleton className="h-40 rounded-portal-card" />
+      <div className="px-cine-page">
+        <Skeleton className="h-64 w-full" />
+        <Skeleton className="h-40 w-full" />
       </div>
     )
   }
   if (error || !exp) {
     return (
-      <div className="mx-auto w-full max-w-4xl px-1 py-6">
-        <ErrorState
-          title="Could not load this idea"
-          message={error?.message}
-          onRetry={() => navigate(0)}
-        />
-      </div>
+      <ErrorState
+        className="px-cine-empty"
+        title="Could not load this idea"
+        message={error?.message}
+        onRetry={() => navigate(0)}
+      />
     )
   }
 
@@ -177,188 +176,192 @@ export default function FantasyDetail() {
   const isOwner = exp.isOwner
 
   return (
-    <div className="mx-auto w-full max-w-4xl px-1 py-4 sm:py-6">
-      <Link to="/fantasy" className="text-sm text-brand-600 hover:underline">
-        ← Back to Fantasy Centre
-      </Link>
+    <div className="px-cine-page">
+      <section className="px-cine-section" data-px-reveal>
+        <Link to="/fantasy" className="text-sm font-semibold text-brand-700 no-underline hover:underline">
+          ← Back to Fantasy Centre
+        </Link>
 
-      {/* Owner status banners */}
-      {isOwner && exp.status === 'PENDING_REVIEW' && (
-        <Banner tone="warning" title="Awaiting review">
-          This idea is in the moderation queue and will be published once approved.
-        </Banner>
-      )}
-      {isOwner && exp.status === 'REJECTED' && (
-        <Banner tone="danger" title="Not approved">
-          {exp.moderationReason || 'This idea was not approved.'}
-        </Banner>
-      )}
-      {isOwner && exp.status === 'ARCHIVED' && (
-        <Banner tone="neutral" title="Archived">
-          This idea is archived. Restore it to make it visible again.
-        </Banner>
-      )}
+        {isOwner && exp.status === 'PENDING_REVIEW' && (
+          <Banner tone="warning" title="Awaiting review">
+            This idea is in the moderation queue and will be published once approved.
+          </Banner>
+        )}
+        {isOwner && exp.status === 'REJECTED' && (
+          <Banner tone="danger" title="Not approved">
+            {exp.moderationReason || 'This idea was not approved.'}
+          </Banner>
+        )}
+        {isOwner && exp.status === 'ARCHIVED' && (
+          <Banner tone="neutral" title="Archived">
+            This idea is archived. Restore it to make it visible again.
+          </Banner>
+        )}
+      </section>
 
-      <div className="mt-3 grid grid-cols-1 gap-5 lg:grid-cols-3">
-        <div className="lg:col-span-2">
-          <div className="overflow-hidden rounded-portal-card bg-white ring-1 ring-line dark:bg-portal-surface-dark dark:ring-portal-line-dark">
-            <img
-              src={exp.coverImageUrl || undefined}
-              alt={coverAlt(exp)}
-              onError={(e) => {
-                e.currentTarget.style.display = 'none'
-              }}
-              className="aspect-[16/9] w-full object-cover"
-            />
-            <div className="p-4">
-              <div className="flex flex-wrap items-center gap-2">
-                <Badge tone="brand">{exp.categoryName}</Badge>
-                {isOwner && <Badge tone={STATUS_TONES[exp.status]}>{STATUS_LABELS[exp.status]}</Badge>}
-                {isOwner && <Badge tone="outline">{VISIBILITY_LABELS[exp.visibility]}</Badge>}
-              </div>
-              <h1 className="mt-2 text-2xl font-extrabold text-heading">{exp.title}</h1>
-              <p className="mt-2 whitespace-pre-wrap text-slate-600 dark:text-slate-300">{exp.description}</p>
-
-              <div className="mt-4 rounded-portal-card bg-slate-50 p-3 dark:bg-portal-surface-muted-dark">
-                <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">Intended outcome</p>
-                <p className="mt-1 text-sm text-heading">{exp.intendedOutcome}</p>
-              </div>
-
-              <dl className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
-                <Meta label="Participation" value={PARTICIPATION_LABELS[exp.participationType]} />
-                {exp.maxParticipants && <Meta label="Max participants" value={String(exp.maxParticipants)} />}
-                <Meta label="Who can express interest" value={INTEREST_POLICY_LABELS[exp.interestPolicy]} />
-                {exp.locationCity && <Meta label="Location (city)" value={exp.locationCity} />}
-                {exp.locationRegion && <Meta label="Region" value={exp.locationRegion} />}
-                {band && <Meta label="Estimated budget" value={`${band} (estimate, not a price)`} />}
-                {exp.availabilityNote && <Meta label="Availability" value={exp.availabilityNote} />}
-                {exp.coverImageUrl === null && <Meta label="Cover image" value="Category default" />}
-              </dl>
-
-              {exp.tags?.length > 0 && (
-                <div className="mt-4 flex flex-wrap gap-1.5">
-                  {exp.tags.map((t) => (
-                    <Badge key={t} tone="neutral">#{t}</Badge>
-                  ))}
+      <section className="px-cine-section" data-px-reveal>
+        <div className="px-cine-split">
+          <div className="flex min-w-0 flex-col gap-5">
+            <div className="px-cine-card overflow-hidden">
+              {exp.coverImageUrl && (
+                <div className="px-cine-media">
+                  <img
+                    src={exp.coverImageUrl}
+                    alt={coverAlt(exp)}
+                    onError={(e) => {
+                      e.currentTarget.style.display = 'none'
+                    }}
+                    className="aspect-[16/9] w-full object-cover"
+                  />
                 </div>
               )}
+              <div className="p-5 sm:p-7">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="px-cine-badge">{exp.categoryName}</span>
+                  {isOwner && <Badge tone={STATUS_TONES[exp.status]}>{STATUS_LABELS[exp.status]}</Badge>}
+                  {isOwner && <Badge tone="outline">{VISIBILITY_LABELS[exp.visibility]}</Badge>}
+                </div>
+                <h1 className="px-cine-title mt-3">{exp.title}</h1>
+                <p className="px-cine-copy mt-3 whitespace-pre-wrap">{exp.description}</p>
 
-              <p className="mt-4 text-xs text-slate-400">
-                Posted by {exp.ownerName} · {new Date(exp.createdAt).toLocaleDateString()}
-              </p>
-            </div>
-          </div>
+                <div className="mt-5 rounded-[22px] border border-line bg-white/75 p-4 backdrop-blur-md">
+                  <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">Intended outcome</p>
+                  <p className="mt-1 text-sm text-heading">{exp.intendedOutcome}</p>
+                </div>
 
-          {/* Owner: interested members */}
-          {isOwner && (
-            <div className="mt-4 rounded-portal-card bg-white p-4 ring-1 ring-line dark:bg-portal-surface-dark dark:ring-portal-line-dark">
-              <h2 className="flex items-center gap-2 font-bold text-heading">
-                <Users size={16} aria-hidden="true" /> Members interested ({interests.length})
-              </h2>
-              {interests.length === 0 ? (
-                <p className="mt-2 text-sm text-slate-500">
-                  No visible interest yet. Members choose whether their interest is shown to you.
+                <dl className="px-cine-grid mt-5">
+                  <Meta label="Participation" value={PARTICIPATION_LABELS[exp.participationType]} />
+                  {exp.maxParticipants && <Meta label="Max participants" value={String(exp.maxParticipants)} />}
+                  <Meta label="Who can express interest" value={INTEREST_POLICY_LABELS[exp.interestPolicy]} />
+                  {exp.locationCity && <Meta label="Location (city)" value={exp.locationCity} />}
+                  {exp.locationRegion && <Meta label="Region" value={exp.locationRegion} />}
+                  {band && <Meta label="Estimated budget" value={`${band} (estimate, not a price)`} />}
+                  {exp.availabilityNote && <Meta label="Availability" value={exp.availabilityNote} />}
+                  {exp.coverImageUrl === null && <Meta label="Cover image" value="Category default" />}
+                </dl>
+
+                {exp.tags?.length > 0 && (
+                  <div className="px-cine-tabs mt-5">
+                    {exp.tags.map((t) => (
+                      <span key={t} className="px-cine-badge">#{t}</span>
+                    ))}
+                  </div>
+                )}
+
+                <p className="mt-5 text-xs text-slate-400">
+                  Posted by {exp.ownerName} · {new Date(exp.createdAt).toLocaleDateString()}
                 </p>
-              ) : (
-                <ul className="mt-2 space-y-1.5">
-                  {interests.map((i) => (
-                    <li key={i.userId} className="flex items-center justify-between text-sm">
-                      <Link to={`/member/${i.userId}`} className="font-medium text-brand-600 hover:underline">
-                        {i.name}
-                      </Link>
-                      <span className="text-xs text-slate-400">
-                        {i.createdAt ? new Date(i.createdAt).toLocaleDateString() : ''}
-                      </span>
-                    </li>
-                  ))}
-                </ul>
-              )}
+              </div>
             </div>
-          )}
-        </div>
-
-        {/* Actions */}
-        <aside className="lg:col-span-1">
-          <div className="space-y-3 rounded-portal-card bg-white p-4 ring-1 ring-line dark:bg-portal-surface-dark dark:ring-portal-line-dark">
-            {!isOwner && (
-              <>
-                <Button className="w-full rounded-full" onClick={toggleSave} disabled={busy} leftIcon={<Bookmark size={16} />}>
-                  {exp.saved ? 'Saved' : 'Save'}
-                </Button>
-                <Button
-                  variant={exp.interested ? 'secondary' : 'primary'}
-                  className="w-full rounded-full"
-                  onClick={toggleInterest}
-                  disabled={busy}
-                  leftIcon={<Sparkles size={16} />}
-                >
-                  {exp.interested ? 'Withdraw interest' : 'Express interest'}
-                </Button>
-                <p className="text-xs text-slate-400">
-                  Expressing interest never contacts the owner directly and never shares your details.
-                </p>
-                <Button variant="ghost" className="w-full" onClick={() => setReportOpen(true)} leftIcon={<Flag size={15} />}>
-                  Report
-                </Button>
-              </>
-            )}
 
             {isOwner && (
-              <>
-                <Button className="w-full rounded-full" onClick={openInvite} disabled={busy} leftIcon={<Mail size={16} />}>
-                  Invite someone
-                </Button>
-                <Link to={`/fantasy/edit/${exp.id}`} className="block">
-                  <Button variant="secondary" className="w-full" leftIcon={<Pencil size={15} />}>
-                    Edit
-                  </Button>
-                </Link>
-                {exp.status === 'ARCHIVED' ? (
-                  <Button
-                    variant="secondary"
-                    className="w-full"
-                    onClick={() => run(() => restoreExperience(id), 'Idea restored')}
-                    disabled={busy}
-                    leftIcon={<RotateCcw size={15} />}
-                  >
-                    Restore
-                  </Button>
+              <div className="px-cine-card px-cine-card--pad">
+                <h2 className="flex items-center gap-2 px-cine-title !text-xl">
+                  <Users size={16} aria-hidden="true" /> Members interested ({interests.length})
+                </h2>
+                {interests.length === 0 ? (
+                  <p className="px-cine-copy mt-2">
+                    No visible interest yet. Members choose whether their interest is shown to you.
+                  </p>
                 ) : (
-                  <Button
-                    variant="secondary"
-                    className="w-full"
-                    onClick={() => run(() => archiveExperience(id), 'Idea archived')}
-                    disabled={busy}
-                    leftIcon={<Archive size={15} />}
-                  >
-                    Archive
-                  </Button>
+                  <ul className="px-cine-list mt-3">
+                    {interests.map((i) => (
+                      <li key={i.userId} className="px-cine-list-item justify-between">
+                        <Link to={`/member/${i.userId}`} className="font-semibold text-brand-700 hover:underline">
+                          {i.name}
+                        </Link>
+                        <span className="text-xs text-slate-400">
+                          {i.createdAt ? new Date(i.createdAt).toLocaleDateString() : ''}
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
                 )}
-                <Button
-                  variant="ghost"
-                  className="w-full"
-                  onClick={() => navigate(`/fantasy/invitations`)}
-                  leftIcon={<Mail size={15} />}
-                >
-                  View invitations
-                </Button>
-              </>
+              </div>
             )}
+          </div>
 
-            <div className="rounded-portal-card bg-slate-50 p-3 text-xs text-slate-500 dark:bg-portal-surface-muted-dark">
+          <aside className="px-cine-card px-cine-card--pad lg:sticky lg:top-4">
+            <div className="px-cine-list">
+              {!isOwner && (
+                <>
+                  <Button className="w-full rounded-full" onClick={toggleSave} disabled={busy} leftIcon={<Bookmark size={16} />}>
+                    {exp.saved ? 'Saved' : 'Save'}
+                  </Button>
+                  <Button
+                    variant={exp.interested ? 'secondary' : 'primary'}
+                    className="w-full rounded-full"
+                    onClick={toggleInterest}
+                    disabled={busy}
+                    leftIcon={<Sparkles size={16} />}
+                  >
+                    {exp.interested ? 'Withdraw interest' : 'Express interest'}
+                  </Button>
+                  <p className="px-cine-copy text-xs">
+                    Expressing interest never contacts the owner directly and never shares your details.
+                  </p>
+                  <Button variant="ghost" className="w-full" onClick={() => setReportOpen(true)} leftIcon={<Flag size={15} />}>
+                    Report
+                  </Button>
+                </>
+              )}
+
+              {isOwner && (
+                <>
+                  <Button className="w-full rounded-full" onClick={openInvite} disabled={busy} leftIcon={<Mail size={16} />}>
+                    Invite someone
+                  </Button>
+                  <Link to={`/fantasy/edit/${exp.id}`} className="block no-underline">
+                    <Button variant="secondary" className="w-full" leftIcon={<Pencil size={15} />}>
+                      Edit
+                    </Button>
+                  </Link>
+                  {exp.status === 'ARCHIVED' ? (
+                    <Button
+                      variant="secondary"
+                      className="w-full"
+                      onClick={() => run(() => restoreExperience(id), 'Idea restored')}
+                      disabled={busy}
+                      leftIcon={<RotateCcw size={15} />}
+                    >
+                      Restore
+                    </Button>
+                  ) : (
+                    <Button
+                      variant="secondary"
+                      className="w-full"
+                      onClick={() => run(() => archiveExperience(id), 'Idea archived')}
+                      disabled={busy}
+                      leftIcon={<Archive size={15} />}
+                    >
+                      Archive
+                    </Button>
+                  )}
+                  <Button
+                    variant="ghost"
+                    className="w-full"
+                    onClick={() => navigate(`/fantasy/invitations`)}
+                    leftIcon={<Mail size={15} />}
+                  >
+                    View invitations
+                  </Button>
+                </>
+              )}
+            </div>
+
+            <div className="mt-4 rounded-[22px] border border-line bg-white/75 p-3 text-xs text-slate-500 backdrop-blur-md">
               <p className="flex items-center gap-1 font-semibold text-heading">
                 <AlertTriangle size={13} aria-hidden="true" /> Good to know
               </p>
-              <p className="mt-1">{VISIBILITY_HELP[exp.visibility]}</p>
-              <p className="mt-1">
+              <p className="px-cine-copy mt-1">{VISIBILITY_HELP[exp.visibility]}</p>
+              <p className="px-cine-copy mt-1">
                 Budgets are planning estimates only. Gifts, payments or interest never imply consent.
               </p>
             </div>
-          </div>
-        </aside>
-      </div>
+          </aside>
+        </div>
+      </section>
 
-      {/* Report modal */}
       {reportOpen && (
         <Modal title="Report this idea" onClose={() => setReportOpen(false)}>
           <label className="block text-sm font-medium text-heading">
@@ -390,7 +393,6 @@ export default function FantasyDetail() {
         </Modal>
       )}
 
-      {/* Invite modal */}
       {inviteOpen && (
         <Modal title="Invite a connection" onClose={() => setInviteOpen(false)}>
           {invitees.length === 0 ? (
@@ -439,21 +441,21 @@ export default function FantasyDetail() {
 
 function Meta({ label, value }) {
   return (
-    <div>
+    <div className="px-cine-card !rounded-2xl !bg-white/70 p-4 backdrop-blur-md">
       <dt className="text-xs font-semibold uppercase tracking-wide text-slate-500">{label}</dt>
-      <dd className="text-sm text-heading">{value}</dd>
+      <dd className="mt-1 text-sm text-heading">{value}</dd>
     </div>
   )
 }
 
 function Banner({ tone, title, children }) {
   const tones = {
-    warning: 'bg-amber-50 text-amber-800 ring-amber-200',
-    danger: 'bg-red-50 text-red-700 ring-red-200',
-    neutral: 'bg-slate-50 text-slate-700 ring-slate-200',
+    warning: 'border-amber-200 bg-amber-50 text-amber-800',
+    danger: 'border-red-200 bg-red-50 text-red-700',
+    neutral: 'border-line bg-white/75 text-slate-700',
   }
   return (
-    <div className={`mt-3 rounded-portal-card px-4 py-3 text-sm ring-1 ring-inset ${tones[tone] || tones.neutral}`}>
+    <div className={`px-cine-card mt-4 !rounded-[22px] border px-4 py-3 text-sm backdrop-blur-md ${tones[tone] || tones.neutral}`}>
       <p className="font-bold">{title}</p>
       <p className="mt-0.5 opacity-90">{children}</p>
     </div>
@@ -468,8 +470,8 @@ function Modal({ title, onClose, children }) {
       aria-modal="true"
       aria-label={title}
     >
-      <div className="w-full max-w-md rounded-portal-card bg-white p-5 shadow-xl dark:bg-portal-surface-dark">
-        <h2 className="mb-3 text-lg font-bold text-heading">{title}</h2>
+      <div className="px-cine-card w-full max-w-md p-5">
+        <h2 className="mb-3 px-cine-title !text-xl">{title}</h2>
         {children}
       </div>
       <button

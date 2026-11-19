@@ -1,5 +1,20 @@
 import { MapPin, ArrowRight, Users } from 'lucide-react'
-import { autoImageFor, momentImage } from '../../utils/autoImage'
+
+const TRAVEL_IMAGES = [
+  '/assets/images/1469854523086-cc02fe5d8800.jpg',
+  '/assets/images/1488646953014-85cb44e25828.jpg',
+  '/assets/images/1500534314209-a25ddb2bd429.jpg',
+  '/assets/images/1533130061792-64b345e4a833.jpg',
+  '/assets/images/1529156069898-49953e39b3ac.jpg',
+  '/assets/images/1519677100203-a0e668c92439.jpg',
+]
+
+function travelImageFor(id, title) {
+  const key = `${title || ''}-${id || ''}`
+  let hash = 0
+  for (let i = 0; i < key.length; i += 1) hash = (hash * 31 + key.charCodeAt(i)) >>> 0
+  return TRAVEL_IMAGES[hash % TRAVEL_IMAGES.length]
+}
 
 /**
  * One warm, photo-led travel card used across the Passport sections
@@ -16,35 +31,39 @@ export default function TravelCard({
   price,
   priceSuffix,
   was,
+  image,
+  cover,
   actionLabel = 'See more',
   onAction,
   testId = 'travel-card',
   actionTestId,
 }) {
+  const fallbackImage = travelImageFor(id, title)
+  const cardImage = cover || image || fallbackImage
+
   return (
     <div
       data-testid={testId}
-      className="group flex h-full flex-col overflow-hidden rounded-3xl bg-white shadow-md ring-1 ring-slate-100 transition hover:-translate-y-1 hover:shadow-xl"
+      className="px-cine-card group flex h-full flex-col"
     >
-      <div data-card-media className="relative aspect-[16/10] w-full overflow-hidden bg-slate-100">
+      <div data-card-media className="px-cine-media">
         <img
-          src={momentImage({ id, content: title })}
+          src={cardImage}
           alt={title}
           loading="lazy"
-          className="absolute inset-0 h-full w-full object-cover transition duration-700 group-hover:scale-110"
+          className="absolute inset-0"
           onError={(ev) => {
-            const fallback = autoImageFor({ id, category: 'TRAVEL', title })
-            if (ev.currentTarget.src !== fallback) ev.currentTarget.src = fallback
+            if (ev.currentTarget.getAttribute('src') !== fallbackImage) ev.currentTarget.src = fallbackImage
           }}
         />
         <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-slate-900/25 via-transparent to-transparent" aria-hidden="true" />
         {badge && (
-          <span className="absolute left-3 top-3 inline-flex items-center gap-1.5 rounded-full bg-white/95 px-3 py-1 text-[11px] font-bold text-slate-900 shadow-sm ring-1 ring-slate-100 backdrop-blur">
+          <span className="px-cine-badge absolute left-3 top-3 shadow-sm backdrop-blur">
             {badge}
           </span>
         )}
         {price != null && (
-          <span className="absolute right-3 top-3 rounded-full bg-white/95 px-3 py-1 text-xs font-bold text-slate-900 shadow-sm ring-1 ring-slate-100 backdrop-blur">
+          <span className="px-cine-badge absolute right-3 top-3 shadow-sm backdrop-blur">
             {price > 0 ? `₣${Number(price).toLocaleString('en-US')}${priceSuffix ? ` ${priceSuffix}` : ''}` : 'Free'}
           </span>
         )}
@@ -52,15 +71,15 @@ export default function TravelCard({
 
       <div className="flex flex-1 flex-col p-5">
         {subtitle && (
-          <span className="inline-flex w-fit items-center gap-1 rounded-full bg-red-50 px-2.5 py-0.5 text-[11px] font-semibold text-[#E11D2E] ring-1 ring-red-100">
-            <MapPin className="h-3 w-3" /> {subtitle}
+          <span className="px-cine-badge inline-flex items-center gap-1">
+            <MapPin className="h-3 w-3" aria-hidden="true" /> {subtitle}
           </span>
         )}
         <h3 className="mt-2 line-clamp-2 min-h-[2.75rem] text-base font-extrabold leading-snug text-slate-900">{title}</h3>
         {blurb && <p className="mt-1 flex-1 text-sm text-slate-600 line-clamp-2">{blurb}</p>}
         {meta && (
           <p className="mt-3 flex items-center gap-1.5 text-xs text-slate-500">
-            <Users className="h-3.5 w-3.5 text-slate-400" /> {meta}
+            <Users className="h-3.5 w-3.5 text-slate-400" aria-hidden="true" /> {meta}
           </p>
         )}
         {was != null && (
@@ -73,7 +92,7 @@ export default function TravelCard({
             type="button"
             onClick={onAction}
             data-testid={actionTestId}
-            className="mt-4 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#E11D2E] py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-[#B71C2C]"
+            className="mt-4 inline-flex w-full items-center justify-center gap-2 rounded-full bg-gradient-to-r from-[#E0123F] to-[#B8002F] py-2.5 text-sm font-semibold text-white shadow-sm transition hover:from-[#D61C38] hover:to-[#9E0027] active:scale-95"
           >
             {actionLabel} <ArrowRight className="h-4 w-4" />
           </button>

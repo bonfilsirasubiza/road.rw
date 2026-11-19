@@ -113,3 +113,148 @@ export function setAdultOptIn(optIn) {
 export function getAdultOptInStatus() {
   return api.get('/fantasy/adult-optin').then((r) => r.data)
 }
+
+// ---------------------------------------------------------------------------
+// Fantasy Centre expansion: dashboard, profile, journal, collections, planner,
+// matches, assistant and safety. All calls are user-scoped by the backend.
+// ---------------------------------------------------------------------------
+
+export function getFantasyDashboard() {
+  return api.get('/fantasy/dashboard').then((r) => r.data)
+}
+
+export function getFantasyProfile() {
+  return api.get('/fantasy/profile').then((r) => r.data)
+}
+
+export function saveFantasyProfile(payload) {
+  return api.put('/fantasy/profile', payload).then((r) => r.data)
+}
+
+export function pauseFantasyProfile() {
+  return api.post('/fantasy/profile/pause').then((r) => r.data)
+}
+
+export function resumeFantasyProfile() {
+  return api.post('/fantasy/profile/resume').then((r) => r.data)
+}
+
+export function previewFantasyProfile() {
+  return api.get('/fantasy/profile/preview').then((r) => r.data)
+}
+
+export function listJournal() {
+  return api.get('/fantasy/journal').then((r) => r.data)
+}
+
+export function createJournalEntry(payload) {
+  return api.post('/fantasy/journal', payload).then((r) => r.data)
+}
+
+export function updateJournalEntry(id, payload) {
+  return api.put(`/fantasy/journal/${id}`, payload).then((r) => r.data)
+}
+
+export function deleteJournalEntry(id) {
+  return api.delete(`/fantasy/journal/${id}`).then((r) => r.data)
+}
+
+export function listCollections() {
+  return api.get('/fantasy/collections').then((r) => r.data)
+}
+
+export function getCollection(id) {
+  return api.get(`/fantasy/collections/${id}`).then((r) => r.data)
+}
+
+export function createCollection(payload) {
+  return api.post('/fantasy/collections', payload).then((r) => r.data)
+}
+
+export function updateCollection(id, payload) {
+  return api.put(`/fantasy/collections/${id}`, payload).then((r) => r.data)
+}
+
+export function deleteCollection(id) {
+  return api.delete(`/fantasy/collections/${id}`).then((r) => r.data)
+}
+
+export function addCollectionItem(collectionId, experienceId) {
+  return api.post(`/fantasy/collections/${collectionId}/items/${experienceId}`).then((r) => r.data)
+}
+
+export function removeCollectionItem(collectionId, experienceId) {
+  return api.delete(`/fantasy/collections/${collectionId}/items/${experienceId}`).then((r) => r.data)
+}
+
+export function listPlans(params = {}) {
+  return api.get('/fantasy/plans', { params }).then((r) => r.data)
+}
+
+export function createPlan(payload) {
+  return api.post('/fantasy/plans', payload).then((r) => r.data)
+}
+
+export function updatePlan(id, payload) {
+  return api.put(`/fantasy/plans/${id}`, payload).then((r) => r.data)
+}
+
+export function deletePlan(id) {
+  return api.delete(`/fantasy/plans/${id}`).then((r) => r.data)
+}
+
+export function consentPlan(id) {
+  return api.post(`/fantasy/plans/${id}/consent`).then((r) => r.data)
+}
+
+export function confirmPlan(id) {
+  return api.post(`/fantasy/plans/${id}/confirm`).then((r) => r.data)
+}
+
+export function completePlan(id) {
+  return api.post(`/fantasy/plans/${id}/complete`).then((r) => r.data)
+}
+
+export function cancelPlan(id) {
+  return api.post(`/fantasy/plans/${id}/cancel`).then((r) => r.data)
+}
+
+export function listMatches() {
+  return api.get('/fantasy/matches').then((r) => r.data)
+}
+
+export function refreshMatches() {
+  return api.post('/fantasy/matches/refresh').then((r) => r.data)
+}
+
+export function saveMatch(id) {
+  return api.post(`/fantasy/matches/${id}/save`).then((r) => r.data)
+}
+
+export function hideMatch(id) {
+  return api.post(`/fantasy/matches/${id}/hide`).then((r) => r.data)
+}
+
+export function removeMatch(id) {
+  return api.delete(`/fantasy/matches/${id}`).then((r) => r.data)
+}
+
+export function blockMatch(id) {
+  return api.post(`/fantasy/matches/${id}/block`).then((r) => r.data)
+}
+
+export function reportMatch(id, reason) {
+  return api.post(`/fantasy/matches/${id}/report`, { reason }).then((r) => r.data)
+}
+
+export function askFantasyAssistant(message) {
+  return api.post('/fantasy/assistant', { message }).then((r) => r.data)
+}
+
+export function getFantasySafety() {
+  return api.get('/fantasy/safety').then((r) => r.data)
+}
+
+export function acknowledgeFantasySafety() {
+  return api.post('/fantasy/safety/acknowledge').then((r) => r.data)
+}

@@ -213,11 +213,7 @@ export default function Navbar() {
                           transition-transform
                           duration-300
                           ease-out
-                          ${
-                            active
-                              ? 'scale-x-100'
-                              : 'scale-x-0 group-hover:scale-x-100'
-                          }
+                          ${active ? 'scale-x-100' : 'scale-x-0'}
                         `}
                       />
                     </Link>

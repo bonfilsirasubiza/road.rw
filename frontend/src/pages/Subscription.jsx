@@ -36,13 +36,6 @@ const ACCENT_TILES = {
   stone: 'bg-stone-100 text-stone-700 ring-stone-300',
 }
 
-const ACCENT_BADGES = {
-  slate: 'bg-slate-100 text-slate-600 ring-slate-300',
-  rose: 'bg-red-50 text-red-700 ring-red-200',
-  amber: 'bg-amber-50 text-amber-700 ring-amber-200',
-  stone: 'bg-stone-100 text-stone-800 ring-stone-300',
-}
-
 const ACCENT_RULES = {
   slate: 'from-slate-300 to-slate-400',
   rose: 'from-red-400 to-rose-500',
@@ -105,9 +98,15 @@ export default function Subscription() {
       api.get('/me/access'),
     ])
       .then(([cur, pl, ax, sv, me]) => {
+        const accessPayload = ax.data || {}
         setCurrent(cur.data?.plan || 'FREE')
         setPlans(pl.data || [])
-        setAccess({ ...ax.data, walletBalance: me.data?.walletBalance ?? ax.data?.walletBalance })
+        setAccess({
+          ...accessPayload,
+          walletBalance: me.data?.walletBalance ?? accessPayload.walletBalance ?? 0,
+          roadStatus: accessPayload.roadStatus || '',
+          boosts: { allowancePerWeek: 0, ...(accessPayload.boosts || {}) },
+        })
         setCatalog({ services: sv.data?.services || [], categories: sv.data?.categories || [] })
       })
       .catch((err) => setError(err.response?.data?.message || 'Failed to load subscription.'))
@@ -153,9 +152,11 @@ export default function Subscription() {
 
   if (loading) {
     return (
-      <div className="flex min-h-[60vh] flex-col items-center justify-center gap-3">
-        <span className="h-8 w-8 rounded-full border-[3px] border-slate-200 border-t-primary rd-spin" />
-        <p className="text-sm text-slate-400">Loading plans...</p>
+      <div className="px-cine-page">
+        <div className="px-cine-empty">
+          <span className="h-8 w-8 rounded-full border-[3px] border-slate-200 border-t-rose-600 rd-spin" />
+          <p>Loading plans...</p>
+        </div>
       </div>
     )
   }
@@ -171,27 +172,11 @@ export default function Subscription() {
   }
 
   return (
-    <div className="relative isolate min-h-full bg-white">
-      <div className="relative">
-      {/* Hero */}
-      <section className="relative overflow-hidden">
-        <Reveal dir="none" tone="soft" className="mx-auto max-w-5xl px-4 pb-2 pt-16 text-center sm:px-6 sm:pt-20 lg:pt-24">
-          <span className="inline-flex items-center gap-2 rounded-full bg-red-50 px-3.5 py-1 text-[11px] font-bold uppercase tracking-wider text-red-700 ring-1 ring-red-200">
-            <Crown className="h-3 w-3" /> Subscription
-          </span>
-          <h1 className="mt-4 text-3xl font-extrabold leading-tight tracking-tight text-slate-900 sm:text-4xl">
-            The door opens with a plan,{' '}
-            <span className="bg-accent-gradient bg-clip-text text-transparent">your status defines the room</span>
-          </h1>
-          <p className="mx-auto mt-3 max-w-lg text-sm leading-relaxed text-slate-500">
-            {current && current !== 'FREE'
-              ? `You are on the ${current} plan.`
-              : 'Road Wallet-covered plans. Free gives you a taste — Plus, Gold and Platinum open premium experiences.'}
-          </p>
-
-          {/* Monthly / yearly toggle */}
-          <div className="mt-6 flex flex-col items-center gap-2">
-            <div className="inline-flex items-center rounded-full bg-slate-100 p-1" role="group" aria-label="Billing period">
+    <div className="px-cine-page">
+      <Reveal dir="none" tone="soft" className="px-cine-section">
+        <div className="px-cine-head">
+          <div className="flex flex-wrap items-center gap-2">
+            <div className="px-cine-tabs" role="group" aria-label="Billing period">
               {[{ key: 'monthly', label: 'Monthly' }, { key: 'yearly', label: 'Yearly' }].map((b) => (
                 <button
                   key={b.key}
@@ -199,9 +184,6 @@ export default function Subscription() {
                   data-testid={`billing-${b.key}`}
                   aria-pressed={billing === b.key}
                   onClick={() => setBilling(b.key)}
-                  className={`rounded-full px-4 py-1.5 text-sm font-semibold transition ${
-                    billing === b.key ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-500 hover:text-slate-700'
-                  }`}
                 >
                   {b.label}
                 </button>
@@ -210,39 +192,23 @@ export default function Subscription() {
             <span className="inline-flex items-center gap-1 text-xs font-semibold text-emerald-700">
               <Gift className="h-3.5 w-3.5" /> {SAVINGS_LABEL} on yearly billing
             </span>
-            {/* Daily‑pass CTA */}
             <button
               type="button"
               onClick={() => setDailyPaywallOpen(true)}
               data-testid="daily-pass-cta"
-className="mt-2 inline-flex items-center gap-2 rounded-full bg-accent-gradient px-4 py-2.5 text-sm font-semibold text-white shadow-primary/25 hover:shadow-primary/40"
+              className="inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-rose-500 to-[#B31222] px-4 py-2.5 text-sm font-semibold text-white"
             >
               <Calendar className="h-4 w-4" /> Daily pass – 1,000 FRW
             </button>
           </div>
 
-          {access && (
-            <RevealGroup className="mt-6 flex flex-wrap items-center justify-center gap-2.5 text-xs font-medium text-slate-500">
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-3.5 py-1.5 font-semibold text-emerald-700 ring-1 ring-emerald-200">
-                <Wallet className="h-3.5 w-3.5" /> Wallet {fmtRwf(access.walletBalance)}
-              </span>
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-white px-3.5 py-1.5 ring-1 ring-slate-200">
-                <ShieldCheck className="h-3.5 w-3.5 text-primary" /> {access.roadStatus} status
-              </span>
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-white px-3.5 py-1.5 ring-1 ring-slate-200">
-                <Gift className="h-3.5 w-3.5 text-primary" /> {access.boosts.allowancePerWeek > 0 ? `${access.boosts.allowancePerWeek} purchased boost/wk` : 'unlimited purchased boosts'}
-              </span>
-            </RevealGroup>
-          )}
-
-          <div className="mt-7 flex flex-col items-center gap-2">
-            <div className="inline-flex items-center rounded-full bg-white p-1 ring-1 ring-slate-200" data-testid="billing-toggle" role="tablist" aria-label="Billing period">
+          <div className="flex flex-col items-start gap-2 sm:items-end">
+            <div className="px-cine-tabs" data-testid="billing-toggle" role="tablist" aria-label="Billing period">
               <button
                 type="button"
                 role="tab"
                 aria-selected={billing === 'monthly'}
                 onClick={() => setBilling('monthly')}
-                className={`rounded-full px-4 py-1.5 text-xs font-bold transition ${billing === 'monthly' ? 'bg-[#E11D2E] text-white shadow-sm' : 'text-slate-500 hover:text-slate-800'}`}
               >
                 Monthly
               </button>
@@ -251,7 +217,7 @@ className="mt-2 inline-flex items-center gap-2 rounded-full bg-accent-gradient p
                 role="tab"
                 aria-selected={billing === 'yearly'}
                 onClick={() => setBilling('yearly')}
-                className={`inline-flex items-center gap-1.5 rounded-full px-4 py-1.5 text-xs font-bold transition ${billing === 'yearly' ? 'bg-[#E11D2E] text-white shadow-sm' : 'text-slate-500 hover:text-slate-800'}`}
+                className="inline-flex items-center gap-1.5"
               >
                 Yearly
                 <span className={`rounded-full px-1.5 py-0.5 text-[10px] font-extrabold ${billing === 'yearly' ? 'bg-white/20 text-white' : 'bg-emerald-50 text-emerald-700'}`}>{SAVINGS_LABEL}</span>
@@ -266,12 +232,24 @@ className="mt-2 inline-flex items-center gap-2 rounded-full bg-accent-gradient p
               <Layers className="h-3.5 w-3.5" /> Compare every plan
             </button>
           </div>
-        </Reveal>
-      </section>
+        </div>
 
-      </div>
+        {access && (
+          <RevealGroup className="px-cine-tabs text-xs font-medium text-slate-500">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-3.5 py-1.5 font-semibold text-emerald-700 ring-1 ring-emerald-200">
+              <Wallet className="h-3.5 w-3.5" /> Wallet {fmtRwf(access.walletBalance)}
+            </span>
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-white px-3.5 py-1.5 ring-1 ring-slate-200">
+              <ShieldCheck className="h-3.5 w-3.5 text-primary" /> {access.roadStatus} status
+            </span>
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-white px-3.5 py-1.5 ring-1 ring-slate-200">
+              <Gift className="h-3.5 w-3.5 text-primary" /> {access.boosts?.allowancePerWeek > 0 ? `${access.boosts.allowancePerWeek} purchased boost/wk` : 'unlimited purchased boosts'}
+            </span>
+          </RevealGroup>
+        )}
+      </Reveal>
 
-      <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-10">
+      <div className="px-cine-page">
         {error && (
           <div className="mb-6 flex items-center justify-between rounded-2xl bg-red-50 px-4 py-3 text-sm font-medium text-red-700 ring-1 ring-red-200">
             <span className="flex items-center gap-2"><X className="h-4 w-4" /> {error}</span>
@@ -284,8 +262,7 @@ className="mt-2 inline-flex items-center gap-2 rounded-full bg-accent-gradient p
           </div>
         )}
 
-        {/* Plan cards — two per row, compact by default with a features expander */}
-        <RevealGroup className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4" data-testid="plan-cards">
+        <RevealGroup className="px-cine-grid" data-testid="plan-cards">
           {TIER_ORDER.map((key) => {
             const meta = TIER_META[key]
             const p = plans.find((x) => x.tier === key)
@@ -299,24 +276,23 @@ className="mt-2 inline-flex items-center gap-2 rounded-full bg-accent-gradient p
               <article
                 key={key}
                 data-testid={`plan-${key}`}
-                className={`group relative flex flex-col overflow-hidden rounded-2xl bg-white shadow-sm border transition duration-300 hover:-translate-y-1 hover:shadow-xl ${
-                  meta.highlight
-                    ? 'border-red-500 ring-1 ring-red-500 shadow-xl shadow-red-500/15'
-                    : isCurrent
-                      ? 'border-primary ring-1 ring-primary'
-                      : 'border-slate-200'
-                }`}
+                className="px-cine-card group flex flex-col"
+                style={meta.highlight
+                  ? { borderColor: 'rgba(216, 15, 69, 0.6)' }
+                  : isCurrent
+                    ? { borderColor: 'var(--px-red-line)' }
+                    : undefined}
               >
                 {/* Tier colour rule at the very top of the card */}
                 <span className={`h-1 w-full bg-gradient-to-r ${ACCENT_RULES[meta.accent]} ${meta.highlight ? 'rd-sheen' : ''}`} aria-hidden="true" />
 
                 {meta.highlight && (
-                  <span className="absolute right-4 top-4 rounded-full bg-accent-gradient px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wide text-white shadow">
+                  <span className="px-cine-badge absolute right-4 top-4">
                     Most popular
                   </span>
                 )}
                 {isCurrent && !meta.highlight && (
-                  <span className="absolute right-4 top-4 rounded-full bg-primary px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wide text-white shadow">
+                  <span className="px-cine-badge absolute right-4 top-4">
                     Current
                   </span>
                 )}
@@ -325,11 +301,11 @@ className="mt-2 inline-flex items-center gap-2 rounded-full bg-accent-gradient p
                   <span className={`flex h-12 w-12 items-center justify-center rounded-2xl ring-1 transition duration-300 group-hover:scale-105 ${ACCENT_TILES[meta.accent]}`}>
                     <Icon className="h-6 w-6" />
                   </span>
-                  <h3 className="mt-4 text-lg font-extrabold text-slate-900">{name}</h3>
-                  <p className="mt-1.5 text-xs leading-relaxed text-slate-500">{meta.blurb}</p>
+                  <h3 className="px-cine-title mt-4">{name}</h3>
+                  <p className="px-cine-copy mt-1.5">{meta.blurb}</p>
 
                   <p className="mt-4 flex items-baseline gap-1" data-testid={`plan-price-${key}`}>
-                    <span className="text-3xl font-extrabold tracking-tight text-slate-900">{shownPrice}</span>
+                    <span className="px-cine-title">{shownPrice}</span>
                     {meta.price > 0 && (
                       <span className="text-xs font-medium text-slate-400">RWF / {billing === 'monthly' ? '30 days' : 'year'}</span>
                     )}
@@ -338,7 +314,7 @@ className="mt-2 inline-flex items-center gap-2 rounded-full bg-accent-gradient p
                     <p className="mt-0.5 text-[11px] font-semibold text-emerald-600">{SAVINGS_LABEL} · billed yearly</p>
                   )}
 
-                  <span className={`mt-3 inline-flex w-fit items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-bold ring-1 ${ACCENT_BADGES[meta.accent]}`}>
+                  <span className="px-cine-badge mt-3 w-fit">
                     {services.length} services included
                   </span>
 
@@ -377,12 +353,10 @@ className="mt-2 inline-flex items-center gap-2 rounded-full bg-accent-gradient p
                     onClick={() => requestPlan(key)}
                     disabled={isCurrent}
                     data-testid={`plan-choose-${key}`}
-                    className={`mt-6 inline-flex items-center justify-center gap-2 rounded-xl py-2.5 text-sm font-semibold transition disabled:opacity-60 ${
+                    className={`mt-6 inline-flex items-center justify-center gap-2 rounded-xl py-2.5 text-sm font-semibold disabled:opacity-60 ${
                       isCurrent
                         ? 'bg-slate-100 text-slate-500 ring-1 ring-slate-200'
-                        : meta.highlight
-                          ? 'rd-sheen bg-accent-gradient text-white shadow-lg shadow-primary/25 hover:shadow-primary/40'
-                          : 'bg-portal-accent text-white shadow-lg shadow-portal-glow hover:shadow-portal-glow-lg'
+                        : 'bg-gradient-to-r from-rose-500 to-[#B31222] text-white'
                     }`}
                   >
                     {isCurrent
@@ -400,16 +374,17 @@ className="mt-2 inline-flex items-center gap-2 rounded-full bg-accent-gradient p
           })}
         </RevealGroup>
 
-        {/* Access formula matrix */}
-        <Reveal dir="up" className="mt-14">
-          <div className="overflow-hidden rounded-2xl bg-white shadow-sm border border-slate-200">
-          <div className="border-b border-slate-100 px-6 py-5">
-            <h2 className="text-lg font-extrabold text-slate-900">Your current access</h2>
-            <p className="mt-1 text-sm text-slate-500">
-              Plan + status decide how far you go. Status is earned with Road Points on your profile.
-            </p>
+        <Reveal dir="up">
+          <div className="px-cine-card overflow-hidden">
+          <div className="px-cine-head border-b border-slate-100 px-6 py-5">
+            <div>
+              <h2 className="px-cine-title">Your current access</h2>
+              <p className="px-cine-copy">
+                Plan + status decide how far you go. Status is earned with Road Points on your profile.
+              </p>
+            </div>
           </div>
-          <div className="grid gap-x-8 gap-y-1 p-6 sm:grid-cols-2">
+          <div className="px-cine-grid px-cine-grid--tight p-6">
             {ACCESS_FEATURES.map((f) => {
               const v = featureValue(f.key)
               const on = f.key === 'dailyLikeLimit' ? (access?.features?.dailyLikeLimit || 0) > 0 : v === true || (typeof v === 'number' && v > -1)
@@ -429,17 +404,18 @@ className="mt-2 inline-flex items-center gap-2 rounded-full bg-accent-gradient p
         </div>
         </Reveal>
 
-        {/* Full service comparison */}
         {catalog.services.length > 0 && (
-          <Reveal dir="up" className="mt-14">
-        <div className="overflow-hidden rounded-2xl bg-white shadow-sm border border-slate-200">
-            <div className="border-b border-slate-100 px-6 py-5">
-              <h2 className="text-lg font-extrabold text-slate-900">Every service, every plan</h2>
-              <p className="mt-1 text-sm text-slate-500">
-                The complete ROAD.rw service catalogue — {catalog.services.length} services across {catalog.categories.length} categories.
-              </p>
+          <Reveal dir="up">
+        <div className="px-cine-card overflow-hidden">
+            <div className="px-cine-head border-b border-slate-100 px-6 py-5">
+              <div>
+                <h2 className="px-cine-title">Every service, every plan</h2>
+                <p className="px-cine-copy">
+                  The complete ROAD.rw service catalogue — {catalog.services.length} services across {catalog.categories.length} categories.
+                </p>
+              </div>
             </div>
-            <div className="overflow-x-auto">
+            <div className="px-cine-table-wrap m-3">
               <table className="w-full min-w-[720px] text-sm">
                 <thead>
                   <tr className="bg-slate-50 text-slate-500">
@@ -486,7 +462,7 @@ className="mt-2 inline-flex items-center gap-2 rounded-full bg-accent-gradient p
               type="button"
               onClick={() => setDailyPaywallOpen(true)}
               data-testid="daily-pass-cta"
-              className="mt-2 inline-flex items-center gap-2 rounded-full bg-accent-gradient px-4 py-2.5 text-sm font-semibold text-white shadow-primary/25 hover:shadow-primary/40"
+              className="m-3 inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-rose-500 to-[#B31222] px-4 py-2.5 text-sm font-semibold text-white"
             >
               <Calendar className="h-4 w-4" /> Daily pass – 1,000 FRW
             </button>
@@ -494,15 +470,15 @@ className="mt-2 inline-flex items-center gap-2 rounded-full bg-accent-gradient p
           </Reveal>
         )}
 
-        <Reveal dir="up" tone="soft" className="mt-10">
-          <p className="flex items-start gap-2.5 rounded-2xl bg-red-50/60 px-5 py-4 text-xs leading-relaxed text-slate-600 ring-1 ring-red-100">
-            <Info className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
-            <span>
+        <Reveal dir="up" tone="soft">
+          <div className="px-cine-card px-cine-card--pad flex items-start gap-2.5">
+            <Info className="mt-0.5 h-4 w-4 shrink-0 text-rose-600" aria-hidden="true" />
+            <p className="px-cine-copy">
               Plans renew every 30 days from your Road Wallet and are covered by your balance at the time of
               renewal. Road Status is earned separately with Road Points, so a plan raises your ceiling while
               status raises your standing.
-            </span>
-          </p>
+            </p>
+          </div>
         </Reveal>
       </div>
 

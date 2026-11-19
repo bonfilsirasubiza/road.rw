@@ -1,13 +1,13 @@
 import { useState, useEffect, useCallback } from 'react'
 import { useNavigate } from 'react-router-dom'
 import api from '../api/client'
-import { useDark } from '../components/landing/SectionShell'
 import { notificationTarget } from '../utils/notificationTarget'
 import {
   Bell, Check, CheckCheck, Inbox, Heart, UserRound, ShieldAlert, Link2,
   MessageCircle, CalendarDays, Star, Plane, Wallet, ArrowUpRight,
   ShieldCheck, Sparkles, Trash2, Loader2
 } from 'lucide-react'
+import { PremiumPageHero, PremiumVisualCollage } from '../components/portal-premium/PremiumUI'
 
 function iconFor(n) {
   const t = String(n?.type || '').toUpperCase()
@@ -42,7 +42,6 @@ const MOCK_NOTIFICATIONS = [
 ]
 
 export default function Notifications() {
-  const d = useDark()
   const navigate = useNavigate()
   const [items, setItems] = useState([])
   const [loading, setLoading] = useState(true)
@@ -123,109 +122,134 @@ export default function Notifications() {
   ]
 
   return (
-    <div className="min-h-screen bg-slate-50 py-8 px-4">
-      <div className="mx-auto max-w-3xl">
-        <div className="bg-white rounded-2xl border border-slate-200/80 shadow-md p-6 sm:p-8 mb-6">
-          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-            <div>
-              <h1 className="text-2xl font-extrabold text-slate-900">Notifications</h1>
-              <p className="mt-1 text-sm text-slate-600">Stay up to date with requests, matches and activity</p>
+    <div className="px-cine-page">
+      <PremiumPageHero
+        eyebrow="Activity"
+        title={<>Everything that <em>matters</em>.</>}
+        description="Stay close to the moments happening around you — requests, matches and the little updates that bring people together."
+        visual={<PremiumVisualCollage images={['/assets/images/1522673607200-164d1b6ce486.jpg', '/assets/images/1516589178581-6cd7833ae3b2.jpg', '/assets/images/1519677100203-a0e668c92439.jpg']} />}
+        chips={[
+          { label: `${unread} unread`, icon: <Bell size={13} />, accent: true },
+          { label: `${items.length} total`, icon: <Sparkles size={13} /> },
+        ]}
+        actions={[
+          {
+            label: markingAll ? 'Updating…' : 'Mark all read',
+            onClick: markAllRead,
+          },
+        ]}
+      />
+
+      <div className="px-cine-split">
+        <section className="px-cine-section">
+          <div className="px-cine-card px-cine-card--pad" data-px-reveal>
+            <div className="px-cine-head">
+              <div>
+                <h2 className="px-cine-title">Inbox</h2>
+                <p className="px-cine-copy">Filter and review the activity that needs your attention.</p>
+              </div>
+              <span className="px-cine-badge"><Bell size={12} aria-hidden="true" /> Live</span>
             </div>
-            <button
-              onClick={markAllRead}
-              disabled={unread === 0 || markingAll}
-              className="inline-flex items-center gap-2 rounded-xl bg-white px-4 py-2 text-sm font-semibold text-slate-700 ring-1 ring-slate-200 transition hover:bg-slate-50 disabled:opacity-40"
-            >
-              {markingAll ? <Loader2 className="h-4 w-4 animate-spin" /> : <CheckCheck className="h-4 w-4 text-primary" />}
-              Mark all read
-            </button>
+            <div className="px-cine-tabs" role="tablist" aria-label="Notification filters">
+              {filters.map((f) => (
+                <button
+                  key={f.key}
+                  type="button"
+                  onClick={() => setFilter(f.key)}
+                  aria-pressed={filter === f.key}
+                  className="focus:outline-none focus-visible:ring-2 focus-visible:ring-portal-accent"
+                >
+                  {f.label}
+                </button>
+              ))}
+            </div>
           </div>
 
-          <div className="mt-6 flex flex-wrap gap-2">
-            {filters.map((f) => (
+          {loading ? (
+            <div className="px-cine-card px-cine-card--pad px-cine-empty" data-px-reveal role="status">
+              <Loader2 className="h-8 w-8 animate-spin text-primary" />
+              <h3>Loading notifications</h3>
+              <p>Bringing your latest activity into view.</p>
+            </div>
+          ) : error && filtered.length === 0 ? (
+            <div className="px-cine-card px-cine-card--pad px-cine-empty" data-px-reveal>
+              <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-rose-50">
+                <ShieldAlert className="h-8 w-8 text-rose-600" />
+              </div>
+              <h3>Couldn't load notifications</h3>
+              <p>{error}</p>
               <button
-                key={f.key}
-                onClick={() => setFilter(f.key)}
-                className={`px-4 py-2 rounded-full text-sm font-semibold transition ${
-                  filter === f.key
-                    ? 'bg-rose-600 text-white'
-                    : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
-                }`}
+                type="button"
+                onClick={() => { setLoading(true); load() }}
+                className="px-btn px-btn--red"
               >
-                {f.label}
+                Try again
               </button>
-            ))}
-          </div>
-        </div>
-        {loading ? (
-          <div className="flex min-h-[40vh] flex-col items-center justify-center gap-3 bg-white rounded-2xl border border-slate-200/80 shadow-md p-8">
-            <Loader2 className="h-8 w-8 animate-spin text-primary" />
-            <p className="text-sm text-slate-400">Loading notifications...</p>
-          </div>
-        ) : error && filtered.length === 0 ? (
-          <div className="flex min-h-[40vh] flex-col items-center justify-center gap-3 bg-white rounded-2xl border border-slate-200/80 shadow-md p-8 text-center">
-            <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-rose-50">
-              <ShieldAlert className="h-8 w-8 text-rose-600" />
             </div>
-            <h3 className="text-lg font-bold text-slate-900">Couldn't load notifications</h3>
-            <p className="max-w-md text-sm text-slate-500">{error}</p>
-            <button
-              onClick={() => { setLoading(true); load() }}
-              className="rounded-xl bg-primary px-5 py-2 text-sm font-semibold text-white hover:bg-primary/90"
-            >
-              Try again
-            </button>
-          </div>
-        ) : filtered.length === 0 ? (
-          <div className="bg-white rounded-2xl border border-slate-200/80 shadow-md p-8 text-center">
-            <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-slate-100">
+          ) : filtered.length === 0 ? (
+            <div className="px-cine-card px-cine-card--pad px-cine-empty" data-px-reveal>
               <Inbox className="h-8 w-8 text-slate-400" />
+              <h3>You're all caught up!</h3>
+              <p>No notifications in this category.</p>
             </div>
-            <h3 className="mt-4 text-lg font-bold text-slate-900">You're all caught up!</h3>
-            <p className="mt-2 text-sm text-slate-500">No notifications in this category.</p>
-          </div>
-        ) : (
-          <div className="space-y-3">
-            {filtered.map((n) => {
-              const Icon = iconFor(n)
-              const iconStyle = iconStyleFor(n)
-              return (
-                <div
-                  key={n.id}
-                  className={`group relative flex items-start gap-4 rounded-xl p-4 transition-all ${
-                    n.read
-                      ? 'bg-white border border-slate-200/70 hover:border-slate-300'
-                      : 'bg-rose-50/30 border border-rose-200/50 hover:border-rose-300'
-                  }`}
-                >
-                  <button onClick={() => open(n)} className="flex flex-1 items-start gap-4 text-left">
-                    <span className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-full p-2.5 ${iconStyle}`}>
-                      <Icon className="h-5 w-5" />
-                    </span>
-                    <div className="min-w-0 flex-1">
-                      <div className="flex items-center justify-between gap-2">
-                        <p className={`text-sm font-semibold ${n.read ? 'text-slate-700' : 'text-slate-900'}`}>{n.title}</p>
-                        <span className="shrink-0 text-xs text-slate-400">{fmt(n.createdAt)}</span>
+          ) : (
+            <div className="px-cine-list">
+              {filtered.map((n) => {
+                const Icon = iconFor(n)
+                const iconStyle = iconStyleFor(n)
+                return (
+                  <div
+                    key={n.id}
+                    className={`px-cine-card px-cine-list-item group relative items-start ${n.read ? '' : 'ring-1 ring-[var(--px-red-line)]'}`}
+                    data-px-reveal
+                  >
+                    <button type="button" onClick={() => open(n)} className="flex flex-1 items-start gap-4 text-left">
+                      <span className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-full p-2.5 ${iconStyle}`}>
+                        <Icon className="h-5 w-5" />
+                      </span>
+                      <div className="min-w-0 flex-1">
+                        <div className="flex items-center justify-between gap-2">
+                          <p className={`text-sm font-semibold ${n.read ? 'text-slate-700' : 'text-slate-900'}`}>{n.title}</p>
+                          <span className="shrink-0 text-xs text-slate-400">{fmt(n.createdAt)}</span>
+                        </div>
+                        <p className="mt-1 text-sm text-slate-600">{n.message}</p>
                       </div>
-                      <p className="mt-1 text-sm text-slate-600">{n.message}</p>
-                    </div>
-                  </button>
-                  <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition">
-                    {!n.read && (
-                      <button onClick={(e) => { e.stopPropagation(); markRead(n.id) }} className="p-1.5 rounded-lg hover:bg-slate-100" title="Mark as read">
-                        <Check className="h-4 w-4 text-slate-400" />
-                      </button>
-                    )}
-                    <button onClick={(e) => { e.stopPropagation(); deleteNotification(n.id) }} className="p-1.5 rounded-lg hover:bg-rose-50" title="Delete">
-                      <Trash2 className="h-4 w-4 text-slate-400 hover:text-rose-600" />
                     </button>
+                    <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition">
+                      {!n.read && (
+                        <button type="button" onClick={(e) => { e.stopPropagation(); markRead(n.id) }} className="p-1.5 rounded-lg hover:bg-slate-100" title="Mark as read">
+                          <Check className="h-4 w-4 text-slate-400" />
+                        </button>
+                      )}
+                      <button type="button" onClick={(e) => { e.stopPropagation(); deleteNotification(n.id) }} className="p-1.5 rounded-lg hover:bg-rose-50" title="Delete">
+                        <Trash2 className="h-4 w-4 text-slate-400 hover:text-rose-600" />
+                      </button>
+                    </div>
+                    {!n.read && <span className="absolute left-2 top-1/2 -translate-y-1/2 h-2 w-2 rounded-full bg-rose-600" aria-hidden="true" />}
                   </div>
-                  {!n.read && <span className="absolute left-2 top-1/2 -translate-y-1/2 h-2 w-2 rounded-full bg-rose-600" />}
-                </div>
-              )
-            })}
+                )
+              })}
+            </div>
+          )}
+        </section>
+
+        <aside className="px-cine-section">
+          <div className="px-cine-card px-cine-card--pad" data-px-reveal>
+            <span className="px-cine-badge"><Sparkles size={12} aria-hidden="true" /> At a glance</span>
+            <div className="px-cine-stat-strip" style={{ marginTop: 14 }}>
+              <div className="px-cine-stat"><strong>{unread}</strong><span>Unread</span></div>
+              <div className="px-cine-stat"><strong>{items.length}</strong><span>Total</span></div>
+            </div>
           </div>
-        )}
+          <div className="px-cine-card px-cine-card--pad" data-px-reveal>
+            <h3 className="px-cine-title" style={{ fontSize: 20 }}>Stay in control</h3>
+            <p className="px-cine-copy">Open a notification to jump to the right place, or clear items you no longer need. Marking all as read keeps your inbox calm.</p>
+            <div className="px-cine-list" style={{ marginTop: 14 }}>
+              <div className="px-cine-list-item"><ArrowUpRight size={16} className="text-portal-accent" aria-hidden="true" /><span className="text-sm text-slate-700">Tap any item to open its destination.</span></div>
+              <div className="px-cine-list-item"><Check size={16} className="text-portal-accent" aria-hidden="true" /><span className="text-sm text-slate-700">Unread markers update instantly.</span></div>
+            </div>
+          </div>
+        </aside>
       </div>
     </div>
   )

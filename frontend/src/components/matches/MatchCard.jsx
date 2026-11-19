@@ -5,8 +5,17 @@ import { fill, matchesCopy } from '../../content/matchesCopy'
 import { CONNECT } from '../../utils/connectState'
 import SmartImage from '../ui/SmartImage'
 
+const BODY_FONT = '"Plus Jakarta Sans", "DM Sans", ui-sans-serif, system-ui, sans-serif'
+
 const R = 24
 const CIRC = 2 * Math.PI * R
+
+function stableAvatar(id) {
+  const value = String(id ?? '')
+  let hash = 0
+  for (let i = 0; i < value.length; i += 1) hash = (hash * 31 + value.charCodeAt(i)) >>> 0
+  return `https://i.pravatar.cc/240?img=${(hash % 70) + 1}`
+}
 
 function CompatibilityRing({ value }) {
   const pct = Math.max(0, Math.min(100, Number(value || 0)))
@@ -17,13 +26,14 @@ function CompatibilityRing({ value }) {
       className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-white/95 shadow-md ring-1 ring-black/5"
     >
       <svg viewBox="0 0 56 56" className="h-14 w-14 -rotate-90" aria-hidden="true">
-        <circle cx="28" cy="28" r={R} fill="none" stroke="#F1F1F1" strokeWidth="5" />
+        <circle cx="28" cy="28" r={R} fill="none" stroke="var(--px-line)" strokeWidth="5" />
         <circle
           cx="28"
           cy="28"
           r={R}
           fill="none"
-          stroke="#E11D2E"
+            stroke="var(--px-red)"
+
           strokeWidth="5"
           strokeLinecap="round"
           strokeDasharray={CIRC}
@@ -49,7 +59,7 @@ export default function MatchCard({ match, liked = false, connectState = CONNECT
   const [commentOpen, setCommentOpen] = useState(false)
   const [commentDraft, setCommentDraft] = useState('')
   const [commentCount, setCommentCount] = useState(match.commentCount || 0)
-  const photo = resolveMediaUrl(match.photoUrl)
+  const photo = match.photoUrl ? resolveMediaUrl(match.photoUrl) : stableAvatar(match.id)
   const location = [match.city, match.country].filter(Boolean).join(', ')
   const shared = match.sharedInterests.length > 0
     ? fill(copy.shared, { list: match.sharedInterests.slice(0, 3).join(', ') })
@@ -75,9 +85,11 @@ export default function MatchCard({ match, liked = false, connectState = CONNECT
   return (
     <article
       data-testid="match-card"
-      className="group flex flex-col overflow-hidden rounded-3xl bg-[#FFFFFF] shadow-portal-sm ring-1 ring-black/5 transition hover:shadow-portal-md"
+      data-px-reveal
+      className="px-cine-card group flex flex-col overflow-hidden"
+      style={{ fontFamily: BODY_FONT }}
     >
-      <div className="relative h-56 w-full overflow-hidden bg-slate-100">
+      <div className="px-cine-media relative h-56 w-full">
         <SmartImage
           src={photo}
           kind="person"
@@ -91,7 +103,7 @@ export default function MatchCard({ match, liked = false, connectState = CONNECT
 
         <div className="absolute inset-x-0 top-0 flex items-start justify-between gap-2 p-3">
           <span
-            className={`inline-flex items-center gap-1 rounded-full bg-white/95 px-2.5 py-1 text-[11px] font-bold shadow-sm ring-1 ring-black/5 ${
+            className={`px-cine-badge inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-bold shadow-sm ${
               match.isOnline ? 'text-[#B71C2C]' : 'text-slate-600'
             }`}
           >
@@ -145,7 +157,7 @@ export default function MatchCard({ match, liked = false, connectState = CONNECT
         {match.interests.length > 0 && (
           <div className="mt-2 flex flex-wrap gap-1.5">
             {match.interests.slice(0, 3).map((tag) => (
-              <span key={tag} className="rounded-full bg-[#FDECEE] px-2.5 py-0.5 text-[11px] font-semibold text-[#B71C2C]">
+              <span key={tag} className="px-cine-badge rounded-full px-2.5 py-0.5 text-[11px] font-semibold text-[#B71C2C]">
                 {tag}
               </span>
             ))}

@@ -49,8 +49,8 @@ export default function PersonalInfoStep({ data, update, goBack, goNext }) {
         </div>
       )}
 
-      <div className="rd-step__content">
-        <div className="rd-stagger lg-grid">
+      <div className="rd-step__content aj-section">
+        <div className="rd-stagger lg-grid aj-option-grid">
           <div>
             <label className="lg-label" htmlFor="setup-gender">Gender</label>
             <div className={`lg-field ${errors.gender ? 'invalid' : ''}`}>

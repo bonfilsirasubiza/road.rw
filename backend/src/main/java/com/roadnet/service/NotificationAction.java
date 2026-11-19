@@ -27,6 +27,9 @@ public final class NotificationAction {
     public static final String ROAD_MANAGER = "/road-manager";
     public static final String FANTASY_INVITATIONS = "/fantasy/invitations";
     public static final String FANTASY_MINE = "/fantasy/mine";
+    public static final String FANTASY_MATCHES = "/fantasy/matches";
+    public static final String FANTASY_PLANS = "/fantasy/planner";
+    public static final String FANTASY_SAFETY = "/fantasy/safety";
 
     private NotificationAction() {
     }

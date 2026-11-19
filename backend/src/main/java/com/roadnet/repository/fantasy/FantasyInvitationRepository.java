@@ -23,6 +23,8 @@ public interface FantasyInvitationRepository extends JpaRepository<FantasyInvita
 
     List<FantasyInvitation> findByExperienceId(Long experienceId);
 
+    long countByInviteeIdAndStatus(Long inviteeId, FantasyInvitation.FantasyInvitationStatus status);
+
     /** Daily invitation rate limit: how many invitations this user has sent since a cutoff. */
     long countByInviterIdAndCreatedAtAfter(Long inviterId, LocalDateTime since);
 

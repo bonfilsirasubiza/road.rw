@@ -1,113 +1,39 @@
-import { useEffect, useState } from 'react'
+import { useState, useEffect } from "react";
 
-/**
- * Skeleton loading placeholder with shimmer.
- *
- * Renders a gray placeholder that shimmers (animated background position)
- * until the real content arrives, then cross-fades out via opacity.
- *
- * Use in place of content that hasn't loaded yet so the page never reads
- * empty. When `loaded` flips true the skeleton fades out over 200ms so the
- * real content can cross-fade in.
- *
- * @param {boolean}   [loaded]   true when real content is ready to show
- * @param {boolean}   [circle]   circular skeleton (avatars) vs rounded rect
- * @param {number}    [width]    explicit width in px or CSS string
- * @param {number}    [height]   explicit height in px or CSS string
- * @param {number}    [rows]     number of text-line skeletons (for blocks)
- * @param {string}    [className] extra classes
- */
-export default function Skeleton({
-  loaded = false,
-  circle = false,
-  width,
-  height,
-  rows = 1,
-  className = '',
-}) {
-  const [mounted, setMounted] = useState(false)
+const Skeleton = ({ type = "card", className, timeout = 1500 }) => {
+  const [loaded, setLoaded] = useState(false);
 
   useEffect(() => {
-    setMounted(true)
-  }, [])
+    const timer = setTimeout(() => setLoaded(true), timeout);
+    return () => clearTimeout(timer);
+  }, []);
 
-  // Cross-fade out once content is ready.
-  const opacity = loaded ? 0 : 1
-  const visibility = loaded || !mounted ? 'hidden' : 'visible'
+  const base = "rounded-portal-card bg-portal-surface shadow-portal-sm";
 
-  const base = `relative overflow-hidden rounded-full bg-[#E5E7EB] dark:bg-[#1F2937]`
-  const circleCls = 'aspect-square'
-  const rectCls = 'h-4'
-
-  const shimmer = `
-    @keyframes skeleton-shimmer {
-      0% { background-position: -200% 0; }
-      100% { background-position: 200% 0; }
-    }
-  `
-
-  return (
-    <>
-      {typeof document !== 'undefined' && (
-        <style
-          dangerouslySetInnerHTML={{ __html: shimmer }}
-          nonce={typeof process !== 'undefined' ? process.env.NONCE : undefined}
+  if (!loaded) {
+    if (type === "card") {
+      return (
+        <div
+          className={`${base} ${className || ""} skeleton-card`}
+          aria-busy={!loaded}
+          aria-label="Loading"
         />
-      )}
-      <div
-        className={`animate-pulse ${base} ${circle ? circleCls : rectCls} ${className}`}
-        style={{
-          width: width ? (typeof width === 'number' ? `${width}px` : width) : undefined,
-          height: height ? (typeof height === 'number' ? `${height}px` : height) : undefined,
-          opacity,
-          visibility,
-          transition: 'opacity 200ms ease',
-        }}
-        aria-hidden={loaded || !mounted}
-      >
-        {rows > 1 && !circle && (
-          <div className="flex flex-col gap-2 p-3">
-            {Array.from({ length: rows }).map((_, i) => (
-              <div
-                key={i}
-                className="h-4 bg-[#E5E7EB] dark:bg-[#1F2937] rounded"
-                style={{
-                  width: i === rows - 1 ? '60%' : '100%',
-                  opacity,
-                  visibility,
-                  transition: 'opacity 200ms ease',
-                }}
-              />
-            ))}
-          </div>
-        )}
-      </div>
-    </>
-  )
-}
+      );
+    }
+    if (type === "avatar") {
+      return (
+        <div
+          className={`${base} avatar-skeleton`}
+          aria-busy={!loaded}
+          aria-label="Loading avatar"
+        />
+      );
+    }
+    return <div className={`${base} ${className || ""} skeleton`} aria-busy={!loaded} aria-label="Loading" />;
+  }
 
-/**
- * Skeleton text line — a single horizontal shimmer bar for inline loading.
- */
-export function SkeletonLine({ width = '100%', height = '16px', className = '' }) {
-  return (
-    <div
-      className={`relative overflow-hidden rounded bg-[#E5E7EB] dark:bg-[#1F2937] animate-pulse ${className}`}
-      style={{ width: typeof width === 'number' ? `${width}px` : width, height }}
-      aria-hidden="true"
-    />
-  )
-}
+  // when loaded, render nothing (or you could render the real child)
+  return null;
+};
 
-/**
- * Skeleton avatar — circular shimmer for profile pictures.
- */
-export function SkeletonAvatar({ size = 40, className = '' }) {
-  return (
-    <div
-      className={`relative overflow-hidden rounded-full bg-[#E5E7EB] dark:bg-[#1F2937] animate-pulse ${className}`}
-      style={{ width: typeof size === 'number' ? `${size}px` : size, height: typeof size === 'number' ? `${size}px` : size }}
-      aria-hidden="true"
-    />
-  )
-}
+export default Skeleton;

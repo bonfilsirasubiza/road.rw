@@ -612,6 +612,7 @@ export default function MomentViewer({ groups, startIndex = 0, onClose, onSeen, 
             />
             <button
               type="button"
+              aria-label="Send reply"
               onClick={handleReplySubmit}
               disabled={!replyInput.trim()}
               className={`flex h-8 w-8 items-center justify-center rounded-full ${replyInput.trim() ? 'bg-rose-600 text-white hover:bg-rose-700' : 'text-white/30 hover:text-white transition'} disabled:opacity-40 disabled:cursor-not-allowed`}

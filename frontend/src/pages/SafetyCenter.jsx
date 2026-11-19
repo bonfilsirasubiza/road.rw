@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { ShieldLock, Bell, Shield, Mail, CheckCircle2 } from 'lucide-react'
+import { ShieldLock, Bell, Shield, Mail, CheckCircle2, Sparkles } from 'lucide-react'
 import { useToast } from '../context/ToastContext'
 
 const STORAGE_KEY = 'roadnet_safety_settings_v1'
@@ -37,16 +37,16 @@ function Toggle({ checked, onChange }) {
 
 function SettingCard({ icon: Icon, title, description, checked, onToggle, status }) {
   return (
-    <div className="flex flex-col justify-between space-y-4 rounded-2xl border border-slate-200/80 bg-white p-6 shadow-sm transition-shadow hover:shadow-md">
+    <div className="px-cine-card px-cine-card--pad flex h-full flex-col justify-between gap-4" data-px-reveal>
       <div className="space-y-3">
         <div className="flex items-center justify-between">
           <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-rose-50 text-rose-600"><Icon className="h-5 w-5" /></div>
           <Toggle checked={checked} onChange={onToggle} />
         </div>
         <h3 className="text-base font-bold text-slate-900">{title}</h3>
-        <p className="text-xs leading-relaxed text-slate-500">{description}</p>
+        <p className="text-sm leading-relaxed text-slate-600">{description}</p>
       </div>
-      <div className="border-t border-slate-100 pt-3 text-[11px] font-semibold text-slate-400">
+      <div className="border-t border-slate-100 pt-3 text-[11px] font-semibold text-slate-500">
         Status: <span className={checked ? 'text-emerald-600' : 'text-slate-500'}>{status}</span>
       </div>
     </div>
@@ -74,29 +74,36 @@ export default function SafetyCenter() {
     window.setTimeout(() => setBanner((curr) => (curr === msg ? '' : curr)), 3000)
   }
 
+  const activeCount = Object.values(settings).filter(Boolean).length
+
   return (
-    <div className="relative m-0 flex h-screen w-full flex-col overflow-hidden bg-slate-50/50 p-0 text-slate-800">
+    <div className="px-cine-page">
       {banner ? (
-        <div className="absolute right-6 top-6 z-50 flex items-center gap-2.5 rounded-2xl border border-slate-700 bg-slate-900 px-4 py-3 text-xs font-medium text-white shadow-xl">
+        <div className="fixed right-6 top-24 z-50 flex items-center gap-2.5 rounded-2xl border border-slate-700 bg-slate-900 px-4 py-3 text-xs font-medium text-white shadow-xl">
           <CheckCircle2 className="h-4 w-4 text-emerald-400" />
           <span>{banner}</span>
         </div>
       ) : null}
 
-      <div className="no-scrollbar flex-1 overflow-y-auto p-6">
-        <div className="mx-auto max-w-6xl space-y-6">
-          <div className="rounded-2xl border border-slate-200/70 bg-white p-6 shadow-sm">
-            <h1 className="text-2xl font-bold tracking-tight text-slate-900">Safety Center</h1>
-            <p className="mt-1 text-xs text-slate-500">Manage your security settings, two-factor authentication, and account privacy preferences.</p>
-          </div>
-
-          <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
-            <SettingCard icon={ShieldLock} title="Two-Factor Authentication" description="Add an extra layer of security to your account. Require a verification code in addition to your password when logging in." checked={settings.twoFactorAuth} onToggle={() => toggleSetting('twoFactorAuth', 'Two-Factor Authentication')} status={settings.twoFactorAuth ? 'Active & Protected' : 'Disabled'} />
-            <SettingCard icon={Mail} title="Email Notifications" description="Receive email notifications for new matches, messages, and important account updates." checked={settings.emailNotifications} onToggle={() => toggleSetting('emailNotifications', 'Email Notifications')} status={settings.emailNotifications ? 'Enabled' : 'Disabled'} />
-            <SettingCard icon={Bell} title="Push Notifications" description="Receive push notifications for new matches, messages, and important account updates." checked={settings.pushNotifications} onToggle={() => toggleSetting('pushNotifications', 'Push Notifications')} status={settings.pushNotifications ? 'Enabled' : 'Disabled'} />
-            <SettingCard icon={Shield} title="Data Encryption" description="Encrypt your personal data and communications for enhanced security across all sessions." checked={settings.dataEncryption} onToggle={() => toggleSetting('dataEncryption', 'Data Encryption')} status={settings.dataEncryption ? 'Active 256-bit' : 'Standard'} />
+      <section className="px-cine-card px-cine-card--pad" data-px-reveal>
+        <div className="px-cine-head">
+          <div>
+            <span className="px-cine-badge"><Sparkles size={12} aria-hidden="true" /> Safety controls</span>
+            <h1 className="px-cine-title" style={{ marginTop: 10 }}>Safety Center</h1>
+            <p className="px-cine-copy">Manage your security settings, two-factor authentication, and account privacy preferences.</p>
           </div>
         </div>
+        <div className="px-cine-stat-strip" style={{ marginTop: 16 }}>
+          <div className="px-cine-stat"><strong>{activeCount}</strong><span>Active protections</span></div>
+          <div className="px-cine-stat"><strong>{Object.keys(settings).length - activeCount}</strong><span>Available to enable</span></div>
+        </div>
+      </section>
+
+      <div className="px-cine-grid px-cine-grid--wide">
+        <SettingCard icon={ShieldLock} title="Two-Factor Authentication" description="Add an extra layer of security to your account. Require a verification code in addition to your password when logging in." checked={settings.twoFactorAuth} onToggle={() => toggleSetting('twoFactorAuth', 'Two-Factor Authentication')} status={settings.twoFactorAuth ? 'Active & Protected' : 'Disabled'} />
+        <SettingCard icon={Mail} title="Email Notifications" description="Receive email notifications for new matches, messages, and important account updates." checked={settings.emailNotifications} onToggle={() => toggleSetting('emailNotifications', 'Email Notifications')} status={settings.emailNotifications ? 'Enabled' : 'Disabled'} />
+        <SettingCard icon={Bell} title="Push Notifications" description="Receive push notifications for new matches, messages, and important account updates." checked={settings.pushNotifications} onToggle={() => toggleSetting('pushNotifications', 'Push Notifications')} status={settings.pushNotifications ? 'Enabled' : 'Disabled'} />
+        <SettingCard icon={Shield} title="Data Encryption" description="Encrypt your personal data and communications for enhanced security across all sessions." checked={settings.dataEncryption} onToggle={() => toggleSetting('dataEncryption', 'Data Encryption')} status={settings.dataEncryption ? 'Active 256-bit' : 'Standard'} />
       </div>
     </div>
   )

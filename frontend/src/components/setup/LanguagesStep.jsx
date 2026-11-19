@@ -21,10 +21,13 @@ export default function LanguagesStep({ data, update, goBack, goNext }) {
           <span>{error}</span>
         </div>
       )}
-      <div className="rd-step__content">
+      <div className="rd-step__content aj-section">
         <div className="rd-stagger">
-          <p className="lg-label">Languages you speak</p>
-          <div className="lg-location">
+          <div className="flex items-center justify-between gap-2">
+            <p className="lg-label">Languages you speak</p>
+            <span className="aj-chip">{data.chosenLanguages.length} selected</span>
+          </div>
+          <div className="lg-location aj-chip-cloud">
             <LanguagePicker value={data.chosenLanguages} onChange={(v) => update('chosenLanguages', v)} />
           </div>
         </div>

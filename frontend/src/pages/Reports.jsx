@@ -1,9 +1,8 @@
 import { useCallback, useEffect, useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link } from 'react-router-dom'
 import { Flag, ShieldCheck, ArrowRight, RefreshCw, Loader2, CheckCircle2, X } from 'lucide-react'
 import { createPortal } from 'react-dom'
 import api from '../api/client'
-import PageShell, { PageHeader, SectionCard, EmptyState } from '../components/PageShell'
 
 const TYPE_LABEL = {
   USER: 'Member',
@@ -46,7 +45,6 @@ const MOCK_REPORTS = [
 ]
 
 export default function Reports() {
-  const navigate = useNavigate()
   const [items, setItems] = useState([])
   const [loading, setLoading] = useState(true)
   const [refreshing, setRefreshing] = useState(false)
@@ -126,13 +124,15 @@ export default function Reports() {
   }
 
   return (
-    <PageShell>
-      <PageHeader
-        icon={Flag}
-        title="My Reports"
-        subtitle="Track the reports you have filed and see what our safety team is doing about them."
-        actions={
-          <>
+    <div className="px-cine-page">
+      <section className="px-cine-card px-cine-card--pad" data-px-reveal>
+        <div className="px-cine-head">
+          <div>
+            <span className="px-cine-badge"><Flag size={12} aria-hidden="true" /> Safety reports</span>
+            <h1 className="px-cine-title" style={{ marginTop: 10 }}>My Reports</h1>
+            <p className="px-cine-copy">Track the reports you have filed and see what our safety team is doing about them.</p>
+          </div>
+          <div className="flex flex-wrap gap-2">
             <button
               type="button"
               onClick={handleRefresh}
@@ -145,99 +145,84 @@ export default function Reports() {
             <button
               type="button"
               onClick={() => setModalOpen(true)}
-              className="inline-flex items-center gap-2 rounded-full bg-accent-gradient px-4 py-2 text-sm font-semibold text-white shadow-lg shadow-primary/25 transition hover:shadow-primary/40"
+              className="px-btn px-btn--red"
             >
               <ShieldCheck className="h-4 w-4" aria-hidden="true" />
               New report
             </button>
-          </>
-        }
-      />
+          </div>
+        </div>
+        <div className="px-cine-stat-strip" style={{ marginTop: 16 }}>
+          <div className="px-cine-stat"><strong>{items.length}</strong><span>Total reports</span></div>
+          <div className="px-cine-stat"><strong>{items.filter((r) => ['IN_REVIEW', 'UNDER_REVIEW', 'NEW'].includes(String(r.status || '').toUpperCase())).length}</strong><span>In progress</span></div>
+          <div className="px-cine-stat"><strong>{items.filter((r) => ['RESOLVED', 'ACTION_TAKEN'].includes(String(r.status || '').toUpperCase())).length}</strong><span>Resolved</span></div>
+        </div>
+      </section>
 
-      <div className="mt-5">
-        {loading ? (
-          <SectionCard>
-            <div className="space-y-3" aria-busy="true" aria-label="Loading reports">
-              {[0, 1, 2].map((i) => (
-                <div key={i} className="h-16 animate-pulse rounded-2xl bg-slate-100 motion-reduce:animate-none" />
-              ))}
-            </div>
-          </SectionCard>
-        ) : error && items.length === 0 ? (
-          <EmptyState
-            icon={Flag}
-            title="Reports are unavailable right now"
-            description={error}
-            action={
-              <button
-                type="button"
-                onClick={load}
-                className="rounded-full bg-accent-gradient px-5 py-2.5 text-sm font-semibold text-white shadow-lg shadow-primary/25"
-              >
-                Try again
-              </button>
-            }
-          />
-        ) : items.length === 0 ? (
-          <div className="bg-white rounded-2xl border border-slate-200/80 shadow-md p-8 text-center">
-            <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-rose-50">
-              <ShieldCheck className="h-6 w-6 text-rose-600" />
-            </div>
-            <h3 className="mt-4 text-lg font-bold text-slate-900">No reports yet</h3>
-            <p className="mt-2 text-sm text-slate-600 max-w-md mx-auto">
-              If someone makes you feel unsafe, report it. Our safety team reviews every report, and this page will show its progress.
-            </p>
-            <div className="mt-6 flex flex-col sm:flex-row gap-2 justify-center">
-              <button
-                onClick={() => setModalOpen(true)}
-                className="inline-flex items-center justify-center gap-2 rounded-full bg-accent-gradient px-5 py-2.5 text-sm font-semibold text-white shadow-lg shadow-primary/25"
-              >
-                New report
-              </button>
-              <Link
-                to="/safety"
-                className="inline-flex items-center justify-center gap-2 rounded-full bg-white px-5 py-2.5 text-sm font-semibold text-slate-700 ring-1 ring-slate-200 hover:bg-slate-50"
-              >
-                Go to Safety Center
-                <ArrowRight className="h-4 w-4" aria-hidden="true" />
-              </Link>
+      {loading ? (
+        <section className="px-cine-card px-cine-card--pad" data-px-reveal>
+          <div className="space-y-3" aria-busy="true" aria-label="Loading reports">
+            {[0, 1, 2].map((i) => (
+              <div key={i} className="h-16 animate-pulse rounded-2xl bg-slate-100 motion-reduce:animate-none" />
+            ))}
+          </div>
+        </section>
+      ) : error && items.length === 0 ? (
+        <div className="px-cine-card px-cine-empty" data-px-reveal>
+          <Flag className="h-8 w-8 text-primary" aria-hidden="true" />
+          <h3>Reports are unavailable right now</h3>
+          <p>{error}</p>
+          <button type="button" onClick={load} className="px-btn px-btn--red">Try again</button>
+        </div>
+      ) : items.length === 0 ? (
+        <div className="px-cine-card px-cine-empty" data-px-reveal>
+          <span className="flex h-14 w-14 items-center justify-center rounded-full bg-rose-50"><ShieldCheck className="h-7 w-7 text-rose-600" /></span>
+          <h3>No reports yet</h3>
+          <p>If someone makes you feel unsafe, report it. Our safety team reviews every report, and this page will show its progress.</p>
+          <div className="flex flex-col sm:flex-row gap-2 justify-center">
+            <button onClick={() => setModalOpen(true)} className="px-btn px-btn--red">New report</button>
+            <Link to="/safety" className="px-btn px-btn--ghost">
+              Go to Safety Center
+              <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            </Link>
+          </div>
+        </div>
+      ) : (
+        <section className="px-cine-card overflow-hidden" data-px-reveal>
+          <div className="px-cine-head border-b border-slate-100 px-5 py-4 sm:px-6">
+            <div>
+              <h3 className="px-cine-title" style={{ fontSize: 22 }}>Your Reports</h3>
+              <p className="px-cine-copy">{items.length} report{items.length !== 1 ? 's' : ''}</p>
             </div>
           </div>
-        ) : (
-          <div className="bg-white rounded-2xl border border-slate-200/80 shadow-md overflow-hidden">
-            <div className="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
-              <h3 className="text-sm font-bold text-slate-900">Your Reports</h3>
-              <span className="text-xs text-slate-500">{items.length} report{items.length !== 1 ? 's' : ''}</span>
-            </div>
-            <div className="overflow-x-auto">
-              <table className="w-full text-sm">
-                <thead className="bg-slate-50">
-                  <tr>
-                    <th className="text-left px-6 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wider">Reference ID</th>
-                    <th className="text-left px-6 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wider">Report Type</th>
-                    <th className="text-left px-6 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wider">Reason</th>
-                    <th className="text-left px-6 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wider">Submission Date</th>
-                    <th className="text-left px-6 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wider">Status</th>
+          <div className="px-cine-table-wrap border-0 rounded-none">
+            <table className="w-full text-sm">
+              <thead className="bg-slate-50">
+                <tr>
+                  <th className="text-left px-6 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wider">Reference ID</th>
+                  <th className="text-left px-6 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wider">Report Type</th>
+                  <th className="text-left px-6 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wider">Reason</th>
+                  <th className="text-left px-6 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wider">Submission Date</th>
+                  <th className="text-left px-6 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wider">Status</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-100">
+                {items.map((report) => (
+                  <tr key={report.id} className="hover:bg-slate-50">
+                    <td className="px-6 py-4 font-mono text-sm font-semibold text-slate-900">{report.ref || `#SR-${report.id}`}</td>
+                    <td className="px-6 py-4 text-slate-700">{report.type || TYPE_LABEL[report.type] || 'Report'}</td>
+                    <td className="px-6 py-4 text-slate-600">{report.reason}</td>
+                    <td className="px-6 py-4 text-slate-500">{formatDate(report.createdAt)}</td>
+                    <td className="px-6 py-4">
+                      <StatusChip status={report.status === 'UNDER_REVIEW' ? 'IN_REVIEW' : report.status} />
+                    </td>
                   </tr>
-                </thead>
-                <tbody className="divide-y divide-slate-100">
-                  {items.map((report) => (
-                    <tr key={report.id} className="hover:bg-slate-50">
-                      <td className="px-6 py-4 font-mono text-sm font-semibold text-slate-900">{report.ref || `#SR-${report.id}`}</td>
-                      <td className="px-6 py-4 text-slate-700">{report.type || TYPE_LABEL[report.type] || 'Report'}</td>
-                      <td className="px-6 py-4 text-slate-600">{report.reason}</td>
-                      <td className="px-6 py-4 text-slate-500">{formatDate(report.createdAt)}</td>
-                      <td className="px-6 py-4">
-                        <StatusChip status={report.status === 'UNDER_REVIEW' ? 'IN_REVIEW' : report.status} />
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
+                ))}
+              </tbody>
+            </table>
           </div>
-        )}
-      </div>
+        </section>
+      )}
 
       {modalOpen &&
         createPortal(
@@ -293,6 +278,6 @@ export default function Reports() {
           </div>,
           document.body
         )}
-    </PageShell>
+    </div>
   )
 }

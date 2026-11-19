@@ -5,9 +5,14 @@ import { useTheme } from '../theme/ThemeContext'
 import api from '../api/client'
 import PortalSidebar from './PortalSidebar'
 import PortalTopbar from './PortalTopbar'
-import PortalRightRail from './PortalRightRail'
-import DiscoverRightRail from './discover/rail/DiscoverRightRail'
 import PortalOutlet from './motion/PortalOutlet'
+import PremiumPageMasthead from './portal-premium/PremiumPageMasthead'
+import {
+  PortalAmbient,
+  PortalRouteStrip,
+  usePortalStageMotion,
+} from './portal-premium/PortalStage'
+import { usePortalReveal } from './portal-premium/PremiumUI'
 import useNotificationsSocket from '../hooks/useNotificationsSocket'
 import { Compass } from 'lucide-react'
 import { buildNavGroups } from './shell/navConfig'
@@ -25,17 +30,60 @@ const UPGRADE_ANNOUNCEMENTS = [
   'Subscription updates — manage billing any time',
 ]
 
-export default function PortalShell({ rightRail = false }) {
+const PAGE_RULES = [
+  ['/fantasy', 'fantasy'],
+  ['/support/reports', 'reports'],
+  ['/support/help', 'help'],
+  ['/safety/report', 'safety-report'],
+  ['/safety/crime-punishment', 'safety-policy'],
+  ['/safety', 'safety'],
+  ['/discover/advertisement', 'advertisement'],
+  ['/road-manager', 'road-manager'],
+  ['/rewards', 'rewards'],
+  ['/dashboard', 'dashboard'],
+  ['/discover', 'discover'],
+  ['/matches', 'matches'],
+  ['/member', 'member'],
+  ['/moments', 'moments'],
+  ['/search', 'search'],
+  ['/profile', 'profile'],
+  ['/introduction', 'introduction'],
+  ['/connection', 'connection'],
+  ['/group-chats', 'group-chats'],
+  ['/city-hubs', 'city-hubs'],
+  ['/communities', 'communities'],
+  ['/marketplace', 'marketplace'],
+  ['/experiences', 'experiences'],
+  ['/events', 'events'],
+  ['/bookings', 'bookings'],
+  ['/hubs', 'hubs'],
+  ['/wallets', 'wallets'],
+  ['/advertisement', 'advertisement'],
+  ['/passport', 'passport'],
+  ['/subscription', 'subscription'],
+  ['/notifications', 'notifications'],
+  ['/settings', 'settings'],
+  ['/preferences', 'preferences'],
+]
+
+function resolvePage(pathname) {
+  const path = pathname.split('?')[0].replace(/\/+$/, '') || '/'
+  const match = PAGE_RULES.find(([prefix]) => path === prefix || path.startsWith(`${prefix}/`))
+  return match ? match[1] : 'portal'
+}
+
+export default function PortalShell() {
   const { user, logout } = useAuth()
   const isPaid = !!user && String(user.subscriptionTier || 'FREE').toUpperCase() !== 'FREE'
   const { theme } = useTheme()
   const navigate = useNavigate()
   const { pathname } = useLocation()
-  
-  const isDiscover = pathname.startsWith('/discover') && rightRail
+
+  const dataPage = resolvePage(pathname)
+  const stageRef = usePortalStageMotion([pathname])
+  const revealRef = usePortalReveal([pathname])
   const [sidebarOpen, setSidebarOpen] = useState(false)
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false)
-  const [railOpen, setRailOpen] = useState(true)
   const [unread, setUnread] = useState(0)
   const [unreadMsgs, setUnreadMsgs] = useState(0)
   const [latest, setLatest] = useState(null)
@@ -65,27 +113,6 @@ export default function PortalShell({ rightRail = false }) {
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
   }, [navigate])
-
-  useEffect(() => {
-    try {
-      const saved = localStorage.getItem('portal.rightRail.open')
-      if (saved !== null) setRailOpen(saved !== 'hidden')
-    } catch {
-      /* storage unavailable */
-    }
-  }, [])
-
-  const toggleRail = useCallback(() => {
-    setRailOpen((open) => {
-      const next = !open
-      try {
-        localStorage.setItem('portal.rightRail.open', next ? 'open' : 'hidden')
-      } catch {
-        /* storage unavailable */
-      }
-      return next
-    })
-  }, [])
 
   useEffect(() => {
     let active = true
@@ -129,6 +156,10 @@ export default function PortalShell({ rightRail = false }) {
     () => searchItems.find((i) => isRouteActive(i.to, pathname)),
     [pathname, searchItems],
   )
+  const currentGroup = useMemo(
+    () => groups.find((group) => (group.children || []).some((item) => item === currentItem)),
+    [groups, currentItem],
+  )
   const firstName = String(
     user?.displayName || user?.username || 'there',
   ).split(' ')[0]
@@ -142,11 +173,10 @@ export default function PortalShell({ rightRail = false }) {
   return (
     <div
       data-testid="portal-shell"
-      // Canvas background changed to the soft pink seen in the image
-      className="flex h-dvh w-full max-w-full overflow-hidden bg-gradient-to-br from-[#FFF5F7] to-[#FFE4EC] [height:100svh] supports-[height:100dvh]:[height:100dvh]"
+      data-page={dataPage}
+      className="px-portal flex h-dvh w-full max-w-full overflow-hidden [height:100svh] supports-[height:100dvh]:[height:100dvh]"
     >
-      {/* Main layout wrapper with padding to create the floating effect */}
-      <div className="flex w-full h-full p-2 sm:p-4 gap-2 sm:gap-4">
+      <div className="px-canvas flex w-full h-full p-2 sm:p-4 gap-2 sm:gap-4">
         
         {/* Sidebar (already styled internally as a white card) */}
         <PortalSidebar
@@ -172,11 +202,9 @@ export default function PortalShell({ rightRail = false }) {
           theme={theme}
         />
 
-        {/* Right Side Content Area */}
         <div className="flex flex-col flex-1 min-w-0 h-full gap-2 sm:gap-4">
-          
-          {/* Topbar (now floating with a gap above content) */}
-          <div className="shrink-0 rounded-[24px] bg-white shadow-[0_4px_20px_-4px_rgba(225,18,70,0.05)] border border-[#F3D9E0] overflow-hidden">
+
+          <div className="px-topbar-card shrink-0">
             <PortalTopbar
               variant="panel"
               title={pageTitle}
@@ -198,33 +226,30 @@ export default function PortalShell({ rightRail = false }) {
               liveSearch
               notificationsPopover
               onUnreadChange={setUnread}
-              railOpen={rightRail && railOpen}
-              onToggleRail={rightRail ? toggleRail : undefined}
             />
           </div>
 
-          {/* Main Content Card (wrapped in a white rounded container) */}
-          <div
-            className={`
-              relative flex-1 min-h-0 bg-white rounded-[28px] border border-[#F3D9E0] shadow-[0_8px_30px_-8px_rgba(225,18,70,0.06)] overflow-hidden
-              ${isDiscover ? 'flex flex-col rail:flex-row' : 'flex flex-col rail:flex-row'}
-            `}
-          >
+          <div className="px-main-card relative flex-1 min-h-0 flex flex-col">
             <main
               data-testid="portal-main"
               className="relative flex-1 min-w-0 overflow-y-auto"
               onScroll={handleMainScroll}
             >
-              <div className="p-4 sm:p-6 lg:p-8 h-full">
-                <PortalOutlet><Outlet /></PortalOutlet>
+              <div ref={revealRef} className="px-main-inner h-full">
+                <div ref={stageRef} className="px-stage">
+                  <PortalAmbient page={dataPage} />
+                  <div className="px-stage-content">
+                    <PortalRouteStrip
+                      section={currentGroup?.label || 'Portal'}
+                      title={pageTitle}
+                      subtitle={pageSubtitle}
+                    />
+                    <PremiumPageMasthead page={dataPage} />
+                    <PortalOutlet><Outlet /></PortalOutlet>
+                  </div>
+                </div>
               </div>
             </main>
-
-            {rightRail && railOpen && (
-              <div className="shrink-0 border-l border-[#F3D9E0]">
-                {isDiscover ? <DiscoverRightRail user={user} /> : <PortalRightRail user={user} />}
-              </div>
-            )}
           </div>
           
         </div>

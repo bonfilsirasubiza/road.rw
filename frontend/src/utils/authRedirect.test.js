@@ -49,7 +49,7 @@ describe('sanitizeReturnTo (return-to validation)', () => {
 
   it('rejects external targets even for getPostAuthRedirect', () => {
     expect(getPostAuthRedirect('https://evil.com/', { isAuthenticated: false })).toBe(
-      '/login?redirect=%2Fdiscover'
+      '/login?redirect=%2Fdashboard'
     )
   })
 })

@@ -45,6 +45,7 @@ public interface FantasyExperienceRepository extends JpaRepository<FantasyExperi
               AND e.status = :status
               AND e.ownerId NOT IN :blockedOwnerIds
               AND (:categoryId IS NULL OR e.category.id = :categoryId)
+              AND (:adultAllowed = true OR e.category.requiresAdultGate = false)
               AND (:city IS NULL OR LOWER(e.locationCity) = LOWER(CAST(:city AS string)))
               AND (:participation IS NULL OR e.participationType = :participation)
               AND (:q IS NULL
@@ -62,6 +63,7 @@ public interface FantasyExperienceRepository extends JpaRepository<FantasyExperi
                                    @Param("connectedOwnerIds") List<Long> connectedOwnerIds,
                                    @Param("blockedOwnerIds") List<Long> blockedOwnerIds,
                                    @Param("categoryId") Long categoryId,
+                                   @Param("adultAllowed") boolean adultAllowed,
                                    @Param("city") String city,
                                    @Param("participation") FantasyExperience.FantasyParticipationType participation,
                                    @Param("q") String q,

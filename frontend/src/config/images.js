@@ -321,12 +321,12 @@ export function slotForKeyword(keyword = '') {
  * @param {{ w?: number, h?: number, q?: number }} opts
  * @returns {{ src: string, srcset: string, alt: string, fallbackSrc: string }}
  */
-export function getImage(keyword = '', { w = 800, h, q = 75 } = {}) {
+export function getImage(keyword = '') {
   const slot = slotForKeyword(keyword)
   return {
-    src: imageUrl(slot.id, { w, h, q }),
-    srcset: imageSrcset(slot.id, { w, h }),
+    src: autoImageFor({ id: keyword || slot.alt, category: keyword, title: slot.alt || keyword }),
+    srcset: '',
     alt: slot.alt || '',
-    fallbackSrc: slot.fallbackId ? imageUrl(slot.fallbackId, { w, h, q }) : COVER_FALLBACK,
+    fallbackSrc: COVER_FALLBACK,
   }
 }

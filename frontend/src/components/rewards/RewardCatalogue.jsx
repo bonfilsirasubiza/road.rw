@@ -56,21 +56,21 @@ export default function RewardCatalogue() {
   }
 
   return (
-    <section data-testid="reward-catalogue" className="rounded-portal-card border border-line bg-white p-5 sm:p-6">
-      <div className="flex flex-wrap items-end justify-between gap-3">
+    <section data-testid="reward-catalogue" className="px-cine-card px-cine-card--pad" data-px-reveal>
+      <div className="px-cine-head">
         <div>
-          <h2 className="flex items-center gap-2 text-lg font-extrabold tracking-tight text-heading">
-            <Gift className="h-5 w-5 text-brand-600" aria-hidden="true" /> {rewardsCopy.spend.title}
+          <h2 className="flex items-center gap-2 px-cine-title">
+            <Gift className="h-5 w-5 text-rose-600" aria-hidden="true" /> {rewardsCopy.spend.title}
           </h2>
-          <p className="mt-1 text-sm text-slate-500">{rewardsCopy.spend.subtitle}</p>
+          <p className="px-cine-copy">{rewardsCopy.spend.subtitle}</p>
         </div>
-        <span className="inline-flex items-center rounded-full bg-brand-50 px-3 py-1 text-sm font-extrabold text-brand-700">
+        <span className="px-cine-badge">
           {points.toLocaleString('en-US')} pts
         </span>
       </div>
 
       <div className="mt-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div className="flex flex-wrap gap-2" role="group" aria-label="Reward categories">
+        <div className="px-cine-tabs" role="group" aria-label="Reward categories">
           {categories.map((c) => {
             const active = category === c
             return (
@@ -80,7 +80,6 @@ export default function RewardCatalogue() {
                 data-testid={`catalogue-filter-${slug(c)}`}
                 aria-pressed={active}
                 onClick={() => setCategory(c)}
-                className={`rounded-full px-3.5 py-1.5 text-xs font-semibold transition ${active ? 'bg-brand-500 text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}`}
               >
                 {c === 'All' ? rewardsCopy.spend.all : c}
               </button>
@@ -102,7 +101,7 @@ export default function RewardCatalogue() {
       </div>
 
       {target && (
-        <div data-testid="reward-confirm-panel" role="region" aria-label={rewardsCopy.spend.confirmTitle} className="mt-4 flex flex-wrap items-center gap-3 rounded-2xl border border-brand-200 bg-brand-50 p-4">
+        <div data-testid="reward-confirm-panel" role="region" aria-label={rewardsCopy.spend.confirmTitle} className="px-cine-list-item mt-4 flex-wrap">
           <Gift className="h-5 w-5 shrink-0 text-brand-700" aria-hidden="true" />
           <div className="min-w-0 flex-1">
             <p className="text-sm font-bold text-heading">{rewardsCopy.spend.confirmTitle}</p>
@@ -121,17 +120,19 @@ export default function RewardCatalogue() {
       )}
 
       {catalogue.length === 0 ? (
-        <p className="py-10 text-center text-sm text-slate-400">{rewardsCopy.spend.empty}</p>
+        <div className="px-cine-empty mt-5"><p>{rewardsCopy.spend.empty}</p></div>
       ) : visible.length === 0 ? (
-        <p className="py-10 text-center text-sm text-slate-400">{rewardsCopy.spend.empty}</p>
+        <div className="px-cine-empty mt-5"><p>{rewardsCopy.spend.empty}</p></div>
       ) : (
-        <div className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="px-cine-grid px-cine-grid--wide mt-5">
           {visible.map((reward) => {
             const img = getImage(`${reward.title} ${reward.category || ''}`, { w: 480, h: 320 })
             const afford = canAfford(reward)
             return (
-              <article key={reward.id} data-testid="reward-card" className="flex flex-col overflow-hidden rounded-2xl border border-line bg-white">
-                <SmartImage src={img.src} fallbackSrc={img.fallbackSrc} alt={reward.title} w={480} h={320} className="aspect-[3/2] w-full" />
+              <article key={reward.id} data-testid="reward-card" className="px-cine-card flex flex-col">
+                <div className="px-cine-media">
+                  <SmartImage src={img.src} fallbackSrc={img.fallbackSrc} alt={reward.title} w={480} h={320} className="h-full w-full" />
+                </div>
                 <div className="flex flex-1 flex-col p-3.5">
                   <h3 className="text-sm font-bold text-heading">{reward.title}</h3>
                   <p className="mt-0.5 line-clamp-2 flex-1 text-xs text-slate-500">{reward.description}</p>

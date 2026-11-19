@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
-import { Eye, Save, AlertTriangle } from 'lucide-react'
-import { Skeleton, ErrorState, Button, Badge } from '../../components/ui'
+import { Eye, Save, AlertTriangle, Sparkles } from 'lucide-react'
+import { Skeleton, ErrorState, Button } from '../../components/ui'
 import { createExperience, getExperience, listCategories, updateExperience } from '../../api/fantasy'
 import { useToast } from '../../context/ToastContext'
 import { PARTICIPATION_LABELS, VISIBILITY_HELP, VISIBILITY_LABELS, budgetBand } from './labels'
@@ -141,30 +141,32 @@ export default function FantasyEditor() {
     form.budgetMaxFrw === '' ? null : Number(form.budgetMaxFrw),
   )
 
-  if (loading) return <div className="mx-auto max-w-3xl px-1 py-6"><Skeleton className="h-96 rounded-portal-card" /></div>
-  if (error) return <div className="mx-auto max-w-3xl px-1 py-6"><ErrorState title="Could not load this idea" message={error.message} onRetry={() => navigate(0)} /></div>
+  if (loading) return <div className="px-cine-page"><Skeleton className="h-96 w-full" /></div>
+  if (error) return <ErrorState className="px-cine-empty" title="Could not load this idea" message={error.message} onRetry={() => navigate(0)} />
 
   if (preview) {
     return (
-      <div className="mx-auto w-full max-w-3xl px-1 py-5">
-        <div className="mb-3 flex items-center justify-between">
-          <h1 className="text-xl font-extrabold text-heading">Preview</h1>
-          <Button variant="secondary" onClick={() => setPreview(false)} leftIcon={<Eye size={15} />}>
-            Back to editing
-          </Button>
-        </div>
-        <article className="rounded-portal-card bg-white p-5 ring-1 ring-line dark:bg-portal-surface-dark dark:ring-portal-line-dark">
-          <div className="flex flex-wrap gap-2">
-            {category && <Badge tone="brand">{category.name}</Badge>}
-            <Badge tone="outline">{VISIBILITY_LABELS[form.visibility]}</Badge>
+      <div className="px-cine-page">
+        <section className="px-cine-section" data-px-reveal>
+          <div className="px-cine-head">
+            <h1 className="px-cine-title">Preview</h1>
+            <Button variant="secondary" onClick={() => setPreview(false)} leftIcon={<Eye size={15} />}>
+              Back to editing
+            </Button>
           </div>
-          <h2 className="mt-2 text-2xl font-extrabold text-heading">{form.title || 'Untitled idea'}</h2>
-          <p className="mt-2 whitespace-pre-wrap text-slate-600 dark:text-slate-300">{form.description}</p>
-          <div className="mt-3 rounded-portal-card bg-slate-50 p-3 dark:bg-portal-surface-muted-dark">
+        </section>
+        <article className="px-cine-card px-cine-card--pad" data-px-reveal>
+          <div className="px-cine-tabs">
+            {category && <span className="px-cine-badge">{category.name}</span>}
+            <span className="px-cine-badge">{VISIBILITY_LABELS[form.visibility]}</span>
+          </div>
+          <h2 className="px-cine-title mt-4">{form.title || 'Untitled idea'}</h2>
+          <p className="px-cine-copy mt-3 whitespace-pre-wrap">{form.description}</p>
+          <div className="mt-5 rounded-[22px] border border-line bg-white/75 p-4 backdrop-blur-md">
             <p className="text-xs font-semibold uppercase text-slate-500">Intended outcome</p>
-            <p className="text-sm text-heading">{form.intendedOutcome}</p>
+            <p className="mt-1 text-sm text-heading">{form.intendedOutcome}</p>
           </div>
-          <p className="mt-3 text-sm text-slate-500">
+          <p className="px-cine-copy mt-4">
             {PARTICIPATION_LABELS[form.participationType]}
             {form.locationCity ? ` · ${form.locationCity}` : ''}
             {band ? ` · ${band} (estimate, not a price)` : ''}
@@ -175,155 +177,176 @@ export default function FantasyEditor() {
   }
 
   return (
-    <div className="mx-auto w-full max-w-3xl px-1 py-5">
-      <Link to={editing ? `/fantasy/experience/${id}` : '/fantasy'} className="text-sm text-brand-600 hover:underline">
-        ← Cancel
-      </Link>
-      <h1 className="mt-2 text-2xl font-extrabold text-heading">{editing ? 'Edit idea' : 'Create an idea'}</h1>
-      <p className="text-sm text-slate-500">
-        Share an idea people could one day do. This is an invitation, not a product — never ask for payment here.
-      </p>
+    <div className="px-cine-page">
+      <section className="px-cine-section" data-px-reveal>
+        <Link to={editing ? `/fantasy/experience/${id}` : '/fantasy'} className="text-sm font-semibold text-brand-700 no-underline hover:underline">
+          ← Cancel
+        </Link>
+        <span className="px-cine-badge mt-3">
+          <Sparkles size={13} aria-hidden="true" /> {editing ? 'Edit idea' : 'Create an idea'}
+        </span>
+        <h1 className="px-cine-title mt-3">{editing ? 'Edit idea' : 'Create an idea'}</h1>
+        <p className="px-cine-copy">
+          Share an idea people could one day do. This is an invitation, not a product — never ask for payment here.
+        </p>
+      </section>
 
-      <div className="mt-4 space-y-4 rounded-portal-card bg-white p-5 ring-1 ring-line dark:bg-portal-surface-dark dark:ring-portal-line-dark">
-        <Field label="Title" error={errors.title} required>
-          <input
-            value={form.title}
-            onChange={set('title')}
-            maxLength={120}
-            className={inputCls(errors.title)}
-            placeholder="Sunset dinner on a quiet hill"
-          />
-          <Counter value={form.title.length} max={120} />
-        </Field>
+      <div className="px-cine-split">
+        <div className="px-cine-form">
+          <section className="px-cine-card px-cine-card--pad" data-px-reveal>
+            <h2 className="px-cine-title !text-xl">The idea</h2>
+            <div className="px-cine-form-fields mt-4">
+              <Field label="Title" error={errors.title} required>
+                <input
+                  value={form.title}
+                  onChange={set('title')}
+                  maxLength={120}
+                  className={inputCls(errors.title)}
+                  placeholder="Sunset dinner on a quiet hill"
+                />
+                <Counter value={form.title.length} max={120} />
+              </Field>
 
-        <Field label="Description" error={errors.description} required>
-          <textarea
-            value={form.description}
-            onChange={set('description')}
-            rows={4}
-            maxLength={4000}
-            className={inputCls(errors.description)}
-            placeholder="What happens, and why it is worth doing…"
-          />
-          <Counter value={form.description.length} max={4000} />
-        </Field>
+              <Field label="Description" error={errors.description} required>
+                <textarea
+                  value={form.description}
+                  onChange={set('description')}
+                  rows={4}
+                  maxLength={4000}
+                  className={inputCls(errors.description)}
+                  placeholder="What happens, and why it is worth doing…"
+                />
+                <Counter value={form.description.length} max={4000} />
+              </Field>
 
-        <Field label="Intended outcome" error={errors.intendedOutcome} required hint="What do you hope someone gets from this?">
-          <input
-            value={form.intendedOutcome}
-            onChange={set('intendedOutcome')}
-            maxLength={300}
-            className={inputCls(errors.intendedOutcome)}
-            placeholder="A relaxed evening that brings two people closer."
-          />
-          <Counter value={form.intendedOutcome.length} max={300} />
-        </Field>
+              <Field label="Intended outcome" error={errors.intendedOutcome} required hint="What do you hope someone gets from this?">
+                <input
+                  value={form.intendedOutcome}
+                  onChange={set('intendedOutcome')}
+                  maxLength={300}
+                  className={inputCls(errors.intendedOutcome)}
+                  placeholder="A relaxed evening that brings two people closer."
+                />
+                <Counter value={form.intendedOutcome.length} max={300} />
+              </Field>
 
-        <Field label="Category" error={errors.categorySlug} required>
-          <select value={form.categorySlug} onChange={set('categorySlug')} className={inputCls(errors.categorySlug)}>
-            <option value="">Choose a category…</option>
-            {categories.map((c) => (
-              <option key={c.id} value={c.slug}>
-                {c.name}
-                {c.requiresAdultGate ? ' (adults, opt-in)' : ''}
-              </option>
-            ))}
-          </select>
-          {category?.requiresApproval && (
-            <p className="mt-1 text-xs text-amber-600">This category is reviewed by a moderator before publishing.</p>
-          )}
-        </Field>
+              <Field label="Category" error={errors.categorySlug} required>
+                <select value={form.categorySlug} onChange={set('categorySlug')} className={inputCls(errors.categorySlug)}>
+                  <option value="">Choose a category…</option>
+                  {categories.map((c) => (
+                    <option key={c.id} value={c.slug}>
+                      {c.name}
+                      {c.requiresAdultGate ? ' (adults, opt-in)' : ''}
+                    </option>
+                  ))}
+                </select>
+                {category?.requiresApproval && (
+                  <p className="mt-1 text-xs text-amber-600">This category is reviewed by a moderator before publishing.</p>
+                )}
+              </Field>
+            </div>
+          </section>
 
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-          <Field label="Participation">
-            <select value={form.participationType} onChange={set('participationType')} className={inputCls()}>
-              {PARTICIPATIONS.map(([k, v]) => (
-                <option key={k} value={k}>{v}</option>
-              ))}
-            </select>
-          </Field>
-          <Field label="Max participants">
-            <input type="number" min={1} max={500} value={form.maxParticipants} onChange={set('maxParticipants')} className={inputCls()} />
-          </Field>
+          <section className="px-cine-card px-cine-card--pad" data-px-reveal>
+            <h2 className="px-cine-title !text-xl">Details</h2>
+            <div className="px-cine-form-fields mt-4">
+              <Field label="Participation">
+                <select value={form.participationType} onChange={set('participationType')} className={inputCls()}>
+                  {PARTICIPATIONS.map(([k, v]) => (
+                    <option key={k} value={k}>{v}</option>
+                  ))}
+                </select>
+              </Field>
+              <Field label="Max participants">
+                <input type="number" min={1} max={500} value={form.maxParticipants} onChange={set('maxParticipants')} className={inputCls()} />
+              </Field>
+              <Field label="City (optional)">
+                <input value={form.locationCity} onChange={set('locationCity')} maxLength={100} className={inputCls()} placeholder="Kigali" />
+              </Field>
+              <Field label="Region (optional)">
+                <input value={form.locationRegion} onChange={set('locationRegion')} maxLength={100} className={inputCls()} />
+              </Field>
+              <Field label="Estimated budget min (FRW)">
+                <input type="number" min={0} value={form.budgetMinFrw} onChange={set('budgetMinFrw')} className={inputCls(errors.budgetMaxFrw)} />
+              </Field>
+              <Field label="Estimated budget max (FRW)" error={errors.budgetMaxFrw}>
+                <input type="number" min={0} value={form.budgetMaxFrw} onChange={set('budgetMaxFrw')} className={inputCls(errors.budgetMaxFrw)} />
+              </Field>
+              <Field label="Availability (short note)">
+                <input value={form.availabilityNote} onChange={set('availabilityNote')} maxLength={200} className={inputCls()} placeholder="Weekends, evenings…" />
+              </Field>
+              <Field label="Tags (comma separated, max 10)">
+                <input value={form.tags} onChange={set('tags')} className={inputCls()} placeholder="sunset, cooking, quiet" />
+              </Field>
+            </div>
+            <p className="px-cine-copy mt-3 text-xs">
+              Budgets are optional planning estimates — never a price.
+            </p>
+          </section>
+
+          <section className="px-cine-card px-cine-card--pad" data-px-reveal>
+            <h2 className="px-cine-title !text-xl">Visibility &amp; publishing</h2>
+            <div className="mt-4">
+              <Field label="Who can see this" hint={VISIBILITY_HELP[form.visibility]}>
+                <div className="px-cine-tabs">
+                  {VISIBILITIES.map((v) => (
+                    <button
+                      key={v}
+                      type="button"
+                      onClick={() => setForm((f) => ({ ...f, visibility: v }))}
+                      aria-pressed={form.visibility === v}
+                      className="rounded-full"
+                    >
+                      {VISIBILITY_LABELS[v]}
+                    </button>
+                  ))}
+                </div>
+              </Field>
+            </div>
+            <div className="mt-5 flex flex-wrap items-center justify-between gap-2 border-t border-line pt-4">
+              <Button variant="ghost" onClick={() => setPreview(true)} leftIcon={<Eye size={15} />}>
+                Preview
+              </Button>
+              <div className="flex flex-wrap gap-2">
+                <Button variant="secondary" onClick={() => submit(false)} loading={busy} leftIcon={<Save size={15} />}>
+                  Save draft
+                </Button>
+                <Button onClick={() => submit(true)} loading={busy}>
+                  {editing ? 'Save changes' : 'Publish'}
+                </Button>
+              </div>
+            </div>
+          </section>
         </div>
 
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-          <Field label="City (optional)">
-            <input value={form.locationCity} onChange={set('locationCity')} maxLength={100} className={inputCls()} placeholder="Kigali" />
-          </Field>
-          <Field label="Region (optional)">
-            <input value={form.locationRegion} onChange={set('locationRegion')} maxLength={100} className={inputCls()} />
-          </Field>
-        </div>
-
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-          <Field label="Estimated budget min (FRW)">
-            <input type="number" min={0} value={form.budgetMinFrw} onChange={set('budgetMinFrw')} className={inputCls(errors.budgetMaxFrw)} />
-          </Field>
-          <Field label="Estimated budget max (FRW)" error={errors.budgetMaxFrw}>
-            <input type="number" min={0} value={form.budgetMaxFrw} onChange={set('budgetMaxFrw')} className={inputCls(errors.budgetMaxFrw)} />
-          </Field>
-        </div>
-        <p className="-mt-2 text-xs text-slate-400">Budgets are optional planning estimates — never a price.</p>
-
-        <Field label="Availability (short note)">
-          <input value={form.availabilityNote} onChange={set('availabilityNote')} maxLength={200} className={inputCls()} placeholder="Weekends, evenings…" />
-        </Field>
-
-        <Field label="Tags (comma separated, max 10)">
-          <input value={form.tags} onChange={set('tags')} className={inputCls()} placeholder="sunset, cooking, quiet" />
-        </Field>
-
-        <Field label="Who can see this" hint={VISIBILITY_HELP[form.visibility]}>
-          <div className="flex flex-wrap gap-2">
-            {VISIBILITIES.map((v) => (
-              <button
-                key={v}
-                type="button"
-                onClick={() => setForm((f) => ({ ...f, visibility: v }))}
-                aria-pressed={form.visibility === v}
-                className={`h-9 rounded-full px-4 text-sm font-semibold ring-1 ring-inset transition-colors ${
-                  form.visibility === v
-                    ? 'bg-[#0A0A0A] text-white ring-transparent'
-                    : 'bg-white text-slate-600 ring-line hover:bg-slate-50 dark:bg-portal-surface-dark'
-                }`}
-              >
-                {VISIBILITY_LABELS[v]}
-              </button>
-            ))}
-          </div>
-        </Field>
-
-        <div className="rounded-portal-card bg-slate-50 p-3 text-xs text-slate-500 dark:bg-portal-surface-muted-dark">
-          <p className="flex items-center gap-1 font-semibold text-heading">
+        <aside className="px-cine-card px-cine-card--pad lg:sticky lg:top-4" data-px-reveal>
+          <span className="px-cine-badge">
             <AlertTriangle size={13} aria-hidden="true" /> Keep it appropriate
-          </p>
-          <p className="mt-1">
+          </span>
+          <h2 className="px-cine-title !text-xl mt-4">A note on safety</h2>
+          <p className="px-cine-copy mt-2">
             No explicit sexual content, no sexual services, nothing involving minors, no requests for money.
             Ideas that break the rules are removed by a moderator.
           </p>
-        </div>
-
-        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-line pt-4">
-          <Button variant="ghost" onClick={() => setPreview(true)} leftIcon={<Eye size={15} />}>
-            Preview
-          </Button>
-          <div className="flex gap-2">
-            <Button variant="secondary" onClick={() => submit(false)} loading={busy} leftIcon={<Save size={15} />}>
-              Save draft
-            </Button>
-            <Button onClick={() => submit(true)} loading={busy}>
-              {editing ? 'Save changes' : 'Publish'}
-            </Button>
+          <div className="px-cine-list mt-5">
+            <div className="px-cine-list-item">
+              <span className="text-xs text-slate-600">Be clear about what you hope to share.</span>
+            </div>
+            <div className="px-cine-list-item">
+              <span className="text-xs text-slate-600">Estimates are not prices or promises.</span>
+            </div>
+            <div className="px-cine-list-item">
+              <span className="text-xs text-slate-600">You can pause discovery any time.</span>
+            </div>
           </div>
-        </div>
+        </aside>
       </div>
     </div>
   )
 }
 
 function inputCls(err) {
-  return `h-10 w-full rounded-xl border bg-white px-3 text-sm outline-none focus:ring-2 dark:bg-portal-surface-dark ${
+  return `h-10 w-full rounded-xl border bg-white px-3 text-sm outline-none transition focus:ring-2 dark:bg-portal-surface-dark ${
     err ? 'border-red-400 focus:ring-red-200' : 'border-line focus:border-brand-400 focus:ring-brand-200'
   }`
 }
@@ -335,7 +358,7 @@ function Field({ label, hint, error, required, children }) {
         {label}
         {required && <span className="text-brand-600"> *</span>}
       </label>
-      {hint && <p className="mt-0.5 text-xs text-slate-500">{hint}</p>}
+      {hint && <p className="px-cine-copy mb-1 text-xs">{hint}</p>}
       <div className="mt-1">{children}</div>
       {error && <p className="mt-1 text-xs text-red-600">{error}</p>}
     </div>

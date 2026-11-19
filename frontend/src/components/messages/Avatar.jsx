@@ -1,13 +1,8 @@
 import { useState } from 'react'
-import { memberAvatars, imageFor } from '../../utils/imageLibrary'
+import { initialsFor } from '../../config/images'
 
 /**
- * Avatar with a reliable Unsplash fallback so every member looks like a real
- * person instead of a generic initials circle.
- *
- * The image is only used once it loads; any error (broken URL, 404, CORS)
- * swaps in a high-quality Unsplash headshot instead of the browser's broken
- * image glyph.
+ * Avatar with a branded initials fallback.
  *
  * Sizes are inline so the same component serves the list (48px), thread
  * header (44px) and details panel (88px) without a class table.
@@ -16,9 +11,6 @@ export default function Avatar({ user, size = 48, online = false, className = ''
   const [failed, setFailed] = useState(false)
   const name = user?.displayName || user?.fullName || user?.name || user?.username || ''
   const src = user?.photoUrl || user?.profileImage || user?.avatarUrl || null
-  const fallback = memberAvatars[(name || '').length % memberAvatars.length]
-  const fallbackImage = imageFor(fallback, { w: Math.max(size, 200), h: Math.max(size, 200) }).src
-
   const dot = Math.max(10, Math.round(size * 0.26))
 
   return (
@@ -39,11 +31,13 @@ export default function Avatar({ user, size = 48, online = false, className = ''
             className="h-full w-full rounded-full object-cover"
           />
         ) : (
-          <img
-            src={fallbackImage}
-            alt={name || 'Profile'}
-            className="h-full w-full rounded-full object-cover"
-          />
+          <span
+            aria-label={name || 'Profile'}
+            className="flex h-full w-full items-center justify-center rounded-full text-[10px] font-semibold"
+            style={{ background: 'var(--px-red-soft)', color: 'var(--px-red)' }}
+          >
+            {initialsFor(name)}
+          </span>
         )}
       </span>
       {online && (

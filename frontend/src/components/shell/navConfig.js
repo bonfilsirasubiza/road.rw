@@ -22,6 +22,9 @@ import {
   Sparkles,
   Flag,
   LifeBuoy,
+  BookOpen,
+  Layers,
+  Brain,
 } from 'lucide-react'
 
 /**
@@ -39,8 +42,8 @@ export function buildNavGroups() {
       label: 'Home',
       Icon: LayoutDashboard,
       children: [
-        // The member dashboard reuses the Discover surface for now; it keeps a
-        // distinct path so Home and Discover > People never claim the same route.
+        // The member dashboard aggregates real profile, connection and
+        // notification data; Discover > People stays a dedicated browse route.
         { to: '/dashboard', label: 'Dashboard', Icon: LayoutDashboard },
       ],
     },
@@ -53,7 +56,24 @@ export function buildNavGroups() {
         { to: '/moments', label: 'Stories', Icon: Image },
         { to: '/matches', label: 'Matches', Icon: Heart },
         { to: '/discover/advertisement', label: 'Advertisement', Icon: Flag },
-        { to: '/fantasy', label: 'Fantasy Centre', Icon: Sparkles },
+      ],
+    },
+    {
+      id: 'fantasy',
+      label: 'Fantasy Centre',
+      Icon: Sparkles,
+      children: [
+        { to: '/fantasy', label: 'Overview', Icon: Sparkles },
+        { to: '/fantasy/profile', label: 'My fantasy profile', Icon: User },
+        { to: '/fantasy/browse', label: 'Categories & ideas', Icon: Compass },
+        { to: '/fantasy/saved', label: 'Saved ideas', Icon: Heart },
+        { to: '/fantasy/journal', label: 'Journal', Icon: BookOpen },
+        { to: '/fantasy/collections', label: 'Collections', Icon: Layers },
+        { to: '/fantasy/planner', label: 'Planner', Icon: CalendarDays },
+        { to: '/fantasy/matches', label: 'Matches', Icon: Heart },
+        { to: '/fantasy/invitations', label: 'Invitations', Icon: Send },
+        { to: '/fantasy/assistant', label: 'Assistant', Icon: Brain },
+        { to: '/fantasy/safety', label: 'Safety', Icon: ShieldCheck },
       ],
     },
     {
@@ -147,7 +167,22 @@ export function buildSections() {
         { to: '/moments', label: 'Stories', desc: 'Updates from the community', Icon: Image },
         { to: '/matches', label: 'Matches', desc: 'Requests sent & received', Icon: Heart },
         { to: '/discover/advertisement', label: 'Advertisement', desc: 'Create & manage ads', Icon: Flag },
-        { to: '/fantasy', label: 'Fantasy Centre', desc: 'Fantasy games & leagues', Icon: Sparkles },
+      ],
+    },
+    {
+      label: 'Fantasy Centre',
+      items: [
+        { to: '/fantasy', label: 'Overview', desc: 'Your fantasy dashboard', Icon: Sparkles },
+        { to: '/fantasy/profile', label: 'My fantasy profile', desc: 'Interests, boundaries & visibility', Icon: User },
+        { to: '/fantasy/browse', label: 'Categories & ideas', desc: 'Explore published fantasy ideas', Icon: Compass },
+        { to: '/fantasy/saved', label: 'Saved ideas', desc: 'Ideas you bookmarked', Icon: Heart },
+        { to: '/fantasy/journal', label: 'Journal', desc: 'Private reflections', Icon: BookOpen },
+        { to: '/fantasy/collections', label: 'Collections', desc: 'Group ideas your way', Icon: Layers },
+        { to: '/fantasy/planner', label: 'Planner', desc: 'Private plans & safety checks', Icon: CalendarDays },
+        { to: '/fantasy/matches', label: 'Matches', desc: 'Explainable suggestions', Icon: Heart },
+        { to: '/fantasy/invitations', label: 'Invitations', desc: 'Consent-first invitations', Icon: Send },
+        { to: '/fantasy/assistant', label: 'Assistant', desc: 'Private rule-based guide', Icon: Brain },
+        { to: '/fantasy/safety', label: 'Safety', desc: 'Checklist, boundaries & reporting', Icon: ShieldCheck },
       ],
     },
     {

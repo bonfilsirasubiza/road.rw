@@ -49,7 +49,7 @@ function DiasporaIcon({ name, ...props }) {
 
 function Chip({ active, onClick, children }) {
   return (
-    <button type="button" onClick={onClick} aria-pressed={active} className={`lg-chip ${active ? 'on' : ''}`}>
+    <button type="button" onClick={onClick} aria-pressed={active} className={`lg-chip aj-chip ${active ? 'on' : ''}`}>
       {active && <Check size={13} strokeWidth={3} aria-hidden="true" />}
       {children}
     </button>
@@ -100,31 +100,33 @@ export default function PreferencesStep({ data, updatePreferences, goBack, goNex
         </div>
       )}
 
-      <div className="rd-step__content">
-        <div className="rd-stagger lg-grid">
-          <div>
-            <p className="lg-label flex items-center gap-1.5">
-              <Heart size={13} aria-hidden="true" /> My intentions
-            </p>
-            <div className="lg-chips">
-              {INTENTION_OPTIONS.map((o) => (
-                <Chip key={o.value} active={p.intentions.includes(o.value)} onClick={() => updatePreferences('intentions', toggleMulti(p.intentions, o.value))}>
-                  {o.label}
-                </Chip>
-              ))}
+      <div className="rd-step__content aj-section">
+        <div className="rd-stagger lg-grid aj-option-grid aj-preferences-grid">
+          <div className="aj-option">
+            <span className="aj-option-icon"><Heart size={16} aria-hidden="true" /></span>
+            <div className="min-w-0 flex-1">
+              <p className="lg-label">My intentions</p>
+              <div className="lg-chips aj-chip-cloud mt-1.5">
+                {INTENTION_OPTIONS.map((o) => (
+                  <Chip key={o.value} active={p.intentions.includes(o.value)} onClick={() => updatePreferences('intentions', toggleMulti(p.intentions, o.value))}>
+                    {o.label}
+                  </Chip>
+                ))}
+              </div>
             </div>
           </div>
 
-          <div>
-            <p className="lg-label flex items-center gap-1.5">
-              <Globe2 size={13} aria-hidden="true" /> Where to connect
-            </p>
-            <div className="lg-chips">
-              {GEO_SCOPES.map((o) => (
-                <Chip key={o.value} active={p.geoScopes.includes(o.value)} onClick={() => updatePreferences('geoScopes', toggleMulti(p.geoScopes, o.value))}>
-                  {o.label}
-                </Chip>
-              ))}
+          <div className="aj-option">
+            <span className="aj-option-icon"><Globe2 size={16} aria-hidden="true" /></span>
+            <div className="min-w-0 flex-1">
+              <p className="lg-label">Where to connect</p>
+              <div className="lg-chips aj-chip-cloud mt-1.5">
+                {GEO_SCOPES.map((o) => (
+                  <Chip key={o.value} active={p.geoScopes.includes(o.value)} onClick={() => updatePreferences('geoScopes', toggleMulti(p.geoScopes, o.value))}>
+                    {o.label}
+                  </Chip>
+                ))}
+              </div>
             </div>
           </div>
         </div>
@@ -170,7 +172,7 @@ export default function PreferencesStep({ data, updatePreferences, goBack, goNex
                           maxLength={120}
                         />
                       </div>
-                      <div className="lg-chips mt-2" role="group" aria-label="Diaspora connection choices">
+                      <div className="lg-chips aj-chip-cloud mt-2" role="group" aria-label="Diaspora connection choices">
                         {visibleDiasporaTags.map((tag) => (
                           <Chip
                             key={tag.label}

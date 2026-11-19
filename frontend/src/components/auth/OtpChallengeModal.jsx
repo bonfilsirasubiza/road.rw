@@ -106,7 +106,7 @@ export default function OtpChallengeModal({ open, channel = 'email', email = '',
                 className="w-full bg-transparent text-sm font-semibold text-slate-900 outline-none placeholder:font-normal placeholder:text-slate-400 disabled:text-slate-500"
               />
             )}
-            <p className="flex items-center gap-1 text-[11px] text-slate-500">
+            <p className="aj-count flex items-center gap-1 text-[11px] text-slate-500">
               <Clock className="h-3 w-3" /> Code expires in 15 min
             </p>
           </div>
@@ -130,15 +130,15 @@ export default function OtpChallengeModal({ open, channel = 'email', email = '',
         )}
 
         {codeSent && (
-          <div>
+          <div className="aj-otp-wrap">
             <label className="mb-1.5 block text-xs font-semibold text-slate-600">Enter the 6-digit code</label>
-            <OtpCodeInput value={otp.code} onChange={otp.setCode} length={6} disabled={otp.verifying} autoFocus />
+            <OtpCodeInput className="aj-otp" value={otp.code} onChange={otp.setCode} length={6} disabled={otp.verifying} autoFocus />
             {otp.cooldown > 0 && (
               <button
                 type="button"
                 disabled={otp.sending || otp.cooldown > 0}
                 onClick={sendPhone}
-                className="mt-2 text-xs font-semibold text-primary hover:underline disabled:cursor-not-allowed disabled:text-slate-400"
+                className="aj-resend mt-2 text-xs font-semibold text-primary hover:underline disabled:cursor-not-allowed disabled:text-slate-400"
               >
                 Resend code {otp.cooldown > 0 ? `in ${fmt(otp.cooldown)}` : ''}
               </button>

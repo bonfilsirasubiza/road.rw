@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from '@testing-library/react'
+import { act, render, screen, waitFor } from '@testing-library/react'
 import { userEvent } from '@testing-library/user-event'
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { MemoryRouter } from 'react-router-dom'
@@ -75,12 +75,14 @@ describe('PopularCommunities', () => {
   })
 
   it('rolls the toggle back when joining fails', async () => {
-    const onJoin = vi.fn().mockRejectedValue(new Error('offline'))
+    let rejectJoin
+    const onJoin = vi.fn(() => new Promise((_, reject) => { rejectJoin = reject }))
     renderWithRouter(<PopularCommunities communities={[community]} onJoin={onJoin} />)
 
     await userEvent.click(screen.getByRole('button', { name: 'Join' }))
 
     expect(screen.getByRole('button', { name: 'Joined' })).toBeInTheDocument()
+    await act(async () => { rejectJoin(new Error('offline')) })
     await waitFor(() => expect(screen.getByRole('button', { name: 'Join' })).toBeInTheDocument())
     expect(error).toHaveBeenCalledWith('Could not update your membership. Please try again.')
   })

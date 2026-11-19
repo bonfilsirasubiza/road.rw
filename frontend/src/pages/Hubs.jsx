@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Search, MapPin, Users, CalendarDays, Building2, ChevronDown, Check, Plus, Bookmark, BookmarkCheck, Sparkles } from 'lucide-react'
 import api from '../api/client'
-import { hubCounts, hubRows, countryChips, filterHubs, visibleSlice, ALL_COUNTRIES, HUB_PAGE_SIZE } from '../utils/hubData'
+import { hubRows, countryChips, filterHubs, ALL_COUNTRIES, HUB_PAGE_SIZE } from '../utils/hubData'
 import { getImage, AVATAR_FALLBACK } from '../config/images'
 import { joinHub, leaveHub } from '../api/hubs'
 import { useToast } from '../context/ToastContext'
@@ -13,45 +13,45 @@ const money = (v) => Number(v || 0).toLocaleString('en-US')
 function readSavedHubs() {
   try { const raw = JSON.parse(localStorage.getItem(SAVED_HUBS_KEY) || '[]'); return new Set(Array.isArray(raw) ? raw.filter(Boolean) : []) } catch { return new Set() }
 }
-function writeSavedHubs(set) { try { localStorage.setItem(SAVED_HUBS_KEY, JSON.stringify([...set])) } catch {} }
+function writeSavedHubs(set) { try { localStorage.setItem(SAVED_HUBS_KEY, JSON.stringify([...set])); return true } catch { return false } }
 
 function HubCard({ hub, joined, saved, onJoin, onToggleSave, onExplore }) {
   const cover = getImage(hub.name || 'city', { w: 900, h: 506 })
   return (
-    <article className="flex flex-col overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-sm transition-all duration-200 hover:shadow-md">
-      <div className="relative aspect-[16/9] w-full overflow-hidden bg-slate-100">
-        <img src={cover.src} srcSet={cover.srcset} alt={`Cover of ${hub.name}`} loading="lazy" className="h-full w-full object-cover transition-transform duration-300 hover:scale-105" onError={(e) => { e.currentTarget.src = cover.fallbackSrc || AVATAR_FALLBACK }} />
-        <div className="absolute inset-0 bg-gradient-to-t from-black/55 via-black/10 to-transparent" />
-        {hub.country && <span className="absolute left-3 top-3 inline-flex items-center gap-1 rounded-full bg-black/45 px-2.5 py-1 text-[10px] font-medium text-white backdrop-blur-md"><MapPin className="h-3 w-3 text-rose-400" />{hub.country}</span>}
-        {hub.badge && <span className="absolute right-3 top-3 rounded-full bg-white/95 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide text-rose-700 shadow-sm">{hub.badge}</span>}
+    <article className="px-cine-card flex flex-col">
+      <div className="px-cine-media">
+        <img src={cover.src} srcSet={cover.srcset} alt={`Cover of ${hub.name}`} loading="lazy" className="absolute inset-0" onError={(e) => { e.currentTarget.src = cover.fallbackSrc || AVATAR_FALLBACK }} />
+        <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/55 via-black/10 to-transparent" aria-hidden="true" />
+        {hub.country && <span className="px-cine-badge absolute left-3 top-3 shadow-sm backdrop-blur"><MapPin className="h-3 w-3" aria-hidden="true" />{hub.country}</span>}
+        {hub.badge && <span className="px-cine-badge absolute right-3 top-3 shadow-sm backdrop-blur">{hub.badge}</span>}
       </div>
       <div className="flex flex-1 flex-col p-5">
-        <h3 className="text-lg font-extrabold tracking-tight text-slate-900">ROAD {hub.name}</h3>
-        {hub.tagline && <p className="mt-2 line-clamp-2 text-sm leading-relaxed text-slate-600">{hub.tagline}</p>}
-        <div className="mt-4 grid grid-cols-3 gap-2 border-y border-slate-100 py-3 text-center">
+        <h3 className="px-cine-title text-lg">ROAD {hub.name}</h3>
+        {hub.tagline && <p className="px-cine-copy mt-2 line-clamp-2">{hub.tagline}</p>}
+        <div className="px-cine-stat-strip mt-4 border-y border-slate-100 py-3">
           {[
             { label: 'People', value: hub.counts.people, Icon: Users },
             { label: 'Events', value: hub.counts.events, Icon: CalendarDays },
             { label: 'Businesses', value: hub.counts.businesses, Icon: Building2 },
           ].map((m) => (
-            <div key={m.label}>
-              <div className="text-sm font-bold text-slate-900">{money(m.value)}</div>
-              <div className="mt-0.5 flex items-center justify-center gap-1 text-[10px] font-semibold uppercase tracking-wide text-slate-400"><m.Icon className="h-3 w-3" />{m.label}</div>
+            <div className="px-cine-stat px-2 py-1 text-center" key={m.label}>
+              <strong>{money(m.value)}</strong>
+              <span><m.Icon className="mx-auto mb-1 h-3 w-3" aria-hidden="true" />{m.label}</span>
             </div>
           ))}
         </div>
         <div className="mt-4 flex items-center justify-between">
-          <span className="inline-flex items-center gap-1 text-xs font-bold text-slate-700"><Sparkles className="h-3.5 w-3.5 text-amber-500" />{money(hub.rewardPoints)} pts</span>
+          <span className="inline-flex items-center gap-1 text-xs font-bold text-slate-700"><Sparkles className="h-3.5 w-3.5 text-amber-500" aria-hidden="true" />{money(hub.rewardPoints)} pts</span>
           <div className="flex items-center gap-2">
-            <button type="button" onClick={() => onToggleSave(hub.name)} aria-label={saved ? `Unsave ${hub.name}` : `Save ${hub.name}`} className={`rounded-full border p-2 transition ${saved ? 'border-rose-200 bg-rose-50 text-rose-600' : 'border-slate-200 bg-white text-slate-400 hover:text-slate-600'}`}>
-              {saved ? <BookmarkCheck className="h-4 w-4" /> : <Bookmark className="h-4 w-4" />}
+            <button type="button" onClick={() => onToggleSave(hub.name)} aria-label={saved ? `Unsave ${hub.name}` : `Save ${hub.name}`} className={`rounded-full border p-2 transition ${saved ? 'border-[#F6C4D1] bg-[#FCE8ED] text-[#D61C38]' : 'border-slate-200 bg-white text-slate-400 hover:text-slate-600'}`}>
+              {saved ? <BookmarkCheck className="h-4 w-4" aria-hidden="true" /> : <Bookmark className="h-4 w-4" aria-hidden="true" />}
             </button>
-            <button type="button" onClick={() => onJoin(hub.name)} aria-pressed={joined} className={`flex items-center gap-1.5 rounded-full px-4 py-1.5 text-xs font-semibold transition-all ${joined ? 'bg-slate-100 text-slate-700 hover:bg-slate-200' : 'bg-rose-600 text-white hover:bg-rose-700'}`}>
-              {joined ? <><Check className="h-3.5 w-3.5" />Joined</> : <><Plus className="h-3.5 w-3.5" />Join Hub</>}
+            <button type="button" onClick={() => onJoin(hub.name)} aria-pressed={joined} className={`inline-flex items-center gap-1.5 rounded-full px-4 py-1.5 text-xs font-semibold transition ${joined ? 'bg-slate-100 text-slate-700 hover:bg-slate-200' : 'bg-gradient-to-r from-[#E0123F] to-[#B8002F] text-white hover:from-[#D61C38] hover:to-[#9E0027]'}`}>
+              {joined ? <><Check className="h-3.5 w-3.5" aria-hidden="true" />Joined</> : <><Plus className="h-3.5 w-3.5" aria-hidden="true" />Join Hub</>}
             </button>
           </div>
         </div>
-        <button type="button" onClick={() => onExplore(hub)} className="mt-4 w-full rounded-xl bg-rose-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-rose-700">Explore City Hub</button>
+        <button type="button" onClick={() => onExplore(hub)} className="mt-4 w-full rounded-full bg-gradient-to-r from-[#E0123F] to-[#B8002F] px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:from-[#D61C38] hover:to-[#9E0027] active:scale-95">Explore City Hub</button>
       </div>
     </article>
   )
@@ -98,46 +98,68 @@ export default function Hubs() {
   }, [joined, toast])
 
   return (
-    <div className="flex h-screen w-full flex-col overflow-hidden bg-slate-50/50 p-0 text-slate-800">
-      <div className="no-scrollbar flex-1 overflow-y-auto p-4 sm:p-6">
-        <div className="mx-auto w-full max-w-6xl space-y-6">
-          <header className="rounded-2xl border border-slate-200/70 bg-white p-5 shadow-sm sm:p-6">
-            <h1 className="text-2xl font-bold tracking-tight text-slate-900">ROAD City Hubs</h1>
-            <p className="mt-1 text-xs text-slate-500 sm:text-sm">Explore geographic city networks with local people, events, businesses, and rewards in each ROAD city.</p>
-          </header>
+    <div className="px-cine-page">
+      <section className="px-cine-section px-cine-card px-cine-card--pad" data-px-reveal>
+        <div className="px-cine-split">
+          <div>
+            <span className="px-cine-badge inline-flex items-center gap-2">
+              <MapPin className="h-3.5 w-3.5" aria-hidden="true" /> City Hubs
+            </span>
+            <h1 className="px-cine-title mt-3">ROAD <span className="italic text-[#D61C38]">City Hubs</span></h1>
+            <p className="px-cine-copy">
+              Explore geographic city networks with local people, events, businesses, and rewards in each ROAD city.
+            </p>
+          </div>
+          <div className="relative min-h-[190px] overflow-hidden rounded-[26px]" aria-hidden="true">
+            <img src="/assets/images/1500534314209-a25ddb2bd429.jpg" alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover" />
+            <div className="absolute inset-0 bg-gradient-to-tr from-[#1c1516]/70 via-[#1c1516]/10 to-transparent" />
+            <img src="/assets/images/1488646953014-85cb44e25828.jpg" alt="" loading="lazy" className="absolute -bottom-8 right-[-8%] h-[78%] w-[58%] rotate-6 rounded-[34px] object-cover shadow-2xl ring-[6px] ring-white/80" />
+            <span className="px-cine-floating-mark" style={{ bottom: 14, left: 14 }}><Building2 className="h-5 w-5" /></span>
+          </div>
+        </div>
+      </section>
 
-          <div className="flex flex-col justify-between gap-4 md:flex-row md:items-center">
-            <label className="relative w-full md:w-80">
-              <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
-              <input type="search" value={query} onChange={(e) => { setQuery(e.target.value); setVisible(HUB_PAGE_SIZE) }} placeholder="Search cities..." aria-label="Search cities" className="w-full rounded-full border border-slate-200 bg-white py-2 pl-10 pr-4 text-xs shadow-sm focus:outline-none focus:ring-2 focus:ring-rose-500/20" />
+      <section className="px-cine-section" data-px-reveal>
+        <div className="px-cine-card px-cine-card--pad">
+          <div className="px-cine-head">
+            <label className="relative block w-full sm:w-80">
+              <span className="sr-only">Search cities</span>
+              <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" aria-hidden="true" />
+              <input type="search" value={query} onChange={(e) => { setQuery(e.target.value); setVisible(HUB_PAGE_SIZE) }} placeholder="Search cities..." aria-label="Search cities" className="w-full rounded-full border border-slate-200 bg-white py-2 pl-10 pr-4 text-xs text-slate-800 shadow-sm placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-rose-500/20" />
             </label>
-            <div className="no-scrollbar flex items-center gap-1.5 overflow-x-auto py-0.5">
+            <div className="px-cine-tabs">
               {[{ label: ALL_COUNTRIES, count: hubs.length }, ...chips].map(({ label, count }) => (
-                <button key={label} type="button" onClick={() => { setCountry(label); setVisible(HUB_PAGE_SIZE) }} className={`flex items-center gap-1.5 whitespace-nowrap rounded-full px-3.5 py-1.5 text-xs font-semibold transition ${country === label ? 'bg-rose-600 text-white' : 'border border-slate-200/80 bg-white text-slate-600 hover:bg-slate-100/80'}`}>
-                  <span>{label}</span><span className={`rounded-full px-1.5 py-0.5 text-[10px] font-bold ${country === label ? 'bg-white/20 text-white' : 'bg-slate-100 text-slate-500'}`}>{count}</span>
+                <button key={label} type="button" onClick={() => { setCountry(label); setVisible(HUB_PAGE_SIZE) }}>
+                  <span>{label}</span><span className={`rounded-full px-1.5 py-0.5 text-[10px] font-bold ${country === label ? 'bg-white/20' : 'bg-slate-100 text-slate-500'}`}>{count}</span>
                 </button>
               ))}
             </div>
           </div>
-
-          {loading ? <div className="py-20 text-center text-sm text-slate-500">Loading city hubs...</div> : filtered.length === 0 ? (
-            <div className="rounded-2xl border border-slate-200 bg-white px-6 py-12 text-center"><p className="text-sm font-semibold text-slate-700">No city hubs match</p><p className="mt-1 text-xs text-slate-500">Try another city name or country.</p></div>
-          ) : (
-            <>
-              <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-                {filtered.slice(0, visible).map((hub) => (
-                  <HubCard key={hub.name} hub={hub} joined={!!joined[hub.name]} saved={savedHubs.has(hub.name)} onJoin={toggleJoin} onToggleSave={toggleSaved} onExplore={(h) => navigate(`/city-hubs/${encodeURIComponent(String(h.name).toLowerCase().replace(/\s+/g, '-'))}`)} />
-                ))}
-              </div>
-              {visible < filtered.length && (
-                <div className="flex justify-center pb-2 pt-1">
-                  <button type="button" onClick={() => setVisible((v) => v + HUB_PAGE_SIZE)} className="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white px-6 py-2.5 text-xs font-semibold text-slate-700 shadow-sm hover:bg-slate-50"><span>Show More City Hubs</span><ChevronDown className="h-3.5 w-3.5 text-slate-500" /></button>
-                </div>
-              )}
-            </>
-          )}
         </div>
-      </div>
+      </section>
+
+      <section className="px-cine-section" data-px-reveal>
+        {loading ? <div className="px-cine-card px-cine-card--pad py-20 text-center text-sm text-slate-500">Loading city hubs...</div> : filtered.length === 0 ? (
+          <div className="px-cine-empty">
+            <Search className="h-7 w-7 text-slate-300" aria-hidden="true" />
+            <h3>No city hubs match</h3>
+            <p>Try another city name or country.</p>
+          </div>
+        ) : (
+          <>
+            <div className="px-cine-grid px-cine-grid--wide">
+              {filtered.slice(0, visible).map((hub) => (
+                <HubCard key={hub.name} hub={hub} joined={!!joined[hub.name]} saved={savedHubs.has(hub.name)} onJoin={toggleJoin} onToggleSave={toggleSaved} onExplore={(h) => navigate(`/city-hubs/${encodeURIComponent(String(h.name).toLowerCase().replace(/\s+/g, '-'))}`)} />
+              ))}
+            </div>
+            {visible < filtered.length && (
+              <div className="px-cine-tabs mt-2 justify-center pb-2">
+                <button type="button" onClick={() => setVisible((v) => v + HUB_PAGE_SIZE)}><span>Show More City Hubs</span><ChevronDown className="h-3.5 w-3.5" aria-hidden="true" /></button>
+              </div>
+            )}
+          </>
+        )}
+      </section>
     </div>
   )
 }

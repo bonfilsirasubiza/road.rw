@@ -37,34 +37,40 @@ export default function FantasySaved() {
   }
 
   return (
-    <div className="mx-auto w-full max-w-6xl px-1 py-4 sm:py-6">
-      <h1 className="text-2xl font-extrabold text-heading">Saved ideas</h1>
-      <p className="text-sm text-slate-500">Ideas you have bookmarked for later.</p>
+    <div className="px-cine-page">
+      <section className="px-cine-section" data-px-reveal>
+        <span className="px-cine-badge">
+          <Bookmark className="h-3.5 w-3.5" aria-hidden="true" /> Your bookmarks
+        </span>
+        <h1 className="px-cine-title mt-3">Saved ideas</h1>
+        <p className="px-cine-copy">Ideas you have bookmarked for later.</p>
+      </section>
 
-      <div className="mt-5">
+      <section className="px-cine-section" data-px-reveal>
         {loading ? (
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="px-cine-grid">
             {[...Array(3)].map((_, i) => (
               <Skeleton key={i} className="h-56 rounded-portal-card" />
             ))}
           </div>
         ) : error ? (
-          <ErrorState title="Could not load saved ideas" onRetry={load} />
+          <ErrorState className="px-cine-empty" title="Could not load saved ideas" onRetry={load} />
         ) : items.length === 0 ? (
           <EmptyState
+            className="px-cine-empty"
             icon={Bookmark}
             title="Nothing saved yet"
             description="Tap the bookmark on any idea to save it here."
             action={<Button onClick={() => navigate('/fantasy')}>Browse ideas</Button>}
           />
         ) : (
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="px-cine-grid">
             {items.map((e) => (
               <ExperienceCard key={e.id} exp={e} onSave={remove} />
             ))}
           </div>
         )}
-      </div>
+      </section>
     </div>
   )
 }

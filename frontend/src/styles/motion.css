@@ -1,0 +1,94 @@
+/* ==========================================================
+   motion.css – shared easing, durations, keyframes
+   -------------------------------------------------========== */
+:root {
+  --easing-out:  cubic-bezier(0.16, 1, 0.3, 1);
+  --easing-in:   cubic-bezier(0.47, 0, 0.74, 1);
+  --dur-fast: 150ms;
+  --dur-normal: 300ms;
+  --dur-slow: 500ms;
+  --stagger: 0.1s;
+}
+
+/* -------------------------------------------------
+   Floating hearts (background)
+   ------------------------------------------------- */
+.heart-float {
+  animation: float var(--dur-slow) var(--easing-in) infinite;
+}
+@keyframes float {
+  0%,100% { transform: translateY(0) translateX(0); }
+  50%   { transform: translateY(-20px) translateX(10px); }
+}
+
+/* -------------------------------------------------
+   Tilt card with moving glare (3‑D depth)
+   ------------------------------------------------- */
+.tilt-card {
+  perspective: 1000px;
+  transform-style: preserve-3d;
+}
+.tilt-card:hover .tilt-glare {
+  opacity: 1;
+  transition: opacity var(--dur-fast);
+}
+.tilt-glare {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    115deg,
+    rgba(255,255,255,0.4) 0%,
+    transparent 50%
+  );
+  opacity: 0;
+  transition: opacity var(--dur-fast);
+}
+
+/* -------------------------------------------------
+   Ripple button (magnetic feel)
+   ------------------------------------------------- */
+.ripple-wrap { position: relative; overflow: hidden; }
+.ripple { position: absolute; border-radius: 50%; background: var(--brand); transform: scale(0); opacity: 1; }
+@keyframes ripple { 0% { transform: scale(0); opacity: 1; } 100% { transform: scale(2); opacity: 0; } }
+.ripple-active .ripple { animation: ripple var(--dur-fast) ease-out forwards; }
+
+/* -------------------------------------------------
+   Heart burst on click / like
+   ------------------------------------------------- */
+.heart-burst { animation: heart-burst var(--dur-fast) ease-out forwards; }
+@keyframes heart-burst {
+  0%   { transform: scale(0); opacity: 1; }
+  100% { transform: scale(1.5); opacity: 0; }
+}
+
+/* -------------------------------------------------
+   RevealOnScroll (fade‑up, blur‑in, clip‑path wipe)
+   ------------------------------------------------- */
+.reveal-up {
+  animation: reveal-up var(--dur-normal) var(--easing-out) forwards;
+}
+@keyframes reveal-up {
+  from { opacity: 0; transform: translateY(20px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* -------------------------------------------------
+   Pulse (premium badges, online dot)
+   ------------------------------------------------- */
+.pulse { animation: pulse 2s ease-in-out infinite; }
+@keyframes pulse {
+  0%,100% { opacity: 1; }
+  50%   { opacity: 0.5; }
+}
+
+/* -------------------------------------------------
+   Gradient‑shift (aurora / mesh background)
+   ------------------------------------------------- */
+.gradient-animate {
+  animation: gradient-shift 15s ease infinite;
+}
+@keyframes gradient-shift {
+  0%   { background-position: 0% 50%; }
+  50%  { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}

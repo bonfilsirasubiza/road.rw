@@ -16,8 +16,7 @@
  *     dashboard instead of a dead end),
  *  4. must not be an auth page (you cannot "return" to the login form).
  *
- * Anything that fails lands on `/home` -> which the router resolves to the
- * member's own dashboard.
+ * Anything that fails lands on the member's own dashboard.
  */
 
 import { canOpenInPortal, portalDashboard } from './portalRedirect'
@@ -31,6 +30,7 @@ const STORAGE_KEY = 'roadnet_intended_destination'
  */
 export const KNOWN_ROUTES = [
   '/',
+  '/dashboard',
   '/login',
   '/register',
   '/signup',
@@ -39,6 +39,13 @@ export const KNOWN_ROUTES = [
   '/forgot-password',
   '/reset-password',
   '/setup',
+  '/about',
+  '/how-it-works',
+  '/features',
+  '/safety-center',
+  '/community',
+  '/communities',
+  '/support/help',
   '/discover',
   '/moments',
   '/profile',
@@ -64,7 +71,9 @@ export const KNOWN_ROUTES = [
 ]
 
 /** Where a visitor goes when nothing valid was remembered. */
-export const DEFAULT_AFTER_AUTH = '/discover'
+export const DEFAULT_AFTER_AUTH = '/dashboard'
+
+export const MEMBER_HOME = '/dashboard'
 
 /** Pages that only make sense before a session, so never a return target. */
 const NEVER_RETURN = ['/login', '/register', '/signup', '/verify-email', '/verify-phone',
@@ -273,29 +282,13 @@ export function requiresProfile(pathname) {
   return NEEDS_PROFILE.includes(path)
 }
 
-/**
- * The final destination after a successful sign-in or sign-up.
- *
- * Order matters: a remembered intent wins, then the profile wizard (because an
- * incomplete profile breaks half the app), then the account's own dashboard.
- * An incomplete profile still keeps the intent, so after setup we go there.
- *
- * Two rules keep this "by role" rather than "by whoever was here last":
- *
- *  1. A remembered intent is only honoured when the account that just signed in
- *     can actually open that page. Without this, a `/discover` intent left behind
- *     by a member CTA dragged a Provider, Organisation or staff account into the
- *     member portal on their next login. It is also what makes the intent safe to
- *     re-persist in `Login.jsx`: a stale one can no longer win.
- *
- *  2. The `/setup` wizard is a member-only step — it is the INDIVIDUAL/USER check
- *     `ProtectedRoute` already enforces. Applying it to every account sent
- *     Providers, Organisations and SuperAdmins to `/setup`, because none of them
- *     have a member profile to complete and all of them report
- *     `profileCompleted: false`. Each now lands on its own portal dashboard.
- */
-export function postAuthTarget(user, locationState, fallback) {
-  const intended = intendedDestination(locationState) || consumeIntended()
+export function postAuthTarget(user, locationState, fallback, consume = true) {
+  const intended = intendedDestination(locationState) || (consume ? consumeIntended() : peekIntended())
+  if (canOpenInPortal(user, MEMBER_HOME)) {
+    return user?.profileCompleted === false && canOpenInPortal(user, '/setup')
+      ? '/setup'
+      : MEMBER_HOME
+  }
   if (intended && canOpenInPortal(user, intended)) return intended
   if (user && user.profileCompleted === false && canOpenInPortal(user, '/setup')) return '/setup'
   if (fallback && canOpenInPortal(user, fallback)) return fallback

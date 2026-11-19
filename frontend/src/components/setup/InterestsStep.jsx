@@ -24,19 +24,21 @@ export default function InterestsStep({ data, update, goBack, goNext }) {
         </div>
       )}
 
-      <div className="rd-step__content">
+      <div className="rd-step__content aj-section">
         <div className="rd-stagger">
           <p className="lg-label flex items-center gap-1.5">
             <Sparkles size={13} aria-hidden="true" /> Your interests
             <span className="font-normal normal-case tracking-normal text-[var(--mute)]">(choose at least 3)</span>
           </p>
-          <InterestPicker value={data.interests} onChange={(v) => update('interests', v)} collapseAfter={10} />
+          <div className="aj-interest-picker">
+            <InterestPicker value={data.interests} onChange={(v) => update('interests', v)} collapseAfter={10} />
+          </div>
 
-          <p className="lg-label mt-5 flex items-center gap-1.5">
+          <p className="lg-label aj-interest-label flex items-center gap-1.5">
             <Compass size={13} aria-hidden="true" /> What brings you here?
             <span className="font-normal normal-case tracking-normal text-[var(--mute)]">(one)</span>
           </p>
-          <div className="lg-chips">
+          <div className="lg-chips aj-chip-cloud">
             {BRING_OPTIONS.map((o) => {
               const on = data.whatBringsYouHere === o.value
               return (
@@ -45,7 +47,7 @@ export default function InterestsStep({ data, update, goBack, goNext }) {
                   type="button"
                   onClick={() => update('whatBringsYouHere', o.value)}
                   aria-pressed={on}
-                  className={`lg-chip ${on ? 'on' : ''}`}
+                  className={`lg-chip aj-chip ${on ? 'on' : ''}`}
                 >
                   {on && <Check size={13} strokeWidth={3} aria-hidden="true" />}
                   {o.label}

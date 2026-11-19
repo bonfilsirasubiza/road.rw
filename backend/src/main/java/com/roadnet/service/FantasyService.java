@@ -180,6 +180,16 @@ public class FantasyService {
         }
     }
 
+    /**
+     * Whether a viewer may see gated adult-category ideas in general browse /
+     * recommendations. Used as a query-level filter so gated content never
+     * leaks into unfiltered listings (defence in depth alongside
+     * {@link #requireAdultCategoryAccess}).
+     */
+    public boolean adultCategoryAccessAllowed(User user) {
+        return adultFlagEnabled() && user != null && user.isFantasyAdultOptin();
+    }
+
     // =======================================================================
     // Caching helper sets (visibility / blocks / connections)
     // =======================================================================
@@ -272,8 +282,9 @@ public class FantasyService {
         Pageable pageable = PageRequest.of(Math.max(0, page), Math.min(50, Math.max(1, size)));
         Page<FantasyExperience> result = experiences.browse(
                 viewer.getId(), FantasyStatus.PUBLISHED, FantasyVisibility.PUBLIC, FantasyVisibility.CONNECTIONS,
-                connectedOwnerIds(viewer.getId()), blockedOwnerIds(viewer.getId()),
+                connectedOwnerIds(viewer.getId()),                 blockedOwnerIds(viewer.getId()),
                 categoryId,
+                adultCategoryAccessAllowed(viewer),
                 blankToNull(city),
                 parseParticipation(participation),
                 blankToNull(q),
@@ -300,7 +311,7 @@ public class FantasyService {
         Page<FantasyExperience> pool = experiences.browse(
                 viewer.getId(), FantasyStatus.PUBLISHED, FantasyVisibility.PUBLIC, FantasyVisibility.CONNECTIONS,
                 connectedOwnerIds(viewer.getId()), blockedOwnerIds(viewer.getId()),
-                null, null, null, null,
+                null, adultCategoryAccessAllowed(viewer), null, null, null,
                 PageRequest.of(0, 100));
         List<FantasyExperience> candidates = pool.getContent().stream()
                 .filter(e -> !e.getOwnerId().equals(viewer.getId()))

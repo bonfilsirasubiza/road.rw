@@ -7,11 +7,6 @@ import { browseExperiences, listCategories, listSaved, saveExperience, unsaveExp
 import { useToast } from '../../context/ToastContext'
 import { PARTICIPATION_LABELS } from './labels'
 
-/**
- * Browse + search for the Fantasy Centre. Drives its filters from real backend
- * parameters only (search text, category, city, participation) so no control on
- * this page is decorative.
- */
 export default function FantasyBrowse() {
   const { slug } = useParams()
   const [params, setParams] = useSearchParams()
@@ -103,82 +98,88 @@ export default function FantasyBrowse() {
   const withSaved = result.content.map((e) => (savedIds.has(e.id) ? { ...e, saved: true } : e))
 
   return (
-    <div className="mx-auto w-full max-w-6xl px-1 py-4 sm:py-6">
-      <header className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h1 className="text-2xl font-extrabold text-heading sm:text-3xl">
-            {category ? category.name : qParam ? `Results for “${qParam}”` : 'All ideas'}
-          </h1>
-          {category?.description && (
-            <p className="mt-1 max-w-2xl text-sm text-slate-500 dark:text-slate-400">{category.description}</p>
-          )}
-          {category?.requiresAdultGate && (
-            <Badge tone="warning" className="mt-2">Adults only · opt-in required</Badge>
-          )}
+    <div className="px-cine-page">
+      <section className="px-cine-section" data-px-reveal>
+        <div className="px-cine-head">
+          <div>
+            <span className="px-cine-badge">
+              <Sparkles className="h-3.5 w-3.5" aria-hidden="true" /> Explore ideas
+            </span>
+            <h1 className="px-cine-title mt-3">
+              {category ? category.name : qParam ? `Results for “${qParam}”` : 'All ideas'}
+            </h1>
+            {category?.description && (
+              <p className="px-cine-copy">{category.description}</p>
+            )}
+            {category?.requiresAdultGate && (
+              <Badge tone="warning" className="mt-2">Adults only · opt-in required</Badge>
+            )}
+          </div>
+          <Button onClick={() => navigate('/fantasy/new')} className="rounded-full">
+            Create an idea
+          </Button>
         </div>
-        <Button onClick={() => navigate('/fantasy/new')} className="rounded-full">
-          Create an idea
-        </Button>
-      </header>
 
-      {/* Search + real filters */}
-      <div className="mt-4 flex flex-wrap items-center gap-2">
-        <form onSubmit={submit} className="relative min-w-[220px] flex-1" role="search">
-          <Search size={16} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" aria-hidden="true" />
-          <input
-            type="search"
-            value={q}
-            onChange={(e) => setQ(e.target.value)}
-            placeholder="Search…"
-            aria-label="Search ideas"
-            className="h-10 w-full rounded-full border border-line bg-white pl-9 pr-3 text-sm outline-none focus:border-brand-400 focus:ring-2 focus:ring-brand-200 dark:bg-portal-surface-dark"
-          />
-        </form>
-        <label className="inline-flex items-center gap-1.5 text-sm text-slate-600 dark:text-slate-300">
-          <SlidersHorizontal size={15} aria-hidden="true" />
-          <span className="sr-only">City</span>
-          <input
-            value={city}
-            onChange={(e) => {
-              setCity(e.target.value)
-              setPage(0)
-            }}
-            placeholder="City"
-            className="h-10 w-32 rounded-full border border-line bg-white px-3 text-sm outline-none focus:border-brand-400 dark:bg-portal-surface-dark"
-          />
-        </label>
-        <label className="text-sm text-slate-600 dark:text-slate-300">
-          <span className="sr-only">Participation type</span>
-          <select
-            value={participation}
-            onChange={(e) => {
-              setParticipation(e.target.value)
-              setPage(0)
-            }}
-            className="h-10 rounded-full border border-line bg-white px-3 text-sm outline-none focus:border-brand-400 dark:bg-portal-surface-dark"
-          >
-            <option value="">Any group size</option>
-            {Object.entries(PARTICIPATION_LABELS).map(([k, v]) => (
-              <option key={k} value={k}>
-                {v}
-              </option>
-            ))}
-          </select>
-        </label>
-      </div>
+        <div className="px-cine-card px-cine-card--pad">
+          <div className="px-cine-form items-end">
+            <form onSubmit={submit} className="relative" role="search">
+              <Search size={16} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" aria-hidden="true" />
+              <input
+                type="search"
+                value={q}
+                onChange={(e) => setQ(e.target.value)}
+                placeholder="Search…"
+                aria-label="Search ideas"
+                className="h-11 w-full rounded-full border border-line bg-white pl-9 pr-3 text-sm outline-none transition focus:border-brand-400 focus:ring-2 focus:ring-brand-200 dark:bg-portal-surface-dark"
+              />
+            </form>
+            <label className="inline-flex items-center gap-1.5 text-sm text-slate-600 dark:text-slate-300">
+              <SlidersHorizontal size={15} aria-hidden="true" />
+              <span className="sr-only">City</span>
+              <input
+                value={city}
+                onChange={(e) => {
+                  setCity(e.target.value)
+                  setPage(0)
+                }}
+                placeholder="City"
+                className="h-11 w-full rounded-full border border-line bg-white px-3 text-sm outline-none transition focus:border-brand-400 dark:bg-portal-surface-dark"
+              />
+            </label>
+            <label className="text-sm text-slate-600 dark:text-slate-300">
+              <span className="sr-only">Participation type</span>
+              <select
+                value={participation}
+                onChange={(e) => {
+                  setParticipation(e.target.value)
+                  setPage(0)
+                }}
+                className="h-11 w-full rounded-full border border-line bg-white px-3 text-sm outline-none transition focus:border-brand-400 dark:bg-portal-surface-dark"
+              >
+                <option value="">Any group size</option>
+                {Object.entries(PARTICIPATION_LABELS).map(([k, v]) => (
+                  <option key={k} value={k}>
+                    {v}
+                  </option>
+                ))}
+              </select>
+            </label>
+          </div>
+        </div>
+      </section>
 
-      {/* Results */}
-      <div className="mt-5">
+      <section className="px-cine-section" data-px-reveal>
         {loading ? (
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="px-cine-grid">
             {[...Array(6)].map((_, i) => (
               <Skeleton key={i} className="h-56 rounded-portal-card" />
             ))}
           </div>
         ) : error ? (
-          <ErrorState title="Could not load ideas" onRetry={() => setPage((p) => p)} />
+          <ErrorState className="px-cine-empty" title="Could not load ideas" onRetry={() => setPage((p) => p)} />
         ) : withSaved.length === 0 ? (
           <EmptyState
+            className="px-cine-empty"
             icon={Sparkles}
             title="No ideas here yet"
             description="Try a different search, or create the first one in this category."
@@ -186,20 +187,22 @@ export default function FantasyBrowse() {
           />
         ) : (
           <>
-            <p className="mb-3 text-sm text-slate-500 dark:text-slate-400">
-              {result.totalElements} idea{result.totalElements === 1 ? '' : 's'}
-            </p>
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="px-cine-head">
+              <p className="px-cine-copy">
+                {result.totalElements} idea{result.totalElements === 1 ? '' : 's'}
+              </p>
+            </div>
+            <div className="px-cine-grid">
               {withSaved.map((e) => (
                 <ExperienceCard key={e.id} exp={e} onSave={onToggleSave} />
               ))}
             </div>
             {result.totalPages > 1 && (
-              <div className="mt-6 flex items-center justify-center gap-2">
+              <div className="px-cine-tabs mt-6 justify-center">
                 <Button variant="ghost" disabled={page === 0} onClick={() => setPage((p) => Math.max(0, p - 1))}>
                   Previous
                 </Button>
-                <span className="text-sm text-slate-500">
+                <span className="px-cine-badge">
                   Page {page + 1} of {result.totalPages}
                 </span>
                 <Button
@@ -213,7 +216,7 @@ export default function FantasyBrowse() {
             )}
           </>
         )}
-      </div>
+      </section>
     </div>
   )
 }

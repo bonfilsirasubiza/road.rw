@@ -34,14 +34,18 @@ const groups = [
 ]
 
 describe('MomentViewer', () => {
-  it('shows the current story with author, caption, time and a disabled reply', () => {
+  it('shows the current story with author, caption, time and a functional reply', () => {
     render(<MomentViewer groups={groups} startIndex={0} />)
     expect(screen.getByRole('dialog')).toHaveAccessibleName('Story 1 of 2')
     expect(screen.getByText('Sunset walk in Kigali')).toBeInTheDocument()
     expect(screen.getByText('Amara')).toBeInTheDocument()
     const recent = new Intl.RelativeTimeFormat(undefined, { numeric: 'auto' }).format(-5, 'minute')
     expect(screen.getByText(recent)).toBeInTheDocument()
-    expect(screen.getByPlaceholderText('Replies are coming soon')).toBeDisabled()
+    const reply = screen.getByPlaceholderText('Send a reply…')
+    expect(reply).toBeEnabled()
+    expect(screen.getByRole('button', { name: 'Send reply' })).toBeDisabled()
+    fireEvent.change(reply, { target: { value: 'Looks beautiful' } })
+    expect(screen.getByRole('button', { name: 'Send reply' })).toBeEnabled()
   })
 
   it('navigates with the arrow keys and the chevron buttons', () => {

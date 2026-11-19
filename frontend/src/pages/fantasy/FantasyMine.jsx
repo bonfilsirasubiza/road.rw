@@ -52,46 +52,52 @@ export default function FantasyMine() {
   }
 
   return (
-    <div className="mx-auto w-full max-w-6xl px-1 py-4 sm:py-6">
-      <header className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-2xl font-extrabold text-heading">My Experiences</h1>
-        <Button onClick={() => navigate('/fantasy/new')} className="rounded-full" leftIcon={<Plus size={16} />}>
-          Create idea
-        </Button>
-      </header>
+    <div className="px-cine-page">
+      <section className="px-cine-section" data-px-reveal>
+        <div className="px-cine-head">
+          <div>
+            <span className="px-cine-badge">
+              <Plus className="h-3.5 w-3.5" aria-hidden="true" /> Your catalogue
+            </span>
+            <h1 className="px-cine-title mt-3">My Experiences</h1>
+          </div>
+          <Button onClick={() => navigate('/fantasy/new')} className="rounded-full" leftIcon={<Plus size={16} />}>
+            Create idea
+          </Button>
+        </div>
 
-      <div className="mt-4">
-        <Tabs tabs={TABS} value={tab} onChange={setTab} />
-      </div>
+        <Tabs tabs={TABS} value={tab} onChange={setTab} className="px-cine-tabs mt-4" />
+      </section>
 
-      <div className="mt-5">
+      <section className="px-cine-section" data-px-reveal>
         {loading ? (
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="px-cine-grid">
             {[...Array(3)].map((_, i) => (
               <Skeleton key={i} className="h-56 rounded-portal-card" />
             ))}
           </div>
         ) : error ? (
-          <ErrorState title="Could not load your experiences" onRetry={load} />
+          <ErrorState className="px-cine-empty" title="Could not load your experiences" onRetry={load} />
         ) : items.length === 0 ? (
           <EmptyState
+            className="px-cine-empty"
             icon={Plus}
             title={tab ? 'Nothing here' : 'You have not created any ideas yet'}
             description="Create an idea others can one day join."
             action={<Button onClick={() => navigate('/fantasy/new')}>Create an idea</Button>}
           />
         ) : (
-          <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="px-cine-grid">
             {items.map((e) => (
-              <li key={e.id} className="flex flex-col gap-3">
+              <article key={e.id} className="flex min-w-0 flex-col gap-3">
                 <ExperienceCard exp={e} />
-                <div className="flex flex-wrap items-center gap-2 text-xs">
+                <div className="px-cine-card px-cine-card--pad flex flex-wrap items-center gap-2 text-xs">
                   <Badge tone={STATUS_TONES[e.status]}>{STATUS_LABELS[e.status]}</Badge>
                   <Badge tone="outline">{VISIBILITY_LABELS[e.visibility]}</Badge>
                   <span className="ml-auto flex gap-1.5">
                     <Link
                       to={`/fantasy/edit/${e.id}`}
-                      className="inline-flex h-7 items-center gap-1 rounded-full bg-slate-100 px-2.5 font-semibold text-heading ring-1 ring-line hover:bg-slate-200"
+                      className="px-cine-badge no-underline transition-transform hover:-translate-y-0.5"
                     >
                       <Pencil size={12} aria-hidden="true" /> Edit
                     </Link>
@@ -100,7 +106,7 @@ export default function FantasyMine() {
                         type="button"
                         disabled={busy}
                         onClick={() => act(() => restoreExperience(e.id), 'Idea restored')}
-                        className="inline-flex h-7 items-center gap-1 rounded-full bg-slate-100 px-2.5 font-semibold text-heading ring-1 ring-line hover:bg-slate-200 disabled:opacity-50"
+                        className="px-cine-badge transition-transform hover:-translate-y-0.5 disabled:opacity-50"
                       >
                         <RotateCcw size={12} aria-hidden="true" /> Restore
                       </button>
@@ -109,18 +115,18 @@ export default function FantasyMine() {
                         type="button"
                         disabled={busy}
                         onClick={() => act(() => archiveExperience(e.id), 'Idea archived')}
-                        className="inline-flex h-7 items-center gap-1 rounded-full bg-slate-100 px-2.5 font-semibold text-heading ring-1 ring-line hover:bg-slate-200 disabled:opacity-50"
+                        className="px-cine-badge transition-transform hover:-translate-y-0.5 disabled:opacity-50"
                       >
                         <Archive size={12} aria-hidden="true" /> Archive
                       </button>
                     )}
                   </span>
                 </div>
-              </li>
+              </article>
             ))}
-          </ul>
+          </div>
         )}
-      </div>
+      </section>
     </div>
   )
 }

@@ -47,8 +47,8 @@ const STATUS_STYLE = {
 const TYPE_STYLE = {
   topup: 'bg-blue-50 text-blue-700 ring-blue-200',
   withdrawal: 'bg-rose-50 text-rose-700 ring-rose-200',
-  booking: 'bg-indigo-50 text-indigo-700 ring-indigo-200',
-  subscription: 'bg-purple-50 text-purple-700 ring-purple-200',
+  booking: 'bg-rose-50 text-rose-700 ring-rose-200',
+  subscription: 'bg-slate-100 text-slate-700 ring-slate-200',
 }
 
 const MOCK_TRANSACTIONS = [
@@ -211,79 +211,80 @@ export default function WalletsPage() {
 
   if (loading) {
     return (
-      <div className="flex min-h-[60vh] items-center justify-center">
-        <div className="flex flex-col items-center gap-2">
-          <Loader2 className="h-8 w-8 animate-spin text-slate-400" />
-          <p className="text-sm text-slate-500">Loading wallet…</p>
+      <div className="px-cine-page">
+        <div className="px-cine-empty">
+          <Loader2 className="h-8 w-8 animate-spin text-rose-500" />
+          <p>Loading wallet…</p>
         </div>
       </div>
     )
   }
 
   return (
-    <div className="max-w-5xl mx-auto px-4 py-6 sm:px-6 sm:py-8 space-y-6">
-      <header className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h1 className="text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl">Wallet</h1>
-          <p className="mt-1 text-sm text-slate-500">
-            Manage your Road Wallet balance, top up, withdraw and view your transaction history.
+    <div className="px-cine-page">
+      <section className="px-cine-section" data-px-reveal>
+        <div className="px-cine-head">
+          <div>
+            <h1 className="px-cine-title">Wallet</h1>
+            <p className="px-cine-copy">Manage your balance, move money and review every transaction.</p>
+          </div>
+          <div className="flex items-center gap-2">
+            <label className="text-xs font-semibold text-slate-500 uppercase tracking-tighter" htmlFor="wallet-currency">
+              Currency
+            </label>
+            <select
+              id="wallet-currency"
+              value={currency}
+              onChange={(e) => setCurrency(e.target.value)}
+              className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm font-medium text-slate-900 outline-none focus:border-rose-600 focus:ring-1 focus:ring-rose-600"
+            >
+              {CURRENCIES.map((c) => (
+                <option key={c.code} value={c.code}>
+                  {c.symbol} {c.label}
+                </option>
+              ))}
+            </select>
+          </div>
+        </div>
+      </section>
+
+      <section className="px-cine-card px-cine-card--pad" data-px-reveal>
+        <span className="px-cine-floating-mark" style={{ top: 18, right: 18 }}>
+          <Banknote className="h-5 w-5" aria-hidden="true" />
+        </span>
+        <div className="pr-14">
+          <span className="px-cine-badge">Money Wallet</span>
+          <div className="mt-4 flex flex-wrap items-baseline gap-2">
+            <span className="px-cine-title" style={{ fontSize: 'clamp(2.25rem, 4vw, 3.25rem)', lineHeight: 1 }}>
+              {currencySymbol} {displayBalance}
+            </span>
+            <span className="text-base font-semibold text-slate-500">{currency}</span>
+          </div>
+          <p className="mt-3 text-xs text-slate-500">
+            Available to spend · {user ? (user.email || 'member@road.rw') : 'member@road.rw'}
           </p>
         </div>
-        <div className="flex items-center gap-2">
-          <label className="text-xs font-semibold text-slate-500 uppercase tracking-tighter">Currency</label>
-          <select
-            value={currency}
-            onChange={(e) => setCurrency(e.target.value)}
-            className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm font-medium text-slate-900 outline-none focus:border-rose-600 focus:ring-1 focus:ring-rose-600"
-          >
-            {CURRENCIES.map((c) => (
-              <option key={c.code} value={c.code}>
-                {c.symbol} {c.label}
-              </option>
-            ))}
-          </select>
-        </div>
-      </header>
-
-      {/* Financial overview banner */}
-      <section className="rounded-2xl bg-gradient-to-r from-slate-900 to-slate-800 p-8 text-white shadow-lg">
-        <div className="flex items-center justify-between">
-          <div>
-            <p className="text-sm text-slate-300 uppercase tracking-tighter">Money Wallet (FRW)</p>
-            <div className="mt-1 flex items-baseline gap-1">
-              <span className="text-5xl font-extrabold">{currencySymbol} {displayBalance}</span>
-              <span className="text-lg font-medium text-slate-300">{currency}</span>
-            </div>
-            <p className="mt-1 text-xs text-slate-400">
-              Available to spend · {user ? (user.email || 'member@road.rw') : 'member@road.rw'}
-            </p>
-          </div>
-          <div className="flex h-12 w-12 items-center justify-center rounded-full bg-white/10 backdrop-blur">
-            <Banknote className="h-6 w-6" />
-          </div>
-        </div>
-        <div className="mt-6 flex flex-wrap gap-3">
+        <div className="mt-7 flex flex-wrap gap-3">
           <button
             type="button"
             onClick={() => setTopUpOpen(true)}
-            className="inline-flex items-center gap-2 rounded-xl bg-white px-4 py-2.5 text-sm font-semibold text-slate-900 shadow-sm transition hover:bg-slate-100"
+            className="inline-flex items-center gap-2 rounded-xl bg-rose-600 px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-rose-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-600 focus-visible:ring-offset-2"
           >
             <ArrowDownToLine className="h-4 w-4" /> Top up
           </button>
           <button
             type="button"
             onClick={() => setWithdrawOpen(true)}
-            className="inline-flex items-center gap-2 rounded-xl border border-white/20 px-4 py-2.5 text-sm font-semibold text-white hover:bg-white/20 transition"
+            className="inline-flex items-center gap-2 rounded-xl border border-rose-200 bg-white px-5 py-2.5 text-sm font-semibold text-rose-700 transition hover:bg-rose-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-600 focus-visible:ring-offset-2"
           >
             <ArrowUpFromLine className="h-4 w-4" /> Withdraw
           </button>
         </div>
       </section>
 
-      {/* Transaction history */}
-      <section className="mt-6 rounded-2xl border border-slate-200 bg-white shadow-sm overflow-hidden">
-        <div className="px-5 py-4 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3 sm:px-6 sm:py-3">
-          <h2 className="text-sm font-semibold text-slate-900">Transaction History</h2>
+      <section className="px-cine-card px-cine-section overflow-hidden" data-px-reveal>
+        <div className="px-cine-head border-b border-slate-100 px-5 py-4 sm:px-6 sm:py-3">
+          <h2 className="px-cine-title">Transaction History</h2>
           <div className="relative w-full sm:w-64">
             <Lock className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" aria-hidden="true" />
             <input
@@ -294,7 +295,7 @@ export default function WalletsPage() {
           </div>
         </div>
 
-        <div className="overflow-x-auto">
+        <div className="px-cine-table-wrap m-3">
           <table className="w-full text-sm">
             <thead>
               <tr className="text-left border-b border-slate-200">
@@ -363,7 +364,7 @@ export default function WalletsPage() {
             <button
               type="button"
               onClick={() => setTopUpOpen(false)}
-              className="rounded-lg px-4 py-2 text-sm font-medium text-slate-600 transition hover:bg-slate-50"
+              className="rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-slate-600 transition hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-600"
             >
               Cancel
             </button>
@@ -371,7 +372,7 @@ export default function WalletsPage() {
               type="button"
               onClick={handleTopUp}
               disabled={topUpBusy || !topUpAmount || Number(topUpAmount) <= 0}
-              className="rounded-lg px-4 py-2.5 text-sm font-semibold text-white bg-rose-600 hover:bg-rose-700 transition disabled:opacity-60"
+              className="inline-flex items-center gap-2 rounded-xl bg-rose-600 px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-rose-700 disabled:cursor-not-allowed disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-600 focus-visible:ring-offset-2"
             >
               {topUpBusy ? 'Processing…' : 'Confirm top-up'}
             </button>
@@ -441,7 +442,7 @@ export default function WalletsPage() {
             <button
               type="button"
               onClick={() => setWithdrawOpen(false)}
-              className="rounded-lg px-4 py-2 text-sm font-medium text-slate-600 transition hover:bg-slate-50"
+              className="rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-slate-600 transition hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-600"
             >
               Cancel
             </button>
@@ -449,7 +450,7 @@ export default function WalletsPage() {
               type="button"
               onClick={handleWithdraw}
               disabled={withdrawBusy || !withdrawAmount || Number(withdrawAmount) <= 0 || Number(withdrawAmount) > availableBalance || !withdrawAccount.trim()}
-              className="rounded-lg px-4 py-2.5 text-sm font-semibold text-white bg-rose-600 hover:bg-rose-700 transition disabled:opacity-60"
+              className="inline-flex items-center gap-2 rounded-xl bg-rose-600 px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-rose-700 disabled:cursor-not-allowed disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-600 focus-visible:ring-offset-2"
             >
               {withdrawBusy ? 'Sending…' : 'Confirm withdrawal'}
             </button>
@@ -457,6 +458,16 @@ export default function WalletsPage() {
         }
       >
         <div className="space-y-5">
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-rose-100 bg-rose-50/70 px-4 py-3">
+            <div>
+              <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-slate-500">Available to withdraw</p>
+              <p className="mt-1 font-display text-xl font-semibold text-slate-900">
+                {currencySymbol} {availableBalance.toLocaleString('en-US')}
+              </p>
+            </div>
+            <span className="px-cine-badge">Secure payout</span>
+          </div>
+
           <div>
             <label className="block text-xs font-semibold text-slate-500 uppercase tracking-tighter mb-2">Amount ({currency})</label>
             <input

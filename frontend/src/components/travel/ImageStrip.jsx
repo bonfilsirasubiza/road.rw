@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { momentImage, autoImageFor } from '../../utils/autoImage'
+import { autoImageFor } from '../../utils/autoImage'
 
 /**
  * A thin, full-width cross-fading image strip — NOT a hero card. It cycles a
@@ -38,7 +38,7 @@ export default function ImageStrip({ items = [], interval = 4200, className = ''
       {items.map((item, i) => (
         <img
           key={item.id}
-          src={momentImage({ id: item.id, content: item.caption })}
+          src={autoImageFor({ id: item.id, category: 'TRAVEL', title: item.caption })}
           alt=""
           loading="lazy"
           className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-1000 ease-in-out ${

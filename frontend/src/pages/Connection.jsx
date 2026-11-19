@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef, useCallback, useMemo } from 'react'
 import { useNavigate, Link, useSearchParams } from 'react-router-dom'
 import useRequireAuthRedirect from '../hooks/useRequireAuthRedirect'
+import { useAuth } from '../context/AuthContext'
 import api from '../api/client'
 import {
   Mic, X, ShieldAlert,
@@ -22,6 +23,7 @@ import ConfirmDialog from '../components/messages/ConfirmDialog'
 import { sharedFilesFromMessages } from '../components/messages/helpers'
 import { initiateDivorce } from '../api/divorce'
 import { CaptureGuardProvider, useCaptureGuard, ProtectedMessage, ProtectedReveal } from '../components/ProtectedContent'
+import '../components/messages/messages-premium.css'
 
 /**
  * Free members get 10 messages per day (resetting at midnight UTC), then the
@@ -777,6 +779,7 @@ function Conversation({ conn, otherUser, myId, socket, onlineInitial, onBack, on
   const typingResetRef = useRef(null)
   const recordingSentAtRef = useRef(0)
   const recordingResetRef = useRef(null)
+  const onlineInitialRef = useRef(!!onlineInitial)
 
   const connectionId = conn.connectionId
 
@@ -822,7 +825,7 @@ function Conversation({ conn, otherUser, myId, socket, onlineInitial, onBack, on
     setEditing(null)
     setReplyTo(null)
     setText('')
-    setOtherOnline(!!onlineInitial)
+    setOtherOnline(onlineInitialRef.current)
     setOtherTyping(false)
     setOtherRecording(false)
     setSearchOpen(false)
@@ -835,7 +838,7 @@ function Conversation({ conn, otherUser, myId, socket, onlineInitial, onBack, on
       if (typingResetRef.current) clearTimeout(typingResetRef.current)
       if (recordingResetRef.current) clearTimeout(recordingResetRef.current)
     }
-  }, [connectionId, onlineInitial, loadLatest])
+  }, [connectionId, loadLatest])
 
   useEffect(() => {
     const off = socket.onEvent((ev) => {
@@ -846,11 +849,11 @@ function Conversation({ conn, otherUser, myId, socket, onlineInitial, onBack, on
         return
       }
       if (ev.type === 'presence') {
-        if (ev.userId === otherUser?.id && ev.connectionId === connectionId) setOtherOnline(!!ev.online)
+        if (String(ev.userId) === String(otherUser?.id) && String(ev.connectionId) === String(connectionId)) setOtherOnline(!!ev.online)
         return
       }
       if (ev.type === 'typing') {
-        if (ev.userId === otherUser?.id && ev.connectionId === connectionId) {
+        if (String(ev.userId) === String(otherUser?.id) && String(ev.connectionId) === String(connectionId)) {
           setOtherTyping(!!ev.typing)
           if (ev.typing) {
             if (typingResetRef.current) clearTimeout(typingResetRef.current)
@@ -860,7 +863,7 @@ function Conversation({ conn, otherUser, myId, socket, onlineInitial, onBack, on
         return
       }
       if (ev.type === 'recording') {
-        if (ev.userId === otherUser?.id && ev.connectionId === connectionId) {
+        if (String(ev.userId) === String(otherUser?.id) && String(ev.connectionId) === String(connectionId)) {
           setOtherRecording(!!ev.recording)
           if (ev.recording) {
             if (recordingResetRef.current) clearTimeout(recordingResetRef.current)
@@ -871,7 +874,7 @@ function Conversation({ conn, otherUser, myId, socket, onlineInitial, onBack, on
       }
       if (ev.type === 'read') {
         if (!ev.connectionId || ev.connectionId === connectionId) {
-          setMessages((prev) => prev.map((m) => (m.senderId === myId ? { ...m, readAt: m.readAt || 'now' } : m)))
+          setMessages((prev) => prev.map((m) => (String(m.senderId) === String(myId) ? { ...m, readAt: m.readAt || 'now' } : m)))
         }
         return
       }
@@ -882,22 +885,22 @@ function Conversation({ conn, otherUser, myId, socket, onlineInitial, onBack, on
       // returns a 403; without the equivalent frame the optimistic bubble
       // would never resolve and the member would see nothing at all.
       if (ev.type === 'message_error') {
-        if (ev.connectionId && ev.connectionId !== connectionId) return
+        if (ev.connectionId && String(ev.connectionId) !== String(connectionId)) return
         setErrorMsg(ev.reason || 'Message could not be sent.')
         if (ev.upgradeRequired) onUpgrade?.('TEXT_MESSAGE', ev.reason)
         onEntitlementChange?.()
         return
       }
       if (ev.type === 'call_rejected') {
-        if (ev.connectionId && ev.connectionId !== connectionId) return
+        if (ev.connectionId && String(ev.connectionId) !== String(connectionId)) return
         setErrorMsg(ev.reason || 'Calls need a paid subscription.')
         if (ev.upgradeRequired) onUpgrade?.('VOICE_CALL', ev.reason)
         return
       }
-      if (ev.connectionId && ev.connectionId !== connectionId) return
+      if (ev.connectionId && String(ev.connectionId) !== String(connectionId)) return
       if (!ev.message) return
       const msg = ev.message
-      if (ev.type === 'new_message' && msg.senderId !== myId) {
+      if (ev.type === 'new_message' && String(msg.senderId) !== String(myId)) {
         api.post(`/chat/${connectionId}/read`).catch(() => {})
         onReadAll(connectionId)
       }
@@ -1349,7 +1352,7 @@ useEffect(() => {
   }
 
   return (
-    <div className="flex h-full min-h-0 w-full flex-1 flex-col overflow-hidden bg-white">
+    <div className="rd-msg-panel flex h-full min-h-0 w-full flex-1 flex-col overflow-hidden">
       <div className="relative flex min-h-0 w-full flex-1 overflow-hidden">
         <div className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
           <ChatHeader
@@ -1385,7 +1388,7 @@ useEffect(() => {
         />
 
         {searchOpen && (
-          <div className="border-b border-[color:var(--c-border)] rd-msg-surface p-3">
+          <div className="border-b border-[color:var(--c-border)] rd-msg-panel p-3">
             <form onSubmit={runSearch} className="flex gap-2">
               <input
                 value={searchQ}
@@ -1402,11 +1405,11 @@ useEffect(() => {
                 {results.total === 0 ? (
                   <p className="rd-msg-muted text-xs">No matches.</p>
                 ) : (
-                  <ul className="space-y-1">
+                  <ul className="px-cine-list">
                     {results.results.map((r) => (
                       <li key={r.id}>
-                        <button type="button" onClick={() => goToMessage(r.id)} className="rd-msg-focus w-full rounded-xl border border-[color:var(--c-border)] rd-msg-panel px-3 py-2 text-left text-xs hover:bg-[color:var(--c-hover)]">
-                          <span className="font-semibold">{r.senderId === myId ? 'You' : otherUser.displayName}</span>
+                        <button type="button" onClick={() => goToMessage(r.id)} className="px-cine-list-item rd-msg-focus w-full text-left text-xs">
+                          <span className="font-semibold">{String(r.senderId) === String(myId) ? 'You' : otherUser.displayName}</span>
                           <span className="rd-msg-muted ml-2">{fmtTime(r.createdAt)}</span>
                           <p className="mt-0.5 truncate text-[color:var(--c-muted)]">{r.deleted ? 'This message was deleted' : r.content}</p>
                         </button>
@@ -1427,7 +1430,7 @@ useEffect(() => {
               messages={messages}
               myId={myId}
               otherUser={otherUser}
-              loading={loadingInit && messages.length === 0}
+              loading={false}
               hasMore={hasMore}
               loadingOlder={loadingOlder}
               onLoadOlder={loadOlder}
@@ -1444,6 +1447,7 @@ useEffect(() => {
               onReact={reactToMessage}
               editing={editing}
               editText={editText}
+              setEditText={setEditText}
               saveEdit={saveEdit}
               cancelEdit={cancelEdit}
             />
@@ -1631,14 +1635,14 @@ function UpgradePrompt({ feature, message, onClose }) {
         if (e.target === e.currentTarget) onClose()
       }}
     >
-      <div className="w-full max-w-sm overflow-hidden rounded-t-3xl bg-white p-6 shadow-2xl sm:rounded-3xl">
+      <div className="px-cine-card px-cine-card--pad w-full max-w-sm overflow-hidden sm:rounded-3xl">
         <div className="flex items-start gap-3">
-          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-amber-50 text-amber-600 ring-1 ring-amber-100">
+          <span className="rd-msg-blush flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl text-[color:var(--c-crimson)]">
             <Crown className="h-5 w-5" />
           </span>
           <div className="min-w-0">
-            <h3 className="text-base font-extrabold tracking-tight text-slate-900">{copy.title}</h3>
-            <p className="mt-1 text-sm text-slate-500">{copy.body}</p>
+            <h3 className="px-cine-title text-base">{copy.title}</h3>
+            <p className="px-cine-copy mt-1">{copy.body}</p>
           </div>
         </div>
 
@@ -1652,7 +1656,7 @@ function UpgradePrompt({ feature, message, onClose }) {
           </Link>
           <button
             onClick={onClose}
-            className="rounded-2xl px-4 py-2.5 text-sm font-semibold text-slate-500 transition hover:bg-slate-100 hover:text-slate-800"
+            className="rounded-2xl px-4 py-2.5 text-sm font-semibold text-[color:var(--c-muted)] transition hover:bg-[color:var(--c-hover)] hover:text-[color:var(--c-ink)]"
           >
             Not now
           </button>
@@ -1664,7 +1668,7 @@ function UpgradePrompt({ feature, message, onClose }) {
 
 function PendingRow({ row, onClick }) {
   return (
-    <button onClick={onClick} className="w-full flex items-center gap-3 rounded-xl px-3 py-2.5 hover:bg-slate-50 transition text-left">
+    <button onClick={onClick} className="px-cine-list-item w-full text-left">
       <div className="relative shrink-0">
         <div className="h-10 w-10 rounded-full overflow-hidden bg-slate-100 text-slate-400 flex items-center justify-center ring-2 ring-amber-100">
           {row.recipientProfileImage
@@ -1723,7 +1727,14 @@ function ChatInner() {
 
   const socket = useChatSocket()
 
-  const myId = JSON.parse(localStorage.getItem('roadnet_user') || '{}').id
+  const { user } = useAuth() || {}
+  let cachedUserId
+  try {
+    cachedUserId = JSON.parse(localStorage.getItem('roadnet_user') || '{}').id
+  } catch {
+    cachedUserId = undefined
+  }
+  const myId = user?.id ?? cachedUserId
 
   const showToast = (msg) => {
     setToast(msg)
@@ -1797,7 +1808,7 @@ function ChatInner() {
           if (!old) return prev
           return { ...prev, [ev.connectionId]: { ...old, lastMessage: ev.message } }
         })
-        if (ev.message.senderId !== myId && ev.connectionId !== activeConn?.connectionId) {
+        if (String(ev.message.senderId) !== String(myId) && String(ev.connectionId) !== String(activeConn?.connectionId)) {
           setUnreadMap((prev) => ({ ...prev, [ev.connectionId]: (prev[ev.connectionId] || 0) + 1 }))
         }
         return
@@ -1852,13 +1863,13 @@ function ChatInner() {
         }
         return
       }
-      if (ev.type === 'call_offer' && ev.from && ev.from.userId !== myId) {
+      if (ev.type === 'call_offer' && ev.from && String(ev.from.userId) !== String(myId)) {
         setCall((prev) => {
           if (prev) {
             socket.send({ type: 'call_reject', connectionId: prev.connectionId, callId: prev.callId })
             return prev
           }
-          const otherConn = connections.find((c) => c.otherUser?.id === ev.from.userId) || activeConn
+          const otherConn = connections.find((c) => String(c.otherUser?.id) === String(ev.from.userId)) || activeConn
           return {
             phase: 'incoming',
             callId: ev.callId,
@@ -1891,9 +1902,12 @@ function ChatInner() {
   // Deep link from a notification: /connection?connection=<id> opens that thread
   // as soon as the connection list has loaded, and keeps it in sync on back/forward.
   useEffect(() => {
-    if (loading || connections.length === 0) return
     const wanted = searchParams.get('connection')
-    if (!wanted) return
+    if (!wanted) {
+      if (activeConn) setActiveConn(null)
+      return
+    }
+    if (loading || connections.length === 0) return
     const match = connections.find((c) => String(c.connectionId) === wanted)
     if (match && activeConn?.connectionId !== match.connectionId) {
       setActiveConn(match)
@@ -1942,25 +1956,14 @@ function ChatInner() {
     return (tb || '').localeCompare(ta || '')
   })
 
-  if (loading) {
-    return (
-      <div className="flex items-center justify-center h-64">
-        <div className="flex flex-col items-center gap-3">
-          <span className="h-10 w-10 rounded-full border-[3px] border-slate-200 border-t-primary rd-spin" />
-          <p className="text-sm text-slate-400">Loading messages…</p>
-        </div>
-      </div>
-    )
-  }
-
   if (error && connections.length === 0) {
     return (
-      <div className="flex items-center justify-center py-16 px-6">
-        <div className="w-full max-w-md rounded-[1.75rem] bg-white p-8 text-center shadow-xl ring-1 ring-slate-100">
-          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-red-50 text-red-600 ring-1 ring-red-100">
+      <div className="px-cine-page px-cine-empty" data-px-reveal>
+        <div className="px-cine-card px-cine-card--pad w-full max-w-md text-center">
+          <div className="px-cine-badge mx-auto flex h-14 w-14 items-center justify-center rounded-2xl text-red-600">
             <ShieldAlert className="h-7 w-7" />
           </div>
-          <p className="mt-4 text-sm text-slate-600">{error}</p>
+          <p className="px-cine-copy mt-4">{error}</p>
           <button onClick={() => navigate('/discover')} className="mt-6 rounded-xl bg-accent-gradient px-5 py-2.5 text-sm font-semibold text-white shadow-lg shadow-primary/25">
             Explore Discover
           </button>
@@ -1970,9 +1973,11 @@ function ChatInner() {
   }
 
   const selectedConn = activeConn
+    ? connections.find((c) => String(c.connectionId) === String(activeConn.connectionId)) || activeConn
+    : null
 
   return (
-    <div className="rd-messages h-screen w-full overflow-hidden flex flex-col m-0 p-0 bg-white">
+    <div className="rd-messages px-msg-surface flex h-full min-h-0 w-full flex-col overflow-hidden m-0 p-0 bg-white" data-px-reveal>
       <div className="flex h-full w-full overflow-hidden m-0 p-0">
         <aside className={`${selectedConn || showAddFriends ? 'hidden' : 'flex'} h-full min-h-0 w-full shrink-0 flex-col border-r border-[color:var(--c-border)] lg:flex lg:w-[340px] xl:w-[380px]`}>
           <ConversationList
@@ -1983,8 +1988,8 @@ function ChatInner() {
             recordingMap={recordingMap}
             onlineUsers={socket.onlineUsers}
             activeId={selectedConn?.connectionId}
-            loading={loading}
-            myId={myId}
+              loading={false}
+              myId={myId}
             pendingIntros={pendingIntros}
             onSelect={openConversation}
             onAddFriends={() => setShowAddFriends(true)}
@@ -2046,7 +2051,7 @@ function ChatInner() {
       )}
 
       {toast && (
-        <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-[90] rounded-2xl bg-slate-900 text-white px-4 py-2.5 text-sm font-medium shadow-2xl">
+        <div className="rd-msg-pop fixed bottom-6 left-1/2 z-[90] -translate-x-1/2 rounded-full bg-slate-900 px-4 py-2.5 text-sm font-medium text-white shadow-2xl">
           {toast}
         </div>
       )}
@@ -2064,10 +2069,10 @@ function ChatInner() {
 
       {zoomImg && (
         <div
-          className="fixed inset-0 z-50 bg-black/70 flex items-center justify-center p-6 cursor-zoom-out"
+          className="fixed inset-0 z-50 flex cursor-zoom-out items-center justify-center bg-slate-950/70 p-6 backdrop-blur-sm"
           onClick={() => setZoomImg(null)}
         >
-          <img src={zoomImg} alt="Preview" className="max-h-[80vh] max-w-full rounded-2xl object-contain bg-night-900 shadow-2xl" />
+          <img src={zoomImg} alt="Preview" className="rd-msg-pop max-h-[80vh] max-w-full rounded-2xl object-contain bg-white shadow-2xl" />
           <button
             onClick={(e) => { e.stopPropagation(); setZoomImg(null) }}
             className="absolute top-5 right-5 flex h-11 w-11 items-center justify-center rounded-full bg-white/20 text-white backdrop-blur transition hover:bg-white/30"

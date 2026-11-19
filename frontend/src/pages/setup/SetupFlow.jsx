@@ -1,5 +1,5 @@
 ﻿import { useState, useEffect, useRef } from 'react'
-import { useNavigate, Link } from 'react-router-dom'
+import { useNavigate } from 'react-router-dom'
 import api from '../../api/client'
 import { useAuth } from '../../context/AuthContext'
 import PhotoUploadStep from '../../components/setup/PhotoUploadStep'
@@ -8,10 +8,10 @@ import InterestsStep from '../../components/setup/InterestsStep'
 import PreferencesStep from '../../components/setup/PreferencesStep'
 import LanguagesStep from '../../components/setup/LanguagesStep'
 import FinalReviewStep from '../../components/setup/FinalReviewStep'
-import { beginSetupCompletion, consumeIntended, endSetupCompletion, rememberIntended } from '../../utils/authRedirect'
-import { Check, Heart, Sparkles, ShieldCheck, Users, Globe2, AlertCircle } from 'lucide-react'
+import { AuthJourneyShell } from '../../components/auth/AuthJourneyShell'
+import { beginSetupCompletion, consumeIntended, endSetupCompletion, MEMBER_HOME, rememberIntended } from '../../utils/authRedirect'
+import { Check, Heart, Sparkles, AlertCircle, Camera, UserRound, Compass, Languages, ClipboardCheck } from 'lucide-react'
 import useReducedMotion from '../../components/motion/useReducedMotion'
-import { AuthStyles, SimpleLoveBackground } from '../../components/auth/AuthVisuals'
 import '../../styles/setup-motion.css'
 
 const STEP_COUNT = 6
@@ -22,25 +22,26 @@ const LEAVE_HOLD = 560
 const STEPS = [PhotoUploadStep, PersonalInfoStep, InterestsStep, PreferencesStep, LanguagesStep, FinalReviewStep]
 
 const DEFAULT_DATA = {
-    bio: '',
-    gender: 'FEMALE',
-    dob: '',
-    country: '',
-    relationshipStatus: '',
-    whatBringsYouHere: '',
-    interests: [],
-    newInterest: '',
-    preferences: {
-      intentions: [],
-      geoScopes: [],
-      diasporaLive: '',
-      diasporaOrigin: '',
-      diasporaConnect: '',
-      intercontinentalMode: ''
-    },
-    chosenLanguages: [],
-    photos: {}
-  }
+  bio: '',
+  gender: 'FEMALE',
+  dob: '',
+  country: '',
+  relationshipStatus: '',
+
+  whatBringsYouHere: '',
+  interests: [],
+  newInterest: '',
+  preferences: {
+    intentions: [],
+    geoScopes: [],
+    diasporaLive: '',
+    diasporaOrigin: '',
+    diasporaConnect: '',
+    intercontinentalMode: ''
+  },
+  chosenLanguages: [],
+  photos: {}
+}
 
 const sanitizeDraft = (value) => {
   const photos = {}
@@ -48,30 +49,16 @@ const sanitizeDraft = (value) => {
     photos[key] = entry ? { ...entry, dataUrl: undefined } : entry
   }
   return { ...value, photos }
+
 }
 
 const STEP_TITLES = [
-  { title: 'Add your photos', subtitle: 'Two simple photos, AI-checked, so people meet the real you.', label: 'Photos' },
-  { title: 'Personal information', subtitle: 'Basic details that help match you with compatible people.', label: 'Personal' },
-  { title: 'Interests & intentions', subtitle: 'Select what you love and what brings you here.', label: 'Interests' },
-  { title: 'Your preferences', subtitle: 'Tell us what you\u2019re looking for and where you want to connect.', label: 'Matches' },
-  { title: 'Languages', subtitle: 'A few languages help others know how to reach you.', label: 'Languages' },
-  { title: 'Review & finish', subtitle: 'Take a final look — then unlock Discover.', label: 'Review' },
-]
-
-const STEP_MEDIA = [
-  { caption: 'Let people meet the real you.' },
-  { caption: 'The little details that bring you closer.' },
-  { caption: 'Share what lights you up.' },
-  { caption: 'Tell us who you hope to meet.' },
-  { caption: 'Connect in any voice you love.' },
-  { caption: 'You\u2019re all set. Welcome to Discover.' },
-]
-
-const TRUST = [
-  { Icon: ShieldCheck, label: 'Safe & Secure' },
-  { Icon: Users, label: 'Real People' },
-  { Icon: Globe2, label: 'Across Rwanda' },
+  { title: 'Add your photos', subtitle: 'Two simple photos, AI-checked, so people meet the real you.', label: 'Photos', icon: Camera },
+  { title: 'Personal information', subtitle: 'Basic details that help match you with compatible people.', label: 'Personal', icon: UserRound },
+  { title: 'Interests & intentions', subtitle: 'Select what you love and what brings you here.', label: 'Interests', icon: Compass },
+  { title: 'Your preferences', subtitle: 'Tell us what you’re looking for and where you want to connect.', label: 'Matches', icon: Heart },
+  { title: 'Languages', subtitle: 'A few languages help others know how to reach you.', label: 'Languages', icon: Languages },
+  { title: 'Review & finish', subtitle: 'Take a final look — then unlock Discover.', label: 'Review', icon: ClipboardCheck },
 ]
 
 export default function SetupFlow() {
@@ -90,6 +77,7 @@ export default function SetupFlow() {
   const leaveTimer = useRef(null)
   const navTimer = useRef(null)
   const hydrated = useRef(false)
+  const completionRef = useRef(false)
 
   useEffect(() => {
     if (hydrated.current) return
@@ -174,9 +162,9 @@ export default function SetupFlow() {
   const finish = () => {
     beginSetupCompletion()
     setTimeout(endSetupCompletion, 5000)
-    const target = consumeIntended() || '/discover'
+    consumeIntended()
     clearTimeout(navTimer.current)
-    navigate(target, { replace: true })
+    navigate(MEMBER_HOME, { replace: true })
   }
 
   const complete = async () => {
@@ -188,7 +176,6 @@ export default function SetupFlow() {
         return new File([blob], name, { type: blob.type || 'image/jpeg' })
       }
 
-      const uploaded = { photo1: null, photo2: null }
       const uploaders = []
       if (data.photos?.photo1?.dataUrl) {
         uploaders.push(
@@ -197,7 +184,6 @@ export default function SetupFlow() {
               const fd = new FormData()
               fd.append('file', await toFile(data.photos.photo1.dataUrl, 'profile.jpg'))
               await api.post('/me/profile-image', fd)
-              uploaded.photo1 = true
             } catch (err) {
               console.warn('Profile photo upload skipped:', err?.message)
             }
@@ -211,7 +197,6 @@ export default function SetupFlow() {
               const fd = new FormData()
               fd.append('file', await toFile(data.photos.photo2.dataUrl, 'background.jpg'))
               await api.post('/me/background-image', fd)
-              uploaded.photo2 = true
             } catch (err) {
               console.warn('Background photo upload skipped:', err?.message)
             }
@@ -229,6 +214,7 @@ export default function SetupFlow() {
         dob: data.dob,
         country: data.country,
         whatBringsYouHere: data.whatBringsYouHere,
+
         interests: data.interests,
         geoScopes: data.preferences.geoScopes,
         intentions: data.preferences.intentions,
@@ -268,7 +254,16 @@ export default function SetupFlow() {
     }
   }
 
-  const stepProps = { data, update, updatePreferences, goNext, goBack, jumpTo, complete }
+  const submitComplete = () => {
+    if (completionRef.current) return Promise.resolve()
+    completionRef.current = true
+    Promise.resolve(complete())
+      .catch(() => {})
+      .finally(() => { completionRef.current = false })
+    return Promise.resolve()
+  }
+
+  const stepProps = { data, update, updatePreferences, goNext, goBack, jumpTo, complete: submitComplete }
 
   const renderStep = (i) => {
     const Step = STEPS[i]
@@ -276,138 +271,95 @@ export default function SetupFlow() {
   }
 
   const activeStep = STEP_TITLES[step]
-  const media = STEP_MEDIA[step]
+  const progress = Math.round(((step + 1) / STEP_COUNT) * 100)
+  const StepIcon = activeStep.icon || Sparkles
 
   return (
-    <div className="lg-page rd-setup relative isolate min-h-screen w-full overflow-x-hidden">
-      <AuthStyles />
-      <style>{`
-        .rd-setup.lg-page { overflow-y: auto; }
-        .rd-setup .rd-setup-card {
-          display: flex;
-          flex-direction: column;
-          max-height: calc(100dvh - 96px);
-        }
-        @media (max-width: 1000px) {
-          .rd-setup .rd-setup-card { max-height: calc(100dvh - 56px); }
-        }
-        @media (max-width: 760px) {
-          .rd-setup .rd-setup-card { max-height: none; }
-        }
-        /* The setup card is taller than the register card, so let the step body
-           scroll instead of clipping it (setup-motion ships a no-scroll contract). */
-        .rd-setup.lg-page .rd-step-body { display: block; overflow-y: auto; }
-        .rd-setup.lg-page .rd-step-stack { height: auto; }
-        .rd-setup.lg-page .rd-step,
-        .rd-setup.lg-page .rd-step > form { height: auto; }
-        .rd-setup.lg-page .rd-step__content { overflow: visible; }
-      `}</style>
-      <div className="lg-bg" aria-hidden="true" />
-      <SimpleLoveBackground />
-
-      <main className="lg-layout">
-        <section className="lg-left" aria-label="Profile setup">
-          <Link to="/" className="lg-brand" aria-label="ROAD.rw home">
-            <span className="lg-logo" aria-hidden="true"><b>R</b></span>
-            <span className="lg-brand-text">Road<i>.rw</i></span>
-          </Link>
-
-          <div className="rn-left-body">
-            <p className="lg-eyebrow"><Sparkles size={14} aria-hidden="true" /> Profile setup</p>
-            <h1 className="lg-headline">Let&rsquo;s make your profile <i>unforgettable.</i></h1>
-            <p className="lg-desc">A few thoughtful details help the right people find you — and help you find them.</p>
-
-            <ul className="lg-steps">
-              <li><span className="chk"><Check size={13} strokeWidth={3} aria-hidden="true" /></span> Your details stay private until you share</li>
-              <li><span className="chk"><Check size={13} strokeWidth={3} aria-hidden="true" /></span> Thoughtful matches, not endless swiping</li>
-              <li><span className="chk"><Check size={13} strokeWidth={3} aria-hidden="true" /></span> Change anything later from your profile</li>
-            </ul>
-
-            <p className="lg-quote" key={`q-${step}`}>&ldquo;{media.caption}&rdquo;</p>
-
-            <ul className="lg-trust" aria-label="Why members trust Road.rw">
-              {TRUST.map(({ Icon, label }) => (
-                <li key={label}><Icon size={20} aria-hidden="true" /> {label}</li>
-              ))}
-            </ul>
+    <AuthJourneyShell
+      journey="setup"
+      ariaLabel="Profile setup"
+      className="rd-setup au-setup"
+      cardClassName="au-setup-card rd-setup-card"
+      visualProps={{ active: step, autoPlay: false, showControls: false }}
+    >
+      <header className="au-setup-head rd-step-head">
+        <div className="au-setup-head-top">
+          <div>
+            <p className="au-kicker au-kicker-card"><StepIcon size={13} aria-hidden="true" /> Step {step + 1} of {STEP_COUNT}</p>
+            <h1 className="au-title" style={{ marginTop: 10 }}>{activeStep.title}</h1>
+            <p className="au-subtitle" key={`sub-${step}`}>{activeStep.subtitle}</p>
           </div>
-        </section>
+          <div className="au-setup-orb" aria-hidden="true"><StepIcon size={22} /></div>
+        </div>
 
-        <section className="lg-right" aria-label="Profile setup form">
-          <div className="lg-card rd-setup-card">
-            <header className="lg-head">
-              <div>
-                <h2 className="lg-title">{activeStep.title}</h2>
-                <p className="lg-subtitle" key={`sub-${step}`}>{activeStep.subtitle}</p>
-              </div>
-              <div className="lg-orb" aria-hidden="true">
-                <div className="lg-orb-body"><span className="lg-orb-core"><Heart fill="currentColor" strokeWidth={0} /></span></div>
-              </div>
-            </header>
+        <div className="au-setup-progress-meta">
+          <span>{progress}% complete</span>
+          <span>{STEP_COUNT - step - 1} step{STEP_COUNT - step - 1 === 1 ? '' : 's'} to go</span>
+        </div>
+        <div className="au-setup-progress" aria-hidden="true"><span style={{ width: `${progress}%` }} /></div>
+      </header>
 
-            <ol className="lg-wizard-steps compact" aria-label="Setup progress">
-              {STEP_TITLES.map((s, i) => {
-                const done = i < step
-                const current = i === step
-                return (
-                  <li key={i}>
-                    <button
-                      type="button"
-                      onClick={() => jumpTo(i)}
-                      disabled={i > step}
-                      aria-current={current ? 'step' : undefined}
-                      aria-label={done ? `Back to ${s.title}` : `Step ${i + 1}: ${s.title}`}
-                      title={s.title}
-                      className={`lg-step-dot ${done ? 'done' : current ? 'active' : ''}`}
-                      style={{ padding: 0, cursor: i > step ? 'default' : 'pointer' }}
-                    >
-                      {done ? <Check size={13} strokeWidth={3} aria-hidden="true" /> : i + 1}
-                    </button>
-                    {i < STEP_TITLES.length - 1 && <span className={`lg-step-line ${done ? 'done' : ''}`} />}
-                  </li>
-                )
-              })}
-            </ol>
+      <ol className="au-setup-steps" aria-label="Setup progress">
+        {STEP_TITLES.map((s, i) => {
+          const done = i < step
+          const current = i === step
+          const Icon = s.icon || Sparkles
+          return (
+            <li key={s.label}>
+              <button
+                type="button"
+                onClick={() => jumpTo(i)}
+                disabled={i > step}
+                aria-current={current ? 'step' : undefined}
+                aria-label={done ? `Back to ${s.title}` : `Step ${i + 1}: ${s.title}`}
+                title={s.title}
+                className={`au-setup-step ${done ? 'done' : current ? 'active' : ''}`.trim()}
+              >
+                <span className="au-setup-step-dot">{done ? <Check size={13} strokeWidth={3} aria-hidden="true" /> : <Icon size={13} aria-hidden="true" />}</span>
+                <span className="au-setup-step-label">{s.label}</span>
+              </button>
+              {i < STEP_TITLES.length - 1 && <span className={`au-setup-step-line ${done ? 'done' : ''}`} />}
+            </li>
+          )
+        })}
+      </ol>
 
-            {formError && (
-              <div key={formError} className="lg-status error rd-banner" role="alert">
-                <AlertCircle size={16} aria-hidden="true" />
-                <span>{formError}</span>
-              </div>
-            )}
+      {formError && (
+        <div key={formError} className="lg-status error rd-banner" role="alert">
+          <AlertCircle size={16} aria-hidden="true" />
+          <span>{formError}</span>
+        </div>
+      )}
 
-            <div ref={bodyRef} className="rd-step-body mt-4 min-h-0 flex-1 overflow-y-auto overflow-x-hidden">
-              <div className="rd-step-stack">
-                <div
-                  key={`step-${step}`}
-                  ref={(el) => {
-                    if (el) el.inert = false
-                    stepRef.current = el
-                  }}
-                  tabIndex={-1}
-                  data-dir={direction}
-                  className="rd-step rd-step--in"
-                >
-                  {renderStep(step)}
-                </div>
-                {leaving && (
-                  <div
-                    key={`step-${leaving.step}`}
-                    ref={(el) => {
-                      if (el) el.inert = true
-                    }}
-                    aria-hidden="true"
-                    data-dir={leaving.direction}
-                    className="rd-step rd-step--out"
-                  >
-                    {renderStep(leaving.step)}
-                  </div>
-                )}
-              </div>
+      <div ref={bodyRef} className="rd-step-body au-setup-body min-h-0 flex-1 overflow-y-auto overflow-x-hidden">
+        <div className="rd-step-stack">
+          <div
+            key={`step-${step}`}
+            ref={(el) => {
+              if (el) el.inert = false
+              stepRef.current = el
+            }}
+            tabIndex={-1}
+            data-dir={direction}
+            className="rd-step rd-step--in"
+          >
+            {renderStep(step)}
+          </div>
+          {leaving && (
+            <div
+              key={`step-${leaving.step}`}
+              ref={(el) => {
+                if (el) el.inert = true
+              }}
+              aria-hidden="true"
+              data-dir={leaving.direction}
+              className="rd-step rd-step--out"
+            >
+              {renderStep(leaving.step)}
             </div>
-          </div>
-        </section>
-      </main>
-    </div>
+          )}
+        </div>
+      </div>
+    </AuthJourneyShell>
   )
 }

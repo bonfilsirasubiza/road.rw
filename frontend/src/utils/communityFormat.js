@@ -8,7 +8,7 @@ export function compactNumber(value) {
   const n = Number(value)
   if (!Number.isFinite(n)) return '0'
   try {
-    return new Intl.NumberFormat(undefined, {
+    return new Intl.NumberFormat('en-US', {
       notation: 'compact',
       maximumFractionDigits: 1,
     }).format(n)

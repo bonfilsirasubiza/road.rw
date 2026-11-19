@@ -23,13 +23,14 @@ function applyFilter(ctx, filterName, intensity = 1) {
         data[i + 2] = r * 0.272 + g * 0.534 + b * 0.131
         data[i + 3] = a
         break
-      case 'bw':
+      case 'bw': {
         const gray = 0.299 * r + 0.587 * g + 0.114 * b
         data[i] = gray
         data[i + 1] = gray
         data[i + 2] = gray
         data[i + 3] = a
         break
+      }
       case 'brightness':
         data[i] = Math.min(255, r + intensity * 50)
         data[i + 1] = Math.min(255, g + intensity * 50)

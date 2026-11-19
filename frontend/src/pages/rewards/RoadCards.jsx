@@ -1,7 +1,7 @@
 import { useState, useEffect, useCallback } from 'react'
 import { createPortal } from 'react-dom'
 import api from '../../api/client'
-import { Gift, Send, Inbox, Search, Loader2, CheckCircle2, ArrowLeft, Coffee, Sparkles, UserRound, X, ChevronDown } from 'lucide-react'
+import { Send, Inbox, Search, Loader2, CheckCircle2, ArrowLeft, Coffee, Sparkles, UserRound, X, ChevronDown } from 'lucide-react'
 
 const fmtMoney = (v) => Number(v || 0).toLocaleString('en-US')
 
@@ -108,44 +108,19 @@ export default function RoadCards() {
   }
 
   return (
-    <div className="min-h-screen bg-white">
-      <div className="relative overflow-hidden border-b border-slate-100 bg-white">
-        <div className="relative mx-auto max-w-5xl px-6 py-8">
-          <div className="flex flex-col items-center text-center">
-            <span className="inline-flex items-center gap-2 rounded-full bg-primary/10 px-3 py-1.5 text-xs font-semibold text-primary ring-1 ring-primary/15">
-              <Gift className="h-3.5 w-3.5" /> Road Cards
-            </span>
-            <h1 className="mt-3 text-3xl font-extrabold tracking-tight text-slate-900 lg:text-4xl">
-              Gestures that <span className="bg-accent-gradient bg-clip-text text-transparent">speak louder</span>
-            </h1>
-            <p className="mt-2 max-w-xl text-sm text-slate-500">
-              Fund your Road Wallet and send curated experiences — coffee dates, retreats, adventures. Balance: <span className="font-bold text-slate-800">₣{fmtMoney(wallet?.balance)}</span>
-            </p>
-          </div>
-        </div>
-      </div>
-
-      <main className="mx-auto max-w-5xl px-6 py-8">
-        {/* Pending counts sit on the tabs themselves so a member sees how much
-            is waiting for them without switching away from the catalogue. */}
-        <div className="flex flex-wrap gap-2 border-b border-slate-200 pb-px">
+    <div className="px-cine-page">
+      <main className="px-cine-page">
+        <div className="px-cine-tabs">
           {[
             ['catalogue', 'Catalogue', null],
             ['sent', 'Sent', sent.length],
             ['received', 'Received', received.length],
             ['wallet', 'Wallet', null],
           ].map(([k, l, count]) => (
-            <button key={k} onClick={() => setTab(k)}
-              className={`inline-flex items-center gap-2 rounded-t-xl px-4 py-2.5 text-sm font-semibold transition ${tab === k ? 'border-b-2 border-primary text-slate-500' : 'border-b-2 border-transparent text-slate-500 hover:text-slate-800'}`}>
+            <button key={k} onClick={() => setTab(k)} aria-pressed={tab === k}>
               {l}
               {count > 0 && (
-                <span
-                  className={`inline-flex min-w-[1.25rem] items-center justify-center rounded-full px-1.5 py-0.5 text-[11px] font-bold leading-none ${
-                    k === 'received'
-                      ? 'bg-primary text-white'
-                      : 'bg-slate-200 text-slate-700'
-                  }`}
-                >
+                <span className={`inline-flex min-w-[1.25rem] items-center justify-center rounded-full px-1.5 py-0.5 text-[11px] font-bold leading-none ${k === 'received' ? 'bg-rose-600 text-white' : 'bg-slate-200 text-slate-700'}`}>
                   {count > 99 ? '99+' : count}
                 </span>
               )}
@@ -153,19 +128,15 @@ export default function RoadCards() {
           ))}
         </div>
 
-        <div className="mt-6">
+        <div className="mt-6" data-px-reveal>
           {tab === 'catalogue' && (
             <div>
               {/* Catalogue tabs come from the API so the browsing order
                   (Social, Relationship, Tickets, Life, Premium) has one source. */}
-              <div className="mb-5 flex flex-wrap gap-2">
+              <div className="px-cine-tabs mb-5">
                 <button
                   onClick={() => { setCategory('ALL'); setVisibleCount(PAGE_SIZE) }}
-                  className={`rounded-full px-3.5 py-1.5 text-xs font-semibold transition ${
-                    category === 'ALL'
-                      ? 'bg-primary text-white'
-                      : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
-                  }`}
+                  aria-pressed={category === 'ALL'}
                 >
                   All
                 </button>
@@ -173,11 +144,7 @@ export default function RoadCards() {
                   <button
                     key={c.category}
                     onClick={() => { setCategory(c.category); setVisibleCount(PAGE_SIZE) }}
-                    className={`rounded-full px-3.5 py-1.5 text-xs font-semibold transition ${
-                      category === c.category
-                        ? 'bg-primary text-white'
-                        : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
-                    }`}
+                    aria-pressed={category === c.category}
                   >
                     {c.label}
                     <span className="ml-1.5 opacity-70">{c.count}</span>
@@ -190,14 +157,14 @@ export default function RoadCards() {
                 const shownCards = filteredCards.slice(0, visibleCount)
                 return (
                   <>
-                    <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                    <div className="px-cine-grid">
                       {shownCards.map((c) => (
-                <div key={c.id} className="flex flex-col rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition hover:shadow-md">
+                <div key={c.id} className="px-cine-card px-cine-card--pad flex flex-col">
                   <div className="flex items-center justify-between">
                     <span className={`inline-flex rounded-full px-2.5 py-1 text-xs font-bold ring-1 ${CATEGORY_META[c.category]}`}>{c.categoryLabel}</span>
                     <span className="text-xs text-slate-400">{c.durationMonths > 0 ? `${c.durationMonths}-month validity` : 'one-off'}</span>
                   </div>
-                  <h3 className="mt-3 text-lg font-bold text-slate-900">{c.title}</h3>
+                  <h3 className="px-cine-title mt-3">{c.title}</h3>
                   <p className="mt-1 flex-1 text-sm text-slate-500">{c.description}</p>
                   <p className="mt-2 text-xs font-semibold text-primary">{c.appliesTo}</p>
                   {c.limitedEdition && (
@@ -215,7 +182,7 @@ export default function RoadCards() {
                       </p>
                     </div>
                     <button onClick={() => setSendCard(c)} disabled={c.soldOut}
-                      className="inline-flex items-center gap-1.5 rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-white transition hover:bg-primary/90 disabled:cursor-not-allowed disabled:opacity-40">
+                      className="inline-flex items-center gap-1.5 rounded-lg bg-gradient-to-r from-rose-500 to-[#B31222] px-4 py-2 text-sm font-semibold text-white disabled:cursor-not-allowed disabled:opacity-40">
                       <Send className="h-4 w-4" /> {c.soldOut ? 'Sold out' : 'Send'}
                     </button>
                   </div>
@@ -245,20 +212,20 @@ export default function RoadCards() {
           )}
 
           {tab === 'wallet' && (
-            <div className="grid gap-4 sm:grid-cols-3">
-              <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-                <div className="text-xs font-semibold text-slate-500">Balance</div>
-                <div className="mt-1 text-3xl font-extrabold text-slate-900">₣{fmtMoney(wallet?.balance)}</div>
+            <div className="px-cine-stat-strip">
+              <div className="px-cine-stat">
+                <span>Balance</span>
+                <strong>₣{fmtMoney(wallet?.balance)}</strong>
                 <TopUp onDone={load} onError={(m) => flash(m, 'error')} />
               </div>
-              <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-                <div className="text-xs font-semibold text-slate-500">Cards sent</div>
-                <div className="mt-1 text-3xl font-extrabold text-slate-900">{wallet?.sentCount || 0}</div>
+              <div className="px-cine-stat">
+                <span>Cards sent</span>
+                <strong>{wallet?.sentCount || 0}</strong>
                 <div className="mt-1 text-xs text-slate-400">₣{fmtMoney(wallet?.sentValue)} total value</div>
               </div>
-              <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-                <div className="text-xs font-semibold text-slate-500">Received value</div>
-                <div className="mt-1 text-3xl font-extrabold text-slate-900">₣{fmtMoney(wallet?.receivedValue)}</div>
+              <div className="px-cine-stat">
+                <span>Received value</span>
+                <strong>₣{fmtMoney(wallet?.receivedValue)}</strong>
                 <div className="mt-1 text-xs text-slate-400">lifetime card value received</div>
               </div>
             </div>
@@ -409,13 +376,14 @@ function CardsTable({ rows, empty, badge, onAction, actionLabel, showDirection, 
   const fmtDate = (iso) => iso ? new Date(iso).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' }) : '—'
   if (!rows.length) {
     return (
-      <div className="flex flex-col items-center gap-2 rounded-2xl border border-slate-200 bg-white py-14 text-sm text-slate-400">
-        <Inbox className="h-8 w-8" /> {empty}
+      <div className="px-cine-empty">
+        <Inbox className="h-8 w-8 text-rose-300" />
+        <p>{empty}</p>
       </div>
     )
   }
   return (
-    <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+    <div className="px-cine-table-wrap">
       <table className="w-full text-sm">
         <thead className="bg-slate-50 text-left text-xs font-semibold text-slate-500">
           <tr>

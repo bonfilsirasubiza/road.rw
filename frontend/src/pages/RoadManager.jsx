@@ -412,40 +412,24 @@ export default function RoadManager() {
   ]
 
   return (
-    <div className={`portal-page-bg min-h-full ${cls(d, 'text-slate-800', 'text-slate-100')}`}>
-      {/* Header */}
-      <div className="px-4 pb-2 pt-6 sm:px-6">
-        <div className="flex flex-wrap items-start justify-between gap-4">
-          <div>
-            <span className={`inline-flex items-center gap-2 rounded-full px-3 py-1 text-[11px] font-semibold ring-1 ${cls(d, 'bg-primary/10 text-primary ring-primary/20', 'bg-primary/25 text-white ring-primary/40')}`}>
-              <UserRoundCog className="h-3.5 w-3.5" /> Road Manager
-            </span>
-            <h1 className={`mt-2 text-2xl font-bold tracking-tight sm:text-3xl ${cls(d, 'text-slate-900', 'text-white')}`}>
-              Road Manager
-            </h1>
-            <p className={`mt-1 max-w-2xl text-sm ${cls(d, 'text-slate-600', 'text-slate-400')}`}>
-              Manage Road profiles on behalf of their owners — consent-first, permission-based, fully audited.
-            </p>
-          </div>
-          <div className="flex flex-wrap gap-2">
-            {eligible && (
-              <button
-                type="button"
-                onClick={() => setAddPersonOpen(true)}
-                className="btn-portal-primary"
-              >
-                <UserPlus className="h-4 w-4" /> Add new person
-              </button>
-            )}
-            <button
-              type="button"
-              onClick={() => setRequestModal(true)}
-              className="btn-portal-primary"
-            >
-              <Plus className="h-4 w-4" /> Request to manage
-            </button>
-          </div>
-        </div>
+    <div className={`px-cine-page portal-page-bg min-h-full ${cls(d, 'text-slate-800', 'text-slate-100')}`}>
+      <div className="flex flex-wrap gap-2 px-4 pt-6 sm:px-6" data-px-reveal>
+        {eligible && (
+          <button
+            type="button"
+            onClick={() => setAddPersonOpen(true)}
+            className="btn-portal-primary"
+          >
+            <UserPlus className="h-4 w-4" /> Add new person
+          </button>
+        )}
+        <button
+          type="button"
+          onClick={() => setRequestModal(true)}
+          className="btn-portal-primary"
+        >
+          <Plus className="h-4 w-4" /> Request to manage
+        </button>
       </div>
 
       {eligible === false && (
@@ -483,8 +467,7 @@ export default function RoadManager() {
         </div>
       )}
 
-      {/* Tabs */}
-      <div role="tablist" aria-label="Road Manager sections" className="flex flex-wrap gap-2 px-4 pt-6 sm:px-6">
+      <div role="tablist" aria-label="Road Manager sections" className="px-cine-tabs px-4 pt-6 sm:px-6">
         {tabs.map((t) => (
           <button
             key={t.key}
@@ -492,11 +475,7 @@ export default function RoadManager() {
             role="tab"
             aria-selected={tab === t.key}
             onClick={() => setTab(t.key)}
-            className={`inline-flex items-center gap-1.5 rounded-xl px-4 py-2 text-sm font-semibold transition ${
-              tab === t.key
-                ? 'bg-primary text-white shadow-sm'
-                : cls(d, 'text-slate-600 hover:bg-primary/10 hover:text-primary', 'text-slate-300 hover:bg-white/10 hover:text-white')
-            }`}
+            className="inline-flex items-center gap-1.5"
           >
             {t.label}
             {t.count > 0 && (
@@ -513,10 +492,10 @@ export default function RoadManager() {
         ))}
       </div>
 
-      <div className="px-4 pb-8 pt-4 sm:px-6">
+      <div className="px-cine-page px-4 pb-8 pt-4 sm:px-6">
         {loading && !overview ? (
-          <div className="flex min-h-[40vh] items-center justify-center">
-            <span className="h-9 w-9 rounded-full border-[3px] border-slate-200 border-t-primary rd-spin" />
+          <div className="px-cine-empty">
+            <span className="h-9 w-9 rounded-full border-[3px] border-slate-200 border-t-rose-600 rd-spin" />
           </div>
         ) : tab === 'overview' ? (
           <OverviewTab d={d} overview={overview} onRequest={() => setRequestModal(true)} onOpen={setTab} />
@@ -641,19 +620,18 @@ function OverviewTab({ d, overview, onRequest, onOpen }) {
   }
 
   return (
-    <div className="space-y-5">
-      {/* KPI strip */}
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+    <div className="px-cine-page" data-px-reveal>
+      <div className="px-cine-stat-strip">
         <Kpi d={d} icon={UserCheck} label="Active managed" value={kpi.managedActive || 0} tone="primary" />
         <Kpi d={d} icon={Clock3} label="Outgoing pending" value={kpi.pendingOutgoing || 0} tone="amber" />
         <Kpi d={d} icon={ShieldAlert} label="Need your decision" value={kpi.awaitingDecision || 0} tone="sky" />
         <Kpi d={d} icon={CalendarClock} label="Upcoming (7d)" value={kpi.upcomingAppointments || 0} tone="green" />
       </div>
 
-      <div className="grid gap-5 lg:grid-cols-3">
+      <div className="px-cine-grid">
         {/* Attention center + quick actions */}
         <div className="space-y-5 lg:col-span-2">
-          <section aria-label="Attention center" className={`rounded-2xl border p-4 shadow-sm ${cls(d, 'border-slate-200 bg-white', 'border-white/10 bg-night-800')}`}>
+          <section aria-label="Attention center" className="px-cine-card px-cine-card--pad" style={d ? { background: 'rgba(24, 24, 27, 0.78)', borderColor: 'rgba(255, 255, 255, 0.1)' } : undefined}>
             <h2 className={`flex items-center gap-2 text-sm font-bold ${cls(d, 'text-slate-800', 'text-slate-200')}`}>
               <BellRing className="h-4 w-4 text-primary" aria-hidden="true" />
               Attention center
@@ -663,9 +641,9 @@ function OverviewTab({ d, overview, onRequest, onOpen }) {
                 All caught up — nothing needs your attention.
               </p>
             ) : (
-              <ul className="mt-3 space-y-2">
+                <ul className="px-cine-list mt-3">
                 {attention.map((a) => (
-                  <li key={a.key} className={`flex items-start justify-between gap-3 rounded-xl border px-3.5 py-3 ${cls(d, 'border-amber-200 bg-amber-50/60', 'border-amber-400/20 bg-amber-500/10')}`}>
+                  <li key={a.key} className={`px-cine-list-item items-start justify-between ${cls(d, 'border-amber-200 bg-amber-50/60', 'border-amber-400/20 bg-amber-500/10')}`}>
                     <div className="flex items-start gap-3">
                       <AlertTriangle className={`mt-0.5 h-4 w-4 shrink-0 ${cls(d, 'text-amber-600', 'text-amber-400')}`} aria-hidden="true" />
                       <p className={`text-sm ${cls(d, 'text-slate-700', 'text-slate-300')}`}>{a.message}</p>
@@ -683,7 +661,7 @@ function OverviewTab({ d, overview, onRequest, onOpen }) {
             )}
           </section>
 
-          <section aria-label="Quick actions" className={`rounded-2xl border p-4 shadow-sm ${cls(d, 'border-slate-200 bg-white', 'border-white/10 bg-night-800')}`}>
+          <section aria-label="Quick actions" className="px-cine-card px-cine-card--pad" style={d ? { background: 'rgba(24, 24, 27, 0.78)', borderColor: 'rgba(255, 255, 255, 0.1)' } : undefined}>
             <h2 className={`flex items-center gap-2 text-sm font-bold ${cls(d, 'text-slate-800', 'text-slate-200')}`}>
               <Activity className="h-4 w-4 text-primary" aria-hidden="true" />
               Quick actions
@@ -711,7 +689,7 @@ function OverviewTab({ d, overview, onRequest, onOpen }) {
             </div>
           </section>
 
-          <section aria-label="Upcoming appointments" className={`rounded-2xl border p-4 shadow-sm ${cls(d, 'border-slate-200 bg-white', 'border-white/10 bg-night-800')}`}>
+          <section aria-label="Upcoming appointments" className="px-cine-card px-cine-card--pad" style={d ? { background: 'rgba(24, 24, 27, 0.78)', borderColor: 'rgba(255, 255, 255, 0.1)' } : undefined}>
             <h2 className={`flex items-center gap-2 text-sm font-bold ${cls(d, 'text-slate-800', 'text-slate-200')}`}>
               <CalendarClock className="h-4 w-4 text-primary" aria-hidden="true" />
               Upcoming appointments
@@ -721,9 +699,9 @@ function OverviewTab({ d, overview, onRequest, onOpen }) {
                 No appointments in the next 7 days.
               </p>
             ) : (
-              <ul className="mt-3 space-y-2">
+                <ul className="px-cine-list mt-3">
                 {upcoming.map((a) => (
-                  <li key={a.id} className={`flex items-center justify-between gap-3 rounded-xl border px-3.5 py-2.5 ${cls(d, 'border-slate-200', 'border-white/10')}`}>
+                  <li key={a.id} className={`px-cine-list-item justify-between ${cls(d, 'border-slate-200', 'border-white/10')}`}>
                     <div className="min-w-0">
                       <p className={`flex items-center gap-2 truncate text-sm font-semibold ${cls(d, 'text-slate-800', 'text-slate-200')}`}>
                         {a.title}
@@ -751,7 +729,7 @@ function OverviewTab({ d, overview, onRequest, onOpen }) {
         </div>
 
         {/* Recent activity */}
-        <section aria-label="Recent changes" className={`h-fit rounded-2xl border p-4 shadow-sm ${cls(d, 'border-slate-200 bg-white', 'border-white/10 bg-night-800')}`}>
+        <section aria-label="Recent changes" className="px-cine-card px-cine-card--pad h-fit" style={d ? { background: 'rgba(24, 24, 27, 0.78)', borderColor: 'rgba(255, 255, 255, 0.1)' } : undefined}>
           <h2 className={`flex items-center gap-2 text-sm font-bold ${cls(d, 'text-slate-800', 'text-slate-200')}`}>
             <History className="h-4 w-4 text-primary" aria-hidden="true" />
             Recent changes
@@ -761,9 +739,9 @@ function OverviewTab({ d, overview, onRequest, onOpen }) {
               No management activity yet.
             </p>
           ) : (
-            <ul className="mt-3 space-y-2.5">
+            <ul className="px-cine-list mt-3">
               {recent.map((a) => (
-                <li key={a.id} className="flex items-start gap-3">
+                <li key={a.id} className="px-cine-list-item items-start">
                   <span className={`mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full ring-1 ${cls(d, 'bg-primary/10 text-primary ring-primary/20', 'bg-primary/25 text-white ring-primary/40')}`}>
                     <Activity className="h-3.5 w-3.5" aria-hidden="true" />
                   </span>
@@ -853,7 +831,7 @@ function ManagedTab({ d, managed, onView, onRevoke, onBulkRevoke, onBulkStatus, 
 
   if (!managed.length) {
     return (
-      <div className={`flex flex-col items-center justify-center gap-3 rounded-2xl border border-dashed py-16 text-center ${cls(d, 'border-slate-300', 'border-white/15')}`}>
+      <div className={`px-cine-empty ${cls(d, 'border-slate-300', 'border-white/15')}`}>
         <UserRoundCog className={`h-10 w-10 ${cls(d, 'text-slate-300', 'text-slate-600')}`} />
         <div>
           <p className={`text-base font-semibold ${cls(d, 'text-slate-700', 'text-slate-300')}`}>You are not managing any profiles</p>
@@ -867,9 +845,8 @@ function ManagedTab({ d, managed, onView, onRevoke, onBulkRevoke, onBulkStatus, 
   }
 
   return (
-    <div className="space-y-3">
-      {/* Toolbar */}
-      <div className={`rounded-2xl border p-3 shadow-sm ${cls(d, 'border-slate-200 bg-white', 'border-white/10 bg-night-800')}`}>
+    <div className="px-cine-page" data-px-reveal>
+      <div className={`px-cine-card px-cine-card--pad ${cls(d, 'border-slate-200 bg-white', 'border-white/10 bg-night-800')}`}>
         <div className="flex flex-wrap items-center gap-2">
           <div className="relative min-w-[200px] flex-1">
             <Search className={`pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 ${cls(d, 'text-slate-400', 'text-slate-500')}`} aria-hidden="true" />
@@ -965,16 +942,16 @@ function ManagedTab({ d, managed, onView, onRevoke, onBulkRevoke, onBulkStatus, 
       </div>
 
       {filtered.length === 0 ? (
-        <div className={`flex flex-col items-center justify-center gap-2 rounded-2xl border border-dashed py-14 text-center ${cls(d, 'border-slate-300', 'border-white/15')}`}>
+        <div className={`px-cine-empty ${cls(d, 'border-slate-300', 'border-white/15')}`}>
           <Search className={`h-8 w-8 ${cls(d, 'text-slate-300', 'text-slate-600')}`} aria-hidden="true" />
           <p className={`text-sm ${cls(d, 'text-slate-500', 'text-slate-400')}`}>No profiles match these filters.</p>
         </div>
       ) : (
-        <div className="space-y-3">
+        <div className="px-cine-list">
           {filtered.map((m) => (
             <div
               key={m.id}
-              className={`rounded-2xl border p-4 shadow-sm transition ${cls(d, 'border-slate-200 bg-white', 'border-white/10 bg-night-800')} ${
+              className={`px-cine-list-item transition ${cls(d, 'border-slate-200 bg-white', 'border-white/10 bg-night-800')} ${
                 selected.has(m.id) ? 'ring-2 ring-primary/50' : ''
               }`}
             >
@@ -1107,8 +1084,7 @@ function RequestsTab({ d, requests, managed, onRespond, onBulkRespond, onWithdra
     )
 
   return (
-    <div className="space-y-6">
-      {/* Owner decisions */}
+    <div className="px-cine-page" data-px-reveal>
       <section aria-label="Requests needing your decision">
         <h2 className={`mb-3 flex items-center gap-2 text-sm font-bold ${cls(d, 'text-slate-800', 'text-slate-200')}`}>
           <ShieldAlert className="h-4 w-4 text-primary" aria-hidden="true" />
@@ -1116,7 +1092,7 @@ function RequestsTab({ d, requests, managed, onRespond, onBulkRespond, onWithdra
           <span className={`rounded-full px-2 py-0.5 text-[11px] font-bold ${cls(d, 'bg-primary/10 text-primary', 'bg-primary/25 text-white')}`}>{pending.length}</span>
         </h2>
         {pending.length === 0 ? (
-          <div className={`flex flex-col items-center justify-center gap-3 rounded-2xl border border-dashed py-12 text-center ${cls(d, 'border-slate-300', 'border-white/15')}`}>
+          <div className={`px-cine-empty ${cls(d, 'border-slate-300', 'border-white/15')}`}>
             <Check className={`h-9 w-9 ${cls(d, 'text-slate-300', 'text-slate-600')}`} aria-hidden="true" />
             <p className={`text-sm ${cls(d, 'text-slate-500', 'text-slate-400')}`}>When someone asks to manage your profile, you decide here.</p>
           </div>
@@ -1125,9 +1101,9 @@ function RequestsTab({ d, requests, managed, onRespond, onBulkRespond, onWithdra
             <div className="mb-3">
               <BulkBar count={selectedIds().length} allow />
             </div>
-            <div className="space-y-3">
+            <div className="px-cine-list">
               {pending.map((r) => (
-                <div key={r.id} className={`rounded-2xl border p-4 shadow-sm ${cls(d, 'border-slate-200 bg-white', 'border-white/10 bg-night-800')}`}>
+                <div key={r.id} className={`px-cine-list-item ${cls(d, 'border-slate-200 bg-white', 'border-white/10 bg-night-800')}`}>
                   <div className="flex flex-wrap items-center justify-between gap-3">
                     <div className="flex min-w-0 items-center gap-3">
                       <button
@@ -1184,9 +1160,9 @@ function RequestsTab({ d, requests, managed, onRespond, onBulkRespond, onWithdra
         {sentByMe.length === 0 ? (
           <p className={`text-sm ${cls(d, 'text-slate-500', 'text-slate-400')}`}>No outgoing requests awaiting a response.</p>
         ) : (
-          <div className="space-y-3">
+          <div className="px-cine-list">
             {sentByMe.map((m) => (
-              <div key={m.id} className={`flex flex-wrap items-center justify-between gap-3 rounded-2xl border px-4 py-3 ${cls(d, 'border-slate-200 bg-white', 'border-white/10 bg-night-800')}`}>
+              <div key={m.id} className={`px-cine-list-item flex-wrap justify-between ${cls(d, 'border-slate-200 bg-white', 'border-white/10 bg-night-800')}`}>
                 <div className="flex min-w-0 items-center gap-3">
                   <Avatar name={m.ownerName} src={m.ownerImage} size="md" />
                   <div className="min-w-0">
@@ -1217,9 +1193,9 @@ function RequestsTab({ d, requests, managed, onRespond, onBulkRespond, onWithdra
             <History className="h-4 w-4 text-primary" aria-hidden="true" />
             History
           </h2>
-          <div className="space-y-2">
+          <div className="px-cine-list">
             {history.map((m) => (
-              <div key={m.id} className={`flex flex-wrap items-center justify-between gap-3 rounded-xl border px-4 py-2.5 ${cls(d, 'border-slate-200 bg-white', 'border-white/10 bg-night-800')}`}>
+              <div key={m.id} className={`px-cine-list-item flex-wrap justify-between ${cls(d, 'border-slate-200 bg-white', 'border-white/10 bg-night-800')}`}>
                 <div className="flex min-w-0 items-center gap-3">
                   <Avatar name={m.ownerName} src={m.ownerImage} size="sm" />
                   <span className={`truncate text-sm ${cls(d, 'text-slate-700', 'text-slate-300')}`}>{m.ownerName}</span>
@@ -1298,8 +1274,8 @@ function ActivityTab({ d, managed, activity }) {
     : 'border-slate-300 bg-white text-slate-800'
 
   return (
-    <div className="space-y-3">
-      <div className={`rounded-2xl border p-3 shadow-sm ${cls(d, 'border-slate-200 bg-white', 'border-white/10 bg-night-800')}`}>
+    <div className="px-cine-page" data-px-reveal>
+      <div className={`px-cine-card px-cine-card--pad ${cls(d, 'border-slate-200 bg-white', 'border-white/10 bg-night-800')}`}>
         <div className="flex flex-wrap items-center gap-2">
           <label className="sr-only" htmlFor="rm-link-filter">Filter by profile</label>
           <select id="rm-link-filter" value={linkId} onChange={(e) => setLinkId(e.target.value)} className={`rounded-xl border px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary/40 ${selectCls}`}>
@@ -1332,7 +1308,7 @@ function ActivityTab({ d, managed, activity }) {
       {viewing.length > 0 && <ActivityList d={d} activity={viewing} />}
 
       {filtered.length === 0 && viewing.length === 0 ? (
-        <div className={`flex flex-col items-center justify-center gap-3 rounded-2xl border border-dashed py-14 text-center ${cls(d, 'border-slate-300', 'border-white/15')}`}>
+        <div className={`px-cine-empty ${cls(d, 'border-slate-300', 'border-white/15')}`}>
           <History className={`h-9 w-9 ${cls(d, 'text-slate-300', 'text-slate-600')}`} aria-hidden="true" />
           <p className={`text-sm ${cls(d, 'text-slate-500', 'text-slate-400')}`}>No activity for these filters.</p>
         </div>
@@ -1346,9 +1322,9 @@ function ActivityTab({ d, managed, activity }) {
 function ActivityList({ d, activity }) {
   if (!activity.length) return null
   return (
-    <div className="space-y-2.5">
+    <div className="px-cine-list">
       {activity.map((a) => (
-        <div key={a.id} className={`flex items-start gap-3 rounded-2xl border px-4 py-3 ${cls(d, 'border-slate-200 bg-white', 'border-white/10 bg-night-800')}`}>
+        <div key={a.id} className={`px-cine-list-item items-start ${cls(d, 'border-slate-200 bg-white', 'border-white/10 bg-night-800')}`}>
           <span className={`mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full ring-1 ${cls(d, 'bg-primary/10 text-primary ring-primary/20', 'bg-primary/25 text-white ring-primary/40')}`}>
             <Activity className="h-4 w-4" aria-hidden="true" />
           </span>
@@ -2517,12 +2493,12 @@ function Kpi({ d, icon: Icon, label, value, tone }) {
     green: cls(d, 'text-emerald-600', 'text-emerald-400'),
   }[tone]
   return (
-    <div className={`rounded-2xl border p-3.5 shadow-sm ${cls(d, 'border-slate-200 bg-white', 'border-white/10 bg-night-800')}`}>
+    <div className="px-cine-stat" style={d ? { background: 'rgba(24, 24, 27, 0.78)', borderColor: 'rgba(255, 255, 255, 0.1)' } : undefined}>
       <div className="flex items-center gap-2">
         <Icon className={`h-4 w-4 ${color}`} aria-hidden="true" />
-        <span className={`text-xs ${cls(d, 'text-slate-500', 'text-slate-400')}`}>{label}</span>
+        <span>{label}</span>
       </div>
-      <p className={`mt-1 text-2xl font-extrabold ${cls(d, 'text-slate-900', 'text-white')}`}>{value}</p>
+      <strong>{value}</strong>
     </div>
   )
 }
@@ -2604,18 +2580,18 @@ const money = (v, currency = 'RWF') =>
 
 function TabSpinner() {
   return (
-    <div className="flex min-h-[30vh] items-center justify-center">
-      <span className="h-9 w-9 rounded-full border-[3px] border-slate-200 border-t-primary rd-spin" />
+    <div className="px-cine-empty">
+      <span className="h-9 w-9 rounded-full border-[3px] border-slate-200 border-t-rose-600 rd-spin" />
     </div>
   )
 }
 
 function TabEmpty({ d, icon, title, hint }) {
   return (
-    <div className={`rounded-2xl px-6 py-12 text-center ring-1 ${cls(d, 'bg-white ring-slate-200', 'bg-white/5 ring-white/10')}`}>
-      <div className="mx-auto flex h-11 w-11 items-center justify-center rounded-full bg-primary/10 text-primary">{icon}</div>
-      <p className={`mt-3 text-sm font-semibold ${cls(d, 'text-slate-800', 'text-slate-100')}`}>{title}</p>
-      <p className={`mt-1 text-xs ${cls(d, 'text-slate-500', 'text-slate-400')}`}>{hint}</p>
+    <div className="px-cine-empty" style={d ? { background: 'rgba(24, 24, 27, 0.6)', borderColor: 'rgba(216, 15, 69, 0.35)' } : undefined}>
+      <div className="mx-auto flex h-11 w-11 items-center justify-center rounded-full bg-rose-50 text-rose-600">{icon}</div>
+      <h3 className={cls(d, 'text-slate-900', 'text-white')}>{title}</h3>
+      <p>{hint}</p>
     </div>
   )
 }
@@ -2634,9 +2610,13 @@ function EventsTab({ d, events }) {
     )
   }
   return (
-    <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3" data-testid="rm-events-grid">
+    <div className="px-cine-grid" data-testid="rm-events-grid" data-px-reveal>
       {events.map((e) => (
-        <article key={e.id} className={`flex flex-col rounded-2xl p-5 shadow-sm ring-1 ${cls(d, 'bg-white ring-slate-200', 'bg-white/5 ring-white/10')}`}>
+        <article
+          key={e.id}
+          className="px-cine-card px-cine-card--pad flex flex-col"
+          style={d ? { background: 'rgba(24, 24, 27, 0.78)', borderColor: 'rgba(255, 255, 255, 0.1)' } : undefined}
+        >
           <h3 className={`text-base font-bold ${cls(d, 'text-slate-900', 'text-white')}`}>{e.title || 'Untitled event'}</h3>
           {e.description && <p className={`mt-1 flex-1 text-sm ${cls(d, 'text-slate-500', 'text-slate-400')}`}>{e.description}</p>}
           <div className={`mt-3 space-y-1.5 text-xs ${cls(d, 'text-slate-500', 'text-slate-400')}`}>
@@ -2692,8 +2672,13 @@ function CreateEventTab({ d, toast }) {
   }
 
   return (
-    <form onSubmit={submit} data-testid="rm-create-event" className={`max-w-2xl rounded-2xl p-5 shadow-sm ring-1 ${cls(d, 'bg-white ring-slate-200', 'bg-white/5 ring-white/10')}`}>
-      <div className="grid gap-4 sm:grid-cols-2">
+    <form
+      onSubmit={submit}
+      data-testid="rm-create-event"
+      className="px-cine-card px-cine-card--pad"
+      style={d ? { background: 'rgba(24, 24, 27, 0.78)', borderColor: 'rgba(255, 255, 255, 0.1)' } : undefined}
+    >
+      <div className="px-cine-form-fields">
         {CREATE_FIELDS.map((f) => (
           <div key={f.key} className={f.key === 'title' ? 'sm:col-span-2' : ''}>
             <label htmlFor={`ce-${f.key}`} className={`mb-1 block text-xs font-medium ${cls(d, 'text-slate-600', 'text-slate-400')}`}>
@@ -2736,18 +2721,22 @@ function AttendeesTab({ d, events, onCheckIn }) {
     )
   }
   return (
-    <div className="space-y-5" data-testid="rm-attendees">
+    <div className="px-cine-page" data-testid="rm-attendees" data-px-reveal>
       {events.map((e) => {
         const attendees = e.attendees || e.bookings || []
         return (
-          <section key={e.id} className={`rounded-2xl p-5 shadow-sm ring-1 ${cls(d, 'bg-white ring-slate-200', 'bg-white/5 ring-white/10')}`}>
+          <section key={e.id} className="px-cine-card px-cine-card--pad" style={d ? { background: 'rgba(24, 24, 27, 0.78)', borderColor: 'rgba(255, 255, 255, 0.1)' } : undefined}>
             <h3 className={`text-base font-bold ${cls(d, 'text-slate-900', 'text-white')}`}>{e.title || 'Untitled event'}</h3>
             <p className={`mt-0.5 text-xs ${cls(d, 'text-slate-500', 'text-slate-400')}`}>{fmt(e.startsAt)} · {attendees.length} attendee(s)</p>
 
             {attendees.length > 0 && (
-              <ul className="mt-3 space-y-1.5">
+              <ul className="px-cine-list mt-4">
                 {attendees.map((a) => (
-                  <li key={a.id || a.userId || a.name} className={`flex items-center justify-between rounded-xl px-3 py-2 text-sm ring-1 ${cls(d, 'ring-slate-100', 'ring-white/10')}`}>
+                  <li
+                    key={a.id || a.userId || a.name}
+                    className="px-cine-list-item justify-between text-sm"
+                    style={d ? { background: 'rgba(255, 255, 255, 0.05)', borderColor: 'rgba(255, 255, 255, 0.1)' } : undefined}
+                  >
                     <span className={cls(d, 'text-slate-700', 'text-slate-200')}>{a.name || a.displayName || a.userName || 'Attendee'}</span>
                     <span className={`text-[11px] font-semibold ${a.checkedIn ? 'text-emerald-600' : cls(d, 'text-slate-400', 'text-slate-500')}`}>
                       {a.checkedIn ? 'Checked in' : 'Not checked in'}
@@ -2795,11 +2784,11 @@ function SuggestionsTab({ d, suggestions }) {
     )
   }
   return (
-    <div className="space-y-3" data-testid="rm-suggestions">
+    <div className="px-cine-page" data-testid="rm-suggestions" data-px-reveal>
       {suggestions.map((s) => {
         const isRead = s.read || read.has(s.id)
         return (
-          <article key={s.id} className={`rounded-2xl p-5 shadow-sm ring-1 ${cls(d, 'bg-white ring-slate-200', 'bg-white/5 ring-white/10')}`}>
+          <article key={s.id} className="px-cine-card px-cine-card--pad" style={d ? { background: 'rgba(24, 24, 27, 0.78)', borderColor: 'rgba(255, 255, 255, 0.1)' } : undefined}>
             <div className="flex items-start justify-between gap-3">
               <div className="min-w-0">
                 <h3 className={`text-sm font-bold ${cls(d, 'text-slate-900', 'text-white')}`}>{s.title || s.label || 'Suggestion'}</h3>
@@ -2836,12 +2825,12 @@ function EarningsTab({ d, earnings, onPayout }) {
   ]
   const available = Number(rows[1].value) || 0
   return (
-    <div className="max-w-2xl space-y-4" data-testid="rm-earnings">
-      <div className={`rounded-2xl p-5 shadow-sm ring-1 ${cls(d, 'bg-white ring-slate-200', 'bg-white/5 ring-white/10')}`}>
+    <div className="px-cine-page" data-testid="rm-earnings" data-px-reveal>
+      <div className="px-cine-card px-cine-card--pad" style={d ? { background: 'rgba(24, 24, 27, 0.78)', borderColor: 'rgba(255, 255, 255, 0.1)' } : undefined}>
         <h3 className={`text-sm font-semibold ${cls(d, 'text-slate-500', 'text-slate-400')}`}>Earnings summary</h3>
-        <dl className="mt-3 space-y-2">
+        <dl className="px-cine-list mt-3">
           {rows.map((r) => (
-            <div key={r.label} className={`flex items-center justify-between border-b pb-2 last:border-b-0 last:pb-0 ${cls(d, 'border-slate-100', 'border-white/10')}`}>
+            <div key={r.label} className={`px-cine-list-item justify-between ${cls(d, 'border-slate-100', 'border-white/10')}`}>
               <dt className={`text-sm ${cls(d, 'text-slate-600', 'text-slate-300')}`}>{r.label}</dt>
               <dd className={`text-base font-extrabold ${cls(d, 'text-slate-900', 'text-white')}`}>{money(r.value, currency)}</dd>
             </div>

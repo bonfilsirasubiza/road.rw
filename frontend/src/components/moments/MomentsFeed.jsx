@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { BadgeCheck, Bookmark, Camera, ChevronDown, ChevronUp, Heart, MessageCircle, MoreHorizontal, Plus, Send, ShieldAlert, Sparkles, Trash2, UserPlus, UserRoundX, X } from 'lucide-react'
 import { momentsCopy, fill } from '../../content/momentsCopy'
 import { resolveMediaUrl } from '../../config/images'
-import { momentImage } from '../../utils/autoImage'
+import { autoImageFor } from '../../utils/autoImage'
 import relativeTime from '../../utils/relativeTime'
 import { filterMoments, momentFilters, readMomentFilter, readSavedMoments, writeMomentFilter, writeSavedMoments } from '../../utils/momentsFeed'
 import useFocusTrap from '../shell/useFocusTrap'
@@ -16,7 +16,7 @@ function SkeletonCards() {
   return (
     <div className="space-y-4" role="status" aria-label={momentsCopy.feed.loading}>
       {[0, 1, 2].map((card) => (
-        <div key={card} className="animate-pulse overflow-hidden rounded-[20px] bg-portal-surface shadow-portal-sm ring-1 ring-portal-line dark:bg-portal-surface-dark">
+        <div key={card} data-px-reveal className="px-cine-card animate-pulse overflow-hidden rounded-[20px] bg-portal-surface shadow-portal-sm ring-1 ring-portal-line dark:bg-portal-surface-dark">
           <div className="flex items-center gap-3 p-4">
             <div className="h-11 w-11 rounded-full bg-portal-surface-muted dark:bg-portal-surface-muted-dark" />
             <div className="space-y-2">
@@ -66,7 +66,7 @@ function MomentCard({
   const createdTime = moment.createdAt ? relativeTime(moment.createdAt) : ''
   const location = [moment.author.city, moment.author.country].filter(Boolean).join(', ')
   const meta = [location, createdTime].filter(Boolean).join(' · ')
-  const imageUrl = resolveMediaUrl(moment.imageUrl) || momentImage({ id: moment.id, content: moment.content })
+  const imageUrl = resolveMediaUrl(moment.imageUrl) || autoImageFor({ id: moment.id, category: 'SOCIAL_ACTIVITIES', title: moment.content })
   const heartCount = Number(moment.reactions['❤️']) || 0
   const reactionCount = moment.reactionCount
   const commentCount = moment.comments.length
@@ -88,7 +88,8 @@ function MomentCard({
     <article
       id={`moment-${moment.id}`}
       data-testid="moment-card"
-      className="overflow-hidden rounded-[20px] bg-portal-surface shadow-portal-sm ring-1 ring-portal-line dark:bg-portal-surface-dark dark:ring-portal-line-dark"
+      data-px-reveal
+      className="px-cine-card overflow-hidden rounded-[20px] bg-portal-surface shadow-portal-sm ring-1 ring-portal-line dark:bg-portal-surface-dark dark:ring-portal-line-dark"
     >
       <header className="flex min-w-0 items-center gap-3 p-4">
         {hasStory ? (
@@ -385,7 +386,7 @@ function MomentActionDialog({ action, onClose, onConfirm }) {
         aria-labelledby="moment-action-title"
         aria-describedby="moment-action-description"
         tabIndex={-1}
-        className="w-full max-w-md rounded-2xl bg-portal-surface p-5 shadow-portal-lg ring-1 ring-portal-line dark:bg-portal-surface-dark dark:ring-portal-line-dark"
+        className="px-cine-card px-cine-card--pad w-full max-w-md rounded-2xl bg-portal-surface p-5 shadow-portal-lg ring-1 ring-portal-line dark:bg-portal-surface-dark dark:ring-portal-line-dark"
       >
         <h2 id="moment-action-title" className="text-lg font-extrabold text-portal-structure dark:text-slate-100">{title}</h2>
         <p id="moment-action-description" className="mt-2 text-sm leading-relaxed text-portal-structure-500 dark:text-portal-structure-300">{description}</p>
@@ -495,7 +496,7 @@ export default function MomentsFeed({
   )
 
   const filterChips = (
-    <div className="flex gap-2 overflow-x-auto pb-1" role="group" aria-label={momentsCopy.filters.label}>
+    <div className="px-cine-tabs flex gap-2 overflow-x-auto pb-1" role="group" aria-label={momentsCopy.filters.label}>
       {momentFilters.map(({ id, labelKey }) => (
         <button
           key={id}
@@ -514,13 +515,13 @@ export default function MomentsFeed({
     </div>
   )
 
-  if (loading) return <><div className="mb-4">{filterChips}</div><SkeletonCards />{hiddenToast}{actionDialog}</>
+  if (loading) return <section className="px-cine-section"><div className="mb-1">{filterChips}</div><SkeletonCards />{hiddenToast}{actionDialog}</section>
 
   if (error) {
     return (
-      <section className="space-y-4">
+      <section className="px-cine-section space-y-4">
         {filterChips}
-        <div role="alert" className="rounded-[20px] bg-portal-surface p-8 text-center shadow-portal-sm ring-1 ring-portal-line dark:bg-portal-surface-dark dark:ring-portal-line-dark">
+        <div role="alert" data-px-reveal className="px-cine-card px-cine-empty rounded-[20px] bg-portal-surface p-8 text-center shadow-portal-sm ring-1 ring-portal-line dark:bg-portal-surface-dark dark:ring-portal-line-dark">
           <p className="text-sm text-portal-structure-600 dark:text-portal-structure-300">{momentsCopy.feed.loadError}</p>
           <button
             type="button"
@@ -539,9 +540,9 @@ export default function MomentsFeed({
   if (filtered.length === 0) {
     const recentEmpty = filter === 'recent' && moments.length > 0
     return (
-      <section className="space-y-4">
+      <section className="px-cine-section space-y-4">
         {filterChips}
-        <div className="rounded-[20px] bg-portal-surface px-6 py-12 text-center shadow-portal-sm ring-1 ring-portal-line dark:bg-portal-surface-dark dark:ring-portal-line-dark">
+        <div data-px-reveal className="px-cine-card px-cine-empty rounded-[20px] bg-portal-surface px-6 py-12 text-center shadow-portal-sm ring-1 ring-portal-line dark:bg-portal-surface-dark dark:ring-portal-line-dark">
           <Camera className="mx-auto h-9 w-9 text-portal-accent" aria-hidden="true" />
           <p className="mt-4 text-lg font-extrabold text-portal-structure dark:text-slate-100">
             {recentEmpty ? momentsCopy.feed.noRecent : momentsCopy.feed.emptyTitle}
@@ -563,9 +564,9 @@ export default function MomentsFeed({
   }
 
   return (
-    <section className="space-y-4">
+    <section className="px-cine-section space-y-4">
       {filterChips}
-      <div data-testid="moments-grid" className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+      <div data-testid="moments-grid" className="px-cine-grid px-cine-grid--wide grid gap-4 md:grid-cols-2 xl:grid-cols-3">
         {visible.map((moment) => {
           const story = stories.find((group) => String(group.userId) === String(moment.author.id))
           const storyIndex = story ? stories.indexOf(story) : -1

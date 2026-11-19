@@ -30,9 +30,10 @@ export default function MatchesFilters({ value, onChange, sort, onSortChange, in
     <section
       data-testid="matches-filters"
       aria-label={copy.label}
-      className="flex flex-wrap items-center gap-2 rounded-2xl bg-[#FFFFFF] p-3 shadow-portal-sm ring-1 ring-black/5"
+      data-px-reveal
+      className="px-cine-card flex flex-wrap items-center gap-2 p-3"
     >
-      <span className="inline-flex items-center gap-1.5 text-[12px] font-bold uppercase tracking-wide text-slate-400">
+      <span className="px-cine-badge inline-flex items-center gap-1.5 text-[12px] font-bold uppercase tracking-wide">
         <SlidersHorizontal className="h-4 w-4" aria-hidden="true" /> {copy.label}
       </span>
 
@@ -78,7 +79,7 @@ export default function MatchesFilters({ value, onChange, sort, onSortChange, in
         className="w-20 rounded-xl border border-slate-200 bg-[#FFFFFF] px-3 py-2 text-[13px] text-slate-700 focus:border-[#E11D2E] focus:outline-none focus:ring-2 focus:ring-[#E11D2E]/20"
       />
 
-      <div className="flex flex-wrap gap-1.5">
+      <div className="px-cine-tabs flex flex-wrap gap-1.5">
         <button
           type="button"
           data-testid="matches-interest"

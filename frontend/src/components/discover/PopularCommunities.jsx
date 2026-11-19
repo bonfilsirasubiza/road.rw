@@ -99,6 +99,7 @@ export default function PopularCommunities({ communities, loading, onJoin }) {
       setDelta(community.id, -1)
       toast.info(copy.leftToast.replace('{name}', community.name))
     }
+    setJoined(community.id, next)
     try {
       const result = await onJoin?.({ ...community, joined: next })
       if (result && typeof result.pendingApproval !== 'undefined') {
@@ -115,7 +116,7 @@ export default function PopularCommunities({ communities, loading, onJoin }) {
       }
     } catch {
       // Revert the delta if the server rejected the request.
-      setDelta(community.id, joined ? -1 : 1)
+      setDelta(community.id, 0)
       setJoined(community.id, joined)
       toast.error(copy.joinError)
     }

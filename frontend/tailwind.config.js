@@ -7,11 +7,6 @@ export default {
   content: ['./index.html', './src/**/*.{js,jsx}'],
   theme: {
     extend: {
-      // Additive breakpoint for the portal layout: below `rail` the contextual
-      // right sidebar stacks under the main column instead of sitting beside it.
-      screens: {
-        rail: '1100px',
-      },
       colors: {
         // Brand: red accent (#D92638) — the single brand colour.
         brand: colors.brand,

@@ -75,25 +75,25 @@ export default function PointHistory({ history = [] }) {
   const rangeCls = 'rounded-lg border border-line px-2.5 py-2 text-xs text-slate-600 outline-none focus:border-brand-500'
 
   return (
-    <section data-testid="point-history" className="rounded-portal-card border border-line bg-white p-5 sm:p-6">
-      <div className="flex flex-wrap items-end justify-between gap-3">
+    <section data-testid="point-history" className="px-cine-card px-cine-card--pad" data-px-reveal>
+      <div className="px-cine-head">
         <div>
-          <h2 className="text-lg font-extrabold tracking-tight text-heading">{rewardsCopy.history.title}</h2>
-          <p className="mt-1 text-sm text-slate-500">{rewardsCopy.history.subtitle}</p>
+          <h2 className="px-cine-title">{rewardsCopy.history.title}</h2>
+          <p className="px-cine-copy">{rewardsCopy.history.subtitle}</p>
         </div>
         <button
           type="button"
           onClick={exportCsv}
           disabled={rows.length === 0}
           data-testid="history-export"
-          className="inline-flex items-center gap-1.5 rounded-full border border-line px-3.5 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-50 disabled:opacity-50"
+          className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 px-3.5 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-50 disabled:opacity-50"
         >
           <Download className="h-3.5 w-3.5" aria-hidden="true" /> {rewardsCopy.history.export}
         </button>
       </div>
 
       <div className="mt-4 flex flex-col gap-3">
-        <div className="flex flex-wrap items-center gap-2" role="tablist" aria-label="Point history filters">
+        <div className="px-cine-tabs" role="tablist" aria-label="Point history filters">
           {TABS.map((t) => {
             const Icon = t.icon
             const active = tab === t.key
@@ -106,7 +106,6 @@ export default function PointHistory({ history = [] }) {
                 tabIndex={active ? 0 : -1}
                 data-testid={`history-tab-${t.key}`}
                 onClick={() => { setTab(t.key); resetPaging() }}
-                className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold transition ${active ? 'bg-brand-500 text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}`}
               >
                 <Icon className="h-3.5 w-3.5" aria-hidden="true" /> {t.label}
               </button>
@@ -140,16 +139,16 @@ export default function PointHistory({ history = [] }) {
 
       <div className="mt-4">
         {rows.length === 0 ? (
-          <p data-testid="history-empty" className="py-10 text-center text-sm text-slate-400">
-            {query || from || to ? rewardsCopy.history.noResults : rewardsCopy.history.empty}
-          </p>
+          <div data-testid="history-empty" className="px-cine-empty">
+            <p>{query || from || to ? rewardsCopy.history.noResults : rewardsCopy.history.empty}</p>
+          </div>
         ) : (
           <>
-            <ul className="divide-y divide-line">
+            <ul className="px-cine-list">
               {visible.map((h) => {
                 const positive = h.value >= 0
                 return (
-                  <li key={h.id} data-testid="history-row" className="flex items-center gap-3 py-3">
+                  <li key={h.id} data-testid="history-row" className="px-cine-list-item">
                     <span className="min-w-0 flex-1">
                       <span className="block truncate text-sm font-semibold text-slate-800">{h.label}</span>
                       <span className="block truncate text-xs text-slate-400">{h.reason || '—'} · {fmtDate(h.createdAt)}</span>

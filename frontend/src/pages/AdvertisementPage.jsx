@@ -1,5 +1,5 @@
 import React, { useCallback, useMemo, useState } from 'react'
-import { ArrowRight, Send, Save } from 'lucide-react'
+import { ArrowRight, Send, Save, Megaphone } from 'lucide-react'
 import api from '../api/client'
 
 const STEPS = [
@@ -114,18 +114,37 @@ export default function AdvertisementPage() {
   }
 
   return (
-    <div className="max-w-5xl mx-auto px-4 py-6 space-y-8">
-      {/* Header */}
-      <div>
-        <h1 className="text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white">Create Advertisement</h1>
-        <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
-          Build a campaign to promote your profile, event, or business across ROAD.rw.
-        </p>
-      </div>
+    <div className="px-cine-page">
+      <section className="px-cine-section px-cine-card px-cine-card--pad" data-px-reveal>
+        <div className="px-cine-head">
+          <div>
+            <span className="px-cine-badge inline-flex items-center gap-2">
+              <Megaphone className="h-3.5 w-3.5" aria-hidden="true" /> Campaign studio
+            </span>
+            <h2 className="px-cine-title mt-3">Campaign blueprint</h2>
+            <p className="px-cine-copy">
+              Build a campaign to promote your profile, event, or business across ROAD.rw.
+            </p>
+          </div>
+          <span className="px-cine-badge">Step {step + 1} of {STEPS.length}</span>
+        </div>
 
-      {/* Wizard progress */}
-      <div className="w-full">
-        <div className="flex items-center justify-between mb-2">
+        <div className="px-cine-stat-strip mt-6">
+          <div className="px-cine-stat">
+            <strong>{selectedPlacements.length}</strong>
+            <span>Placements selected</span>
+          </div>
+          <div className="px-cine-stat">
+            <strong>{formatPrice(grandTotal)}</strong>
+            <span>Estimated spend</span>
+          </div>
+          <div className="px-cine-stat">
+            <strong>{estimatedImpressions.toLocaleString()}</strong>
+            <span>Reach estimate</span>
+          </div>
+        </div>
+
+        <div className="mt-6 flex items-center justify-between">
           {STEPS.map((s, i) => (
             <div key={s.key} className="flex-1 relative flex flex-col items-center gap-1">
               <div className={`flex h-8 w-8 items-center justify-center rounded-full border-2 transition-all ${
@@ -142,23 +161,22 @@ export default function AdvertisementPage() {
             </div>
           ))}
         </div>
-        <div className="flex items-center gap-3 mt-3 text-xs font-medium text-slate-500 dark:text-slate-400">
+        <div className="px-cine-tabs mt-4 text-xs font-medium text-slate-500 dark:text-slate-400">
           <span className="flex items-center gap-1">
-            <span className="w-3 h-3 rounded-full bg-rose-600" />
+            <span className="w-3 h-3 rounded-full bg-[#D61C38]" />
             Completed
           </span>
           <span className="flex items-center gap-1">
-            <span className="w-3 h-3 rounded-full border-2 border-rose-600" />
+            <span className="w-3 h-3 rounded-full border-2 border-[#D61C38]" />
             Current
           </span>
         </div>
-      </div>
+      </section>
 
-      {/* Step content */}
-      <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950 shadow-sm p-6 sm:p-8">
+      <section className="px-cine-section px-cine-card px-cine-card--pad" data-px-reveal>
         {step === 0 && (
-          <form onSubmit={(e) => { e.preventDefault(); nextStep() }} className="space-y-5">
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <form onSubmit={(e) => { e.preventDefault(); nextStep() }} className="px-cine-form">
+            <div className="px-cine-form-fields md:col-span-2">
               <div>
                 <label className="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1">Ad title</label>
                 <input
@@ -179,7 +197,7 @@ export default function AdvertisementPage() {
                 />
               </div>
             </div>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="px-cine-form-fields md:col-span-2">
               <div>
                 <label className="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1">Call to action</label>
                 <input
@@ -202,13 +220,13 @@ export default function AdvertisementPage() {
             {!isValidContent && (
               <p className="text-xs text-rose-500 dark:text-rose-400">Please complete all fields before continuing.</p>
             )}
-            <div className="flex justify-end">
+            <div className="px-cine-tabs justify-end">
               <button
                 type="submit"
                 disabled={!isValidContent}
-                className="inline-flex items-center gap-2 rounded-xl bg-rose-600 px-5 py-2.5 text-sm font-semibold text-white shadow-md shadow-rose-600/25 transition hover:bg-rose-700 disabled:opacity-50 disabled:cursor-not-allowed focus:outline-none focus:ring-2 focus:ring-rose-500/30"
+                className="inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-[#E0123F] to-[#B8002F] px-5 py-2.5 text-sm font-semibold text-white shadow-md shadow-rose-600/25 transition hover:from-[#D61C38] hover:to-[#9E0027] disabled:cursor-not-allowed disabled:opacity-50 focus:outline-none focus:ring-2 focus:ring-rose-500/30"
               >
-                Continue <ArrowRight className="h-4 w-4" />
+                Continue <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </button>
             </div>
           </form>
@@ -221,22 +239,20 @@ export default function AdvertisementPage() {
                 <h3 className="text-sm font-semibold text-slate-900 dark:text-white">Where will your ad appear?</h3>
                 <span className="text-xs text-slate-500 dark:text-slate-400">Select one or more placements</span>
               </div>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+              <div className="px-cine-grid px-cine-grid--tight">
                 {PLACEMENTS.map((p) => {
                   const active = form.placements.includes(p.code)
+                  const PlacementIcon = p.icon || Megaphone
                   return (
                     <button
                       key={p.code}
                       type="button"
                       onClick={() => togglePlacement(p.code)}
-                      className={`flex flex-col gap-2 rounded-xl border-2 p-4 text-left transition-all ${
-                        active
-                          ? 'border-rose-500 bg-rose-50 dark:border-rose-500 dark:bg-rose-900/20'
-                          : 'border-slate-200 dark:border-slate-700 hover:border-slate-300 dark:hover:border-slate-600'
-                      }`}
+                      aria-pressed={active}
+                      className={`px-cine-card px-cine-card--pad flex flex-col gap-2 text-left ${active ? 'border-[#E0123F]' : ''}`}
                     >
                       <div className="flex items-center gap-2">
-                        <p.icon className={`h-5 w-5 ${active ? 'text-rose-600' : 'text-slate-400'}`} />
+                        <PlacementIcon className={`h-5 w-5 ${active ? 'text-[#D61C38]' : 'text-slate-400'}`} aria-hidden="true" />
                         <div className="font-medium text-slate-900 dark:text-white">{p.name}</div>
                       </div>
                       <div className="flex items-end gap-1">
@@ -254,7 +270,7 @@ export default function AdvertisementPage() {
               <div className="flex items-center justify-between mb-3">
                 <h3 className="text-sm font-semibold text-slate-900 dark:text-white">Targeting</h3>
               </div>
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+              <div className="px-cine-tabs">
                 {DISTRICTS.map((d) => {
                   const active = form.districts.includes(d)
                   return (
@@ -262,18 +278,14 @@ export default function AdvertisementPage() {
                       key={d}
                       type="button"
                       onClick={() => toggleDistrict(d)}
-                      className={`rounded-xl border px-3 py-2 text-sm transition-all ${
-                        active
-                          ? 'border-rose-500 bg-rose-50 dark:border-rose-500 dark:bg-rose-900/20 text-rose-700 dark:text-rose-300'
-                          : 'border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:border-slate-300 dark:hover:border-slate-600'
-                      }`}
+                      aria-pressed={active}
                     >
                       {d}
                     </button>
                   )
                 })}
               </div>
-              <div className="grid grid-cols-2 gap-3 mt-3">
+              <div className="px-cine-form-fields mt-3">
                 <div>
                   <label className="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1">Age min</label>
                   <input
@@ -303,7 +315,7 @@ export default function AdvertisementPage() {
               <div className="flex items-center justify-between mb-3">
                 <h3 className="text-sm font-semibold text-slate-900 dark:text-white">Budget</h3>
               </div>
-              <div className="flex gap-2">
+              <div className="px-cine-tabs">
                 {['total', 'daily'].map((type) => {
                   const active = form.budgetType === type
                   return (
@@ -311,11 +323,7 @@ export default function AdvertisementPage() {
                       key={type}
                       type="button"
                       onClick={() => setForm((f) => ({ ...f, budgetType: type }))}
-                      className={`flex-1 rounded-xl border px-3 py-2 text-sm font-medium transition-all ${
-                        active
-                          ? 'border-rose-500 bg-rose-50 dark:border-rose-500 dark:bg-rose-900/20 text-rose-700 dark:text-rose-300'
-                          : 'border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:border-slate-300 dark:hover:border-slate-600'
-                      }`}
+                      aria-pressed={active}
                     >
                       {type === 'total' ? 'Total budget' : 'Daily budget'}
                     </button>
@@ -337,34 +345,33 @@ export default function AdvertisementPage() {
             {!isValidPlacement && (
               <p className="text-xs text-rose-500 dark:text-rose-400">Select at least one placement to continue.</p>
             )}
-            <div className="flex items-center justify-between">
+            <div className="px-cine-tabs justify-between">
               <button
                 type="button"
                 onClick={prevStep}
-                className="inline-flex items-center gap-2 rounded-xl px-5 py-2.5 text-sm font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition focus:outline-none focus:ring-2 focus:ring-slate-200"
               >
-                <ArrowRight className="h-4 w-4 rotate-180" /> Back
+                <ArrowRight className="h-4 w-4 rotate-180" aria-hidden="true" /> Back
               </button>
               <button
                 type="button"
                 onClick={nextStep}
                 disabled={!isValidPlacement}
-                className="inline-flex items-center gap-2 rounded-xl bg-rose-600 px-5 py-2.5 text-sm font-semibold text-white shadow-md shadow-rose-600/25 transition hover:bg-rose-700 disabled:opacity-50 disabled:cursor-not-allowed focus:outline-none focus:ring-2 focus:ring-rose-500/30"
+                className="inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-[#E0123F] to-[#B8002F] px-5 py-2.5 text-sm font-semibold text-white shadow-md shadow-rose-600/25 transition hover:from-[#D61C38] hover:to-[#9E0027] disabled:cursor-not-allowed disabled:opacity-50 focus:outline-none focus:ring-2 focus:ring-rose-500/30"
               >
-                Continue <ArrowRight className="h-4 w-4" />
+                Continue <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </button>
             </div>
           </form>
         )}
 
         {step === 2 && (
-          <form onSubmit={handleSubmit} className="space-y-6">
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <form onSubmit={handleSubmit} className="px-cine-page">
+            <div className="px-cine-split">
               <div>
                 <div className="flex items-center justify-between mb-3">
                   <h3 className="text-sm font-semibold text-slate-900 dark:text-white">Schedule</h3>
                 </div>
-                <div className="grid grid-cols-2 gap-3">
+                <div className="px-cine-form-fields">
                   <div>
                     <label className="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1">Start date</label>
                     <input
@@ -385,29 +392,29 @@ export default function AdvertisementPage() {
                   </div>
                 </div>
               </div>
-              <div className="flex flex-col gap-6">
-                <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/50 p-4">
-                  <div className="flex items-center justify-between mb-2">
-                    <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">Placement cost</span>
-                    <span className="text-sm font-semibold text-slate-900 dark:text-white">{formatPrice(placementTotal)}</span>
+              <div className="flex flex-col gap-5">
+                <div className="px-cine-stat-strip">
+                  <div className="px-cine-stat">
+                    <strong>{formatPrice(placementTotal)}</strong>
+                    <span>Placement cost</span>
                   </div>
-                  <div className="flex items-center justify-between mt-2">
-                    <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">Budget ({form.budgetType === 'total' ? 'total' : 'daily'})</span>
-                    <span className="text-sm font-semibold text-slate-900 dark:text-white">{formatPrice(form.budgetAmount)}</span>
+                  <div className="px-cine-stat">
+                    <strong>{formatPrice(form.budgetAmount)}</strong>
+                    <span>Budget ({form.budgetType === 'total' ? 'total' : 'daily'})</span>
                   </div>
-                  <div className="flex items-center justify-between mt-2 pt-2 border-t border-slate-200 dark:border-slate-700">
-                    <span className="text-xs font-bold text-slate-700 dark:text-slate-300">Total spend</span>
-                    <span className="text-xl font-extrabold text-rose-600 dark:text-rose-400">{formatPrice(grandTotal)}</span>
+                  <div className="px-cine-stat">
+                    <strong className="text-[#D61C38]">{formatPrice(grandTotal)}</strong>
+                    <span>Total spend</span>
                   </div>
                 </div>
-                <div className="grid grid-cols-2 gap-4">
-                  <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-3">
-                    <span className="block text-xs text-slate-500 dark:text-slate-400">Estimated impressions</span>
-                    <span className="text-sm font-bold text-slate-900 dark:text-white">{estimatedImpressions.toLocaleString()}</span>
+                <div className="px-cine-stat-strip">
+                  <div className="px-cine-stat">
+                    <strong className="text-2xl">{estimatedImpressions.toLocaleString()}</strong>
+                    <span>Estimated impressions</span>
                   </div>
-                  <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-3">
-                    <span className="block text-xs text-slate-500 dark:text-slate-400">Estimated clicks</span>
-                    <span className="text-sm font-bold text-slate-900 dark:text-white">{estimatedClicks.toLocaleString()}</span>
+                  <div className="px-cine-stat">
+                    <strong className="text-2xl">{estimatedClicks.toLocaleString()}</strong>
+                    <span>Estimated clicks</span>
                   </div>
                 </div>
               </div>
@@ -417,27 +424,25 @@ export default function AdvertisementPage() {
               <p className="text-xs text-rose-500 dark:text-rose-400">Please select valid start and end dates.</p>
             )}
 
-            <div className="pt-4 border-t border-slate-200 dark:border-slate-800 flex items-center justify-between">
+            <div className="px-cine-tabs mt-4 justify-between border-t border-slate-200 pt-4">
               <button
                 type="button"
                 onClick={prevStep}
-                className="inline-flex items-center gap-2 rounded-xl px-5 py-2.5 text-sm font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition focus:outline-none focus:ring-2 focus:ring-slate-200"
               >
-                <ArrowRight className="h-4 w-4 rotate-180" /> Back
+                <ArrowRight className="h-4 w-4 rotate-180" aria-hidden="true" /> Back
               </button>
-              <div className="flex items-center gap-3">
+              <div className="px-cine-tabs">
                 <button
                   type="button"
                   onClick={saveDraft}
                   disabled={submitting}
-                  className="inline-flex items-center gap-2 rounded-xl px-5 py-2.5 text-sm font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 disabled:opacity-50 transition focus:outline-none focus:ring-2 focus:ring-slate-200"
                 >
-                  <Save className="h-4 w-4" /> {draftSaved ? 'Saved!' : 'Save as draft'}
+                  <Save className="h-4 w-4" aria-hidden="true" /> {draftSaved ? 'Saved!' : 'Save as draft'}
                 </button>
                 <button
                   type="submit"
                   disabled={submitting || !isValidSchedule}
-                  className="inline-flex items-center gap-2 rounded-xl bg-rose-600 px-6 py-2.5 text-sm font-semibold text-white shadow-lg shadow-rose-600/30 transition hover:bg-rose-700 disabled:opacity-50 disabled:cursor-not-allowed focus:outline-none focus:ring-2 focus:ring-rose-500/30"
+                  className="inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-[#E0123F] to-[#B8002F] px-6 py-2.5 text-sm font-semibold text-white shadow-lg shadow-rose-600/30 transition hover:from-[#D61C38] hover:to-[#9E0027] disabled:cursor-not-allowed disabled:opacity-50 focus:outline-none focus:ring-2 focus:ring-rose-500/30"
                 >
                   {submitting ? (
                     <span className="flex items-center gap-2">
@@ -457,7 +462,7 @@ export default function AdvertisementPage() {
             </div>
           </form>
         )}
-      </div>
+      </section>
     </div>
   )
 }

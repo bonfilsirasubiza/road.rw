@@ -1,7 +1,7 @@
 import { Suspense, lazy, useState, useEffect, useCallback, useMemo, useRef } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import api from '../api/client'
-import { momentImage } from '../utils/autoImage'
+import { autoImageFor } from '../utils/autoImage'
 import { resolveMediaUrl } from '../config/images'
 import useRequireAuthRedirect from '../hooks/useRequireAuthRedirect'
 import { useAuth } from '../context/AuthContext'
@@ -378,80 +378,84 @@ export default function Moments() {
   const fmt = (iso) => (iso ? new Date(iso).toLocaleDateString(undefined, { month: 'short', day: 'numeric' }) + ' · ' + (iso.slice(11, 16)) : '')
 
   return (
-    <div className="mx-auto w-full max-w-5xl space-y-5 px-4 py-5 sm:px-6 sm:py-8">
-      <div
-        data-testid="moment-composer"
-        className="rounded-2xl border border-zinc-200 bg-white p-4 shadow-sm dark:border-zinc-800 dark:bg-zinc-900 sm:p-5"
-      >
-        <div className="flex items-center gap-4">
-          <Avatar
-            name={(user?.displayName || user?.username || '').trim().split(/\s+/)[0]}
-            src={user?.profileImage ? resolveMediaUrl(user.profileImage) : ''}
-            size="lg"
-            className="border-2 border-rose-500/20 shadow-sm"
-          />
-          <button
-            type="button"
-            onClick={() => openComposer('photo')}
-            className="min-h-11 min-w-0 flex-1 rounded-full border border-zinc-200 bg-zinc-50 px-4 py-3 text-left text-sm font-medium text-zinc-500 transition-all hover:bg-zinc-100 dark:border-zinc-800 dark:bg-zinc-800 dark:text-zinc-400 dark:hover:bg-zinc-700"
-          >
-            What moment would you like to share today?
-          </button>
-        </div>
+    <div className="px-cine-page">
+      <section className="px-cine-section" data-px-reveal>
         <div
-          className="mt-3 flex flex-wrap items-center gap-2"
-          role="group"
-          aria-label={momentsCopy.composer.label}
+          data-testid="moment-composer"
+          className="px-cine-card px-cine-card--pad"
         >
-          {[
-            { id: 'photo', label: momentsCopy.composer.photo, Icon: Camera },
-            { id: 'video', label: momentsCopy.composer.video, Icon: Video },
-            { id: 'text', label: momentsCopy.composer.text, Icon: Type },
-            { id: 'audio', label: momentsCopy.composer.music, Icon: Music2 },
-          ].map(({ id, label, Icon }) => (
+          <div className="flex items-center gap-4">
+            <Avatar
+              name={(user?.displayName || user?.username || '').trim().split(/\s+/)[0]}
+              src={user?.profileImage ? resolveMediaUrl(user.profileImage) : ''}
+              size="lg"
+              className="border-2 border-rose-500/20 shadow-sm"
+            />
             <button
-              key={id}
               type="button"
-              data-testid={`moment-composer-${id}`}
-              onClick={() => openComposer(id)}
-              className="inline-flex items-center gap-1.5 rounded-full bg-zinc-100 px-3.5 py-2 text-sm font-medium text-zinc-700 transition-all hover:bg-zinc-200 dark:bg-zinc-800 dark:text-zinc-200 dark:hover:bg-zinc-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#E11D2E] focus-visible:ring-offset-2"
+              onClick={() => openComposer('photo')}
+              className="min-h-11 min-w-0 flex-1 rounded-full border border-zinc-200 bg-zinc-50 px-4 py-3 text-left text-sm font-medium text-zinc-500 transition-all hover:bg-zinc-100 dark:border-zinc-800 dark:bg-zinc-800 dark:text-zinc-400 dark:hover:bg-zinc-700"
             >
-              <Icon className="h-4 w-4" aria-hidden="true" />
-              {label}
+              What moment would you like to share today?
             </button>
-          ))}
+          </div>
+          <div
+            className="mt-3 flex flex-wrap items-center gap-2 px-cine-tabs"
+            role="group"
+            aria-label={momentsCopy.composer.label}
+          >
+            {[
+              { id: 'photo', label: momentsCopy.composer.photo, Icon: Camera },
+              { id: 'video', label: momentsCopy.composer.video, Icon: Video },
+              { id: 'text', label: momentsCopy.composer.text, Icon: Type },
+              { id: 'audio', label: momentsCopy.composer.music, Icon: Music2 },
+            ].map(({ id, label, Icon }) => (
+              <button
+                key={id}
+                type="button"
+                data-testid={`moment-composer-${id}`}
+                onClick={() => openComposer(id)}
+                className="inline-flex items-center gap-1.5 rounded-full bg-zinc-100 px-3.5 py-2 text-sm font-medium text-zinc-700 transition-all hover:bg-zinc-200 dark:bg-zinc-800 dark:text-zinc-200 dark:hover:bg-zinc-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#E11D2E] focus-visible:ring-offset-2"
+              >
+                <Icon className="h-4 w-4" aria-hidden="true" />
+                {label}
+              </button>
+            ))}
+          </div>
         </div>
-      </div>
+      </section>
 
       {msg && (
-        <div className="mb-4 flex items-center justify-between rounded-xl bg-primary/5 px-4 py-3 text-sm text-primary ring-1 ring-primary/10">
+        <div className="px-cine-card px-cine-list-item mb-4 flex items-center justify-between rounded-xl bg-primary/5 px-4 py-3 text-sm text-primary ring-1 ring-primary/10" data-px-reveal role="status">
           <span>{msg}</span>
-          <button onClick={() => setMsg('')} className="text-slate-400 hover:text-slate-600"><X className="h-4 w-4" /></button>
+          <button type="button" onClick={() => setMsg('')} className="text-slate-400 hover:text-slate-600"><X className="h-4 w-4" /></button>
         </div>
       )}
 
-      <MomentsFeed
-        moments={moments}
-        loading={loading}
-        error={momentsError}
-        onRetry={load}
-        onCreate={() => openComposer('photo')}
-        stories={Array.isArray(stories) ? stories.map((story) => ({
-          ...story,
-          seen: Boolean(story.seen || seenStoryIds.includes(String(story.userId))),
-        })) : []}
-        onOpenStory={setStoryViewerIndex}
-        onReact={toggleReact}
-        onToggleComments={(id) => setExpanded((current) => ({ ...current, [id]: !current[id] }))}
-        expandedComments={expanded}
-        commentText={commentText}
-        onCommentText={(id, value) => setCommentText((current) => ({ ...current, [id]: value.slice(0, 280) }))}
-        onSubmitComment={submitComment}
-        onSayHello={openIntro}
-        onDelete={removeMoment}
-        onReport={reportMoment}
-        onBlock={blockMember}
-      />
+      <section className="px-cine-section" data-px-reveal>
+        <MomentsFeed
+          moments={moments}
+          loading={loading}
+          error={momentsError}
+          onRetry={load}
+          onCreate={() => openComposer('photo')}
+          stories={Array.isArray(stories) ? stories.map((story) => ({
+            ...story,
+            seen: Boolean(story.seen || seenStoryIds.includes(String(story.userId))),
+          })) : []}
+          onOpenStory={setStoryViewerIndex}
+          onReact={toggleReact}
+          onToggleComments={(id) => setExpanded((current) => ({ ...current, [id]: !current[id] }))}
+          expandedComments={expanded}
+          commentText={commentText}
+          onCommentText={(id, value) => setCommentText((current) => ({ ...current, [id]: value.slice(0, 280) }))}
+          onSubmitComment={submitComment}
+          onSayHello={openIntro}
+          onDelete={removeMoment}
+          onReport={reportMoment}
+          onBlock={blockMember}
+        />
+      </section>
       {storyViewerIndex !== null && Array.isArray(stories) && stories.length > 0 && (
         <Suspense fallback={null}>
           <MomentViewer
@@ -495,7 +499,7 @@ export default function Moments() {
                 {(m.imageUrl || true) && (
                   <div className="h-56 w-full overflow-hidden bg-slate-100">
                     <img
-                      src={m.imageUrl || momentImage({ id: m.id, content: m.content || m.title })}
+                      src={m.imageUrl || autoImageFor({ id: m.id, category: 'SOCIAL_ACTIVITIES', title: m.content || m.title })}
                       className="h-full w-full object-cover"
                       alt=""
                       loading="lazy"

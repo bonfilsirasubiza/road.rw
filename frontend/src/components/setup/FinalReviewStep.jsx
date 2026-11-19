@@ -18,7 +18,7 @@ function EditLink({ onClick, label }) {
 
 function Row({ label, value, onEdit, wrap = false }) {
   return (
-    <div className="row">
+    <div className="row aj-review-row">
       <dt>{label}</dt>
       <dd
         className="flex items-center justify-end gap-2"
@@ -86,10 +86,10 @@ export default function FinalReviewStep({ data, goBack, complete, jumpTo }) {
 
   return (
     <form onSubmit={handleComplete} noValidate>
-      <div className="rd-step__content">
+      <div className="rd-step__content aj-section">
         <div className="rd-stagger">
-          <dl className="lg-review">
-            <div className="row">
+          <dl className="lg-review aj-review-card">
+            <div className="row aj-review-row">
               <dt>Photos</dt>
               <dd className="flex items-center justify-end gap-2">
                 {photos.length ? (

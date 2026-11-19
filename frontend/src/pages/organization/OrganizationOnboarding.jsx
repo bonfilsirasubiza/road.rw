@@ -3,7 +3,15 @@ import { organizationApi } from '../../api/organization'
 import { SERVICE_CATEGORIES } from '../../constants/categories'
 import { useProviderTheme, ErrorBar, NoticeBar } from '../../components/provider/ProviderUI'
 import CountrySelect from '../../components/CountrySelect'
-import { Building2, Save, Upload, BadgeCheck } from 'lucide-react'
+import { Save, Upload, BadgeCheck } from 'lucide-react'
+
+const AJ_TOKENS = {
+  '--aj-red': '#d80f45',
+  '--aj-red-deep': '#b8002f',
+  '--aj-red-soft': '#fff1f5',
+  '--aj-ink': '#111111',
+  '--aj-muted': '#66615f',
+}
 
 const EMPTY = {
   businessName: '',
@@ -120,10 +128,15 @@ export default function OrganizationOnboarding() {
     )
 
   return (
-    <div className="mx-auto max-w-2xl space-y-5">
-      <div>
-        <h1 className={`text-2xl font-extrabold tracking-tight ${t.text}`}>Organization Profile</h1>
-        <p className={`mt-1 text-sm ${t.sub}`}>Set up your agency profile and verification.</p>
+    <div className="aj-onboarding-card mx-auto max-w-2xl !gap-5" style={AJ_TOKENS}>
+      <div className="aj-onboarding-hero">
+        <h1 className={`aj-title text-2xl font-extrabold tracking-tight ${t.text}`}>Organization Profile</h1>
+        <p className={`aj-subtitle !mt-1 text-sm ${t.sub}`}>Set up your agency profile and verification.</p>
+        <div className="aj-onboarding-progress mt-4" aria-hidden="true">
+          <span className={profile ? 'on' : ''} />
+          <span className={verification?.status && verification.status !== 'NONE' ? 'on' : ''} />
+          <span className={profile && ['ACTIVE', 'APPROVED'].includes(verification?.status) ? 'on' : ''} />
+        </div>
       </div>
 
       {profile && (

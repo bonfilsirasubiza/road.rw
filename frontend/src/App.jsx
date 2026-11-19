@@ -6,6 +6,11 @@ import { ToastProvider } from './context/ToastContext'
 import ProtectedRoute from './components/ProtectedRoute'
 import PortalShell from './components/PortalShell'
 import Landing from './pages/Landing'
+import AboutStory from './pages/public/AboutStory'
+import HowItWorksJourney from './pages/public/HowItWorksJourney'
+import FeaturesShowcase from './pages/public/FeaturesShowcase'
+import SafetyTrust from './pages/public/SafetyTrust'
+import CommunityBelonging from './pages/public/CommunityBelonging'
 import Experiences from './pages/Experiences'
 import Bookings from './pages/Bookings'
 import ExperiencesExplore from './pages/ExperiencesExplore'
@@ -22,12 +27,13 @@ import VerifyPhone from './pages/VerifyPhone'
 import SetupFlow from './pages/setup/SetupFlow'
 import MemberProfile from './pages/MemberProfile'
 import ReferralBridge from './components/ReferralBridge'
-import Discover from './pages/Discover'
+import MemberDashboard from './pages/MemberDashboard'
 import DiscoverPeople from './pages/DiscoverPeople'
 import SearchResults from './pages/SearchResults'
 import Profile from './pages/Profile'
 import Introduction from './pages/Introduction'
 import Connection from './pages/Connection'
+import MessageThread from './pages/MessageThread'
 import Marketplace from './pages/Marketplace'
 import Communities from './pages/Communities'
 import Hubs from './pages/Hubs'
@@ -54,6 +60,13 @@ import FantasyEditor from './pages/fantasy/FantasyEditor'
 import FantasyMine from './pages/fantasy/FantasyMine'
 import FantasySaved from './pages/fantasy/FantasySaved'
 import FantasyInvitations from './pages/fantasy/FantasyInvitations'
+import FantasyProfile from './pages/fantasy/FantasyProfile'
+import FantasyJournal from './pages/fantasy/FantasyJournal'
+import FantasyCollections from './pages/fantasy/FantasyCollections'
+import FantasyPlanner from './pages/fantasy/FantasyPlanner'
+import FantasyMatches from './pages/fantasy/FantasyMatches'
+import FantasyAssistant from './pages/fantasy/FantasyAssistant'
+import FantasySafety from './pages/fantasy/FantasySafety'
 import ErrorBoundary from './components/ErrorBoundary'
 import ScrollToTopButton from './components/ScrollToTopButton'
 
@@ -141,11 +154,11 @@ export default function App() {
               <ReferralBridge />
               <Routes>
                 <Route path="/" element={<Landing />} />
-                <Route path="/about" element={<Landing />} />
-                <Route path="/how-it-works" element={<Landing />} />
-                <Route path="/features" element={<Landing />} />
-                <Route path="/safety-center" element={<Landing />} />
-                <Route path="/community" element={<Landing />} />
+                <Route path="/about" element={<AboutStory />} />
+                <Route path="/how-it-works" element={<HowItWorksJourney />} />
+                <Route path="/features" element={<FeaturesShowcase />} />
+                <Route path="/safety-center" element={<SafetyTrust />} />
+                <Route path="/community" element={<CommunityBelonging />} />
 
                 <Route path="/experiences/browse" element={<ExperiencesExplore />} />
                 <Route path="/experiences/browse/:id" element={<ExperienceDetailPage />} />
@@ -175,12 +188,10 @@ export default function App() {
                 />
 
                 <Route element={<ProtectedRoute />}>
-                  <Route element={<PortalShell rightRail={false} />}>
-                    <Route path="/dashboard" element={<Discover />} />
-                    <Route path="/discover" element={<DiscoverPeople />} />
-                    <Route path="/matches" element={<Matches />} />
-                  </Route>
                   <Route element={<PortalShell />}>
+                    <Route path="/dashboard" element={<MemberDashboard />} />
+                    <Route path="/matches" element={<Matches />} />
+                    <Route path="/discover" element={<DiscoverPeople />} />
                     {/* Only one /member/:id route now */}
                     <Route path="/member/:id" element={<MemberProfile />} />
                     <Route path="/moments" element={<Moments />} />
@@ -188,6 +199,7 @@ export default function App() {
                     <Route path="/profile" element={<Profile />} />
                     <Route path="/introduction" element={<Introduction />} />
                     <Route path="/connection" element={<Connection />} />
+                    <Route path="/messages/:id" element={<MessageThread />} />
                     <Route path="/marketplace" element={<Marketplace />} />
                     <Route path="/experiences" element={<Experiences />} />
                     <Route path="/events" element={<Events />} />
@@ -195,6 +207,7 @@ export default function App() {
                     <Route path="/communities" element={<Communities />} />
                     <Route path="/hubs" element={<Hubs />} />
                     <Route path="/group-chats" element={<GroupChat />} />
+                    <Route path="/group-chats/:id" element={<GroupChat />} />
                     <Route path="/city-hubs" element={<CityHubs />} />
                     <Route path="/city-hubs/:slug" element={<CityHubDetail />} />
                     <Route path="/wallets" element={<WalletsPage />} />
@@ -224,6 +237,13 @@ export default function App() {
                     <Route path="/fantasy/mine" element={<FantasyMine />} />
                     <Route path="/fantasy/saved" element={<FantasySaved />} />
                     <Route path="/fantasy/invitations" element={<FantasyInvitations />} />
+                    <Route path="/fantasy/profile" element={<FantasyProfile />} />
+                    <Route path="/fantasy/journal" element={<FantasyJournal />} />
+                    <Route path="/fantasy/collections" element={<FantasyCollections />} />
+                    <Route path="/fantasy/planner" element={<FantasyPlanner />} />
+                    <Route path="/fantasy/matches" element={<FantasyMatches />} />
+                    <Route path="/fantasy/assistant" element={<FantasyAssistant />} />
+                    <Route path="/fantasy/safety" element={<FantasySafety />} />
                     <Route path="/fantasy/experience/:id" element={<FantasyDetail />} />
                   </Route>
                 </Route>

@@ -26,14 +26,14 @@ export default function VoucherList({ vouchers = [], onClose }) {
   }
 
   return (
-    <div data-testid="discounts-panel" role="region" aria-label={rewardsCopy.discounts.title} className="mt-4 rounded-2xl border border-line bg-white p-4 sm:p-5">
+    <div data-testid="discounts-panel" role="region" aria-label={rewardsCopy.discounts.title} className="px-cine-card px-cine-card--pad mt-4" data-px-reveal>
       <div className="flex items-start gap-3">
-        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-brand-50 text-brand-700">
+        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-rose-50 text-rose-600 ring-1 ring-rose-100">
           <BadgePercent className="h-5 w-5" aria-hidden="true" />
         </span>
         <div className="min-w-0 flex-1">
-          <h3 className="text-base font-extrabold tracking-tight text-heading">{rewardsCopy.discounts.title}</h3>
-          <p className="text-xs text-slate-500">{rewardsCopy.discounts.subtitle}</p>
+          <h3 className="px-cine-title">{rewardsCopy.discounts.title}</h3>
+          <p className="px-cine-copy">{rewardsCopy.discounts.subtitle}</p>
         </div>
         {onClose && (
           <button type="button" onClick={onClose} aria-label={rewardsCopy.close} className="flex h-9 w-9 items-center justify-center rounded-full text-slate-400 hover:bg-slate-100">
@@ -43,19 +43,19 @@ export default function VoucherList({ vouchers = [], onClose }) {
       </div>
 
       {vouchers.length === 0 ? (
-        <div className="py-6 text-center">
-          <Ticket className="mx-auto h-8 w-8 text-slate-300" aria-hidden="true" />
-          <p className="mt-3 text-sm font-semibold text-slate-700">{rewardsCopy.discounts.empty}</p>
+        <div className="px-cine-empty mt-4">
+          <Ticket className="mx-auto h-8 w-8 text-rose-300" aria-hidden="true" />
+          <p>{rewardsCopy.discounts.empty}</p>
         </div>
       ) : (
-        <ul className="mt-3 divide-y divide-line">
+        <ul className="px-cine-list mt-3">
           {vouchers.map((v) => {
             const code = v.code || v.voucherCode
             const title = v.title || v.experience || profileCopy.road.discounts
             const expires = fmtDate(v.expiry)
             const active = (v.status || 'active') === 'active'
             return (
-              <li key={v.id ?? v.redemptionId ?? code} data-testid="voucher-row" className="flex flex-wrap items-center gap-3 py-3">
+              <li key={v.id ?? v.redemptionId ?? code} data-testid="voucher-row" className="px-cine-list-item flex-wrap">
                 <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-slate-100 text-slate-500">
                   <Ticket className="h-5 w-5" aria-hidden="true" />
                 </span>

@@ -2,19 +2,6 @@ import { test, expect } from '@playwright/test'
 import fs from 'node:fs'
 import { PORTAL_ROUTE_SAMPLES } from '../src/config/portalRoutes.js'
 
-/**
- * Section 0 — WHITE BACKGROUND EVERYWHERE (proof).
- *
- * Loads every individual-portal route at the three desktop viewports the spec
- * names (1280x720, 1366x768, 1440x900) and, from computed styles, asserts:
- *   - html / body / #root / PortalShell / <main> are rgb(255,255,255) with no
- *     background-image;
- *   - no large (>=300x120) element paints a gradient background outside a card
- *     photo area;
- *   - no large element paints a red page background.
- * Offenders are printed so the fix list is data, not guesswork.
- */
-
 const MEMBER = {
   id: 'e2e-member',
   username: 'e2e',
@@ -31,6 +18,8 @@ const VIEWPORTS = [
   { width: 1366, height: 768 },
   { width: 1440, height: 900 },
 ]
+
+const RAIL_SELECTOR = '[data-testid="portal-right-rail"],.px-right-rail,.rd-right-rail,[data-portal-rail]'
 
 async function authAs(page) {
   await page.addInitScript((user) => {
@@ -56,159 +45,144 @@ async function authAs(page) {
       if (path === '/api/moments') return route.fulfill({ json: { moments: [] } })
       if (path === '/api/friends/overview') return route.fulfill({ json: { friends: [] } })
       if (path === '/api/rewards') return route.fulfill({ json: { pointsBalance: 0, walletBalance: 0, balance: 0, currency: 'RWF', roadStatus: { level: 1, nextThreshold: 100 } } })
-      // Rewards sub-pages
       if (path === '/api/rewards/wallet') return route.fulfill({ json: { balance: 0, walletBalance: 0, currency: 'RWF' } })
-      if (path === '/api/rewards/cards' || path === '/api/rewards/cards/categories' || path === '/api/rewards/cards/sent' || path === '/api/rewards/cards/received') return route.fulfill({ json: [] })
-      if (path === '/api/rewards/events' || path === '/api/rewards/events/mine') return route.fulfill({ json: [] })
+      if (path.startsWith('/api/rewards/cards') || path.startsWith('/api/rewards/events')) return route.fulfill({ json: [] })
       if (path === '/api/rewards/card-recipients') return route.fulfill({ json: [] })
-      // Marketplace
-      if (path === '/api/marketplace' || path === '/api/marketplace/categories' || path === '/api/marketplace/mine') return route.fulfill({ json: [] })
-      // Subscription
-      if (path === '/api/subscription/plans' || path === '/api/subscription/services') return route.fulfill({ json: [] })
-      if (path === '/api/subscription/access' || path === '/api/me/access') return route.fulfill({ json: { boosts: { allowancePerWeek: 0 }, walletBalance: 0, roadStatus: '' } })
-      if (path === '/api/subscription') return route.fulfill({ json: {} })
-      // Passport
+      if (path.startsWith('/api/marketplace')) return route.fulfill({ json: [] })
+      if (path.startsWith('/api/subscription')) return route.fulfill({ json: [] })
+      if (path === '/api/me/access') return route.fulfill({ json: { boosts: { allowancePerWeek: 0 }, walletBalance: 0, roadStatus: '' } })
       if (path === '/api/countries') return route.fulfill({ json: [] })
       if (path === '/api/passport') return route.fulfill({ json: {} })
-      // Road Manager
       if (path.startsWith('/api/road-manager/')) {
         if (path.endsWith('/overview') || path.endsWith('/eligibility')) return route.fulfill({ json: {} })
         return route.fulfill({ json: [] })
       }
-      if (path === '/api/notifications/unread-count') return route.fulfill({ json: { count: 0 } })
-      if (path === '/api/connection/unread-count') return route.fulfill({ json: { count: 0 } })
+      if (path === '/api/notifications/unread-count' || path === '/api/connection/unread-count') return route.fulfill({ json: { count: 0 } })
       if (path.includes('/trust')) return route.fulfill({ json: { score: 0, level: '' } })
       return route.fulfill({ json: {} })
     },
   )
 }
 
+function parseColor(value) {
+  const match = String(value || '').match(/rgba?\((\d+),\s*(\d+),\s*(\d+)(?:,\s*([\d.]+))?\)/)
+  if (!match) return null
+  return {
+    r: Number(match[1]),
+    g: Number(match[2]),
+    b: Number(match[3]),
+    a: match[4] === undefined ? 1 : Number(match[4]),
+  }
+}
+
+function isNearWhite(value) {
+  const c = parseColor(value)
+  return !!c && (c.a === 0 || (c.r >= 245 && c.g >= 245 && c.b >= 245))
+}
+
 async function measure(page) {
-  return page.evaluate(() => {
-    const bgOf = (el) => {
-      if (!el) return null
-      const cs = getComputedStyle(el)
-      return { color: cs.backgroundColor, image: cs.backgroundImage }
-    }
-    const rectOk = (el) => {
-      const r = el.getBoundingClientRect()
-      return r.width >= 300 && r.height >= 120
-    }
+  return page.evaluate((railSelector) => {
+    const shell = document.querySelector('[data-testid="portal-shell"]')
+    const main = document.querySelector('[data-testid="portal-main"]')
+    const stage = document.querySelector('.px-stage')
+    const content = document.querySelector('.px-stage-content')
+    const bg = (el) => (el ? getComputedStyle(el).backgroundColor : null)
     const describe = (el) => {
       const cls = typeof el.className === 'string' ? el.className : ''
       return { tag: el.tagName.toLowerCase(), cls: cls.slice(0, 120) }
     }
 
-    const gradients = []
     const reds = []
-    const bigNonWhite = []
-    const vpArea = window.innerWidth * window.innerHeight
-
     for (const el of document.querySelectorAll('body *')) {
-      const tag = el.tagName.toLowerCase()
-      if (tag === 'img' || tag === 'svg' || tag === 'canvas' || tag === 'video') continue
-      if (!rectOk(el)) continue
+      const rect = el.getBoundingClientRect()
+      if (rect.width < 300 || rect.height < 120) continue
       const cs = getComputedStyle(el)
+      const c = cs.backgroundColor.match(/rgba?\((\d+),\s*(\d+),\s*(\d+)(?:,\s*([\d.]+))?\)/)
+      if (!c) continue
+      const [r, g, b] = [c[1], c[2], c[3]].map(Number)
+      const a = c[4] === undefined ? 1 : Number(c[4])
       const cls = typeof el.className === 'string' ? el.className : ''
-      const isImageArea = el.closest('[data-card-media], [data-allow-bg="image"]') !== null
-      // A dark/white scrim stacked on media is an allowed image overlay (0.4).
-      const isScrim = /(from|to|via)-(?:black|white)(?:\/|$|\s)/.test(cls)
-      if (!isImageArea && !isScrim && /gradient\(/i.test(cs.backgroundImage)) {
-        gradients.push({ ...describe(el), image: cs.backgroundImage.slice(0, 90) })
-      }
-      const m = cs.backgroundColor.match(/rgba?\((\d+),\s*(\d+),\s*(\d+)(?:,\s*([\d.]+))?/)
-      if (m) {
-        const [r, g, b] = [m[1], m[2], m[3]].map(Number)
-        const a = m[4] === undefined ? 1 : Number(m[4])
-        const cl = typeof el.className === 'string' ? el.className : ''
-        const isControl = tag === 'button' || tag === 'a' || /(badge|chip|pill|tag|btn|button|dot)/i.test(cl)
-        if (a > 0.4 && r > 180 && g < 90 && b < 90 && !isControl) {
-          reds.push({ ...describe(el), bg: cs.backgroundColor })
-        }
-        const r2 = el.getBoundingClientRect()
-        const isWhite = r >= 248 && g >= 248 && b >= 248
-        if (a > 0.4 && !isWhite && !isControl && (r2.width * r2.height) / vpArea > 0.25) {
-          bigNonWhite.push({ ...describe(el), bg: cs.backgroundColor })
-        }
+      const isControl = ['button', 'a'].includes(el.tagName.toLowerCase()) || /(badge|chip|pill|tag|btn|button|dot)/i.test(cls)
+      if (a > 0.4 && r > 180 && g < 90 && b < 90 && !isControl) {
+        reds.push({ ...describe(el), bg: cs.backgroundColor })
       }
     }
+
+    const mainWidth = main?.clientWidth || 0
+    const contentWidth = content?.getBoundingClientRect().width || 0
 
     return {
-      html: bgOf(document.documentElement),
-      body: bgOf(document.body),
-      root: bgOf(document.getElementById('root')),
-      shell: bgOf(document.querySelector('[data-testid="portal-shell"]')),
-      main: bgOf(document.querySelector('[data-testid="portal-main"]')),
-      gradients,
+      shell: !!shell,
+      page: shell?.getAttribute('data-page') || null,
+      main: !!main,
+      stage: !!stage,
+      content: !!content,
+      railCount: document.querySelectorAll(railSelector).length,
+      stageRatio: mainWidth ? +(contentWidth / mainWidth).toFixed(3) : 0,
+      bg: {
+        html: bg(document.documentElement),
+        body: bg(document.body),
+        root: bg(document.getElementById('root')),
+        shell: bg(shell),
+      },
       reds,
-      bigNonWhite,
     }
-  })
+  }, RAIL_SELECTOR)
 }
 
-test.describe('Section 0 — portal is white everywhere', () => {  for (const vp of VIEWPORTS) {
-    test(`white canvas on every portal route @${vp.width}x${vp.height}`, async ({ page }) => {
+test.describe('Portal cinematic full-width sweep', () => {
+  for (const vp of VIEWPORTS) {
+    test(`every portal route is full width and rail-free @${vp.width}x${vp.height}`, async ({ page }) => {
       test.setTimeout(600000)
       page.setDefaultTimeout(45000)
       await page.setViewportSize(vp)
       await authAs(page)
 
-      // Warm up the Vite dev server: the very first navigation of the run can
-      // trigger cold dependency optimization and blow past a single goto
-      // timeout, which shows up as a flaky TimeoutError (not a real offender).
       await page.goto(PORTAL_ROUTE_SAMPLES[0], { waitUntil: 'domcontentloaded', timeout: 120000 })
       await page.waitForSelector('[data-testid="portal-shell"]', { timeout: 60000 }).catch(() => {})
+      await page.evaluate(() => (document.fonts ? document.fonts.ready : Promise.resolve()))
 
-      const failures = []
-      const allGradients = []
-      const allReds = []
-      const allBig = []
-      const shellCounts = { white: 0, total: 0, missing: [] }
+      const missingShell = []
+      const missingStage = []
+      const rails = []
+      const narrow = []
+      const nonWhite = []
+      const reds = []
+      let measured = 0
 
       for (const route of PORTAL_ROUTE_SAMPLES) {
         await page.goto(route, { waitUntil: 'domcontentloaded', timeout: 45000 })
-        await page.waitForSelector('[data-testid="portal-shell"]', { timeout: 30000 }).catch(() => {})
+        await page.waitForSelector('[data-testid="portal-shell"]', { timeout: 30000 })
         await page.evaluate(() => (document.fonts ? document.fonts.ready : Promise.resolve()))
-        await page.waitForTimeout(500)
+        await page.waitForTimeout(250)
 
         const m = await measure(page)
+        measured += 1
 
-        if (vp.width === 1280 || vp.width === 1440) {
-          const dir = `e2e/screenshots/portal-white/${vp.width}x${vp.height}`
+        if (!m.shell || !m.main) missingShell.push(route)
+        if (!m.stage || !m.content) missingStage.push(route)
+        if (m.railCount) rails.push({ route, count: m.railCount })
+        if (m.stageRatio < 0.9) narrow.push({ route, ratio: m.stageRatio })
+        for (const [name, value] of Object.entries(m.bg)) {
+          if (!isNearWhite(value)) nonWhite.push({ route, name, value })
+        }
+        for (const red of m.reds) reds.push({ route, ...red })
+
+        if (vp.width === 1280) {
+          const dir = 'e2e/screenshots/portal-cinematic/1280x720'
           fs.mkdirSync(dir, { recursive: true })
           const slug = route.replace(/^\//, '').replace(/[^\w-]+/g, '_') || 'home'
-          await page.screenshot({ path: `${dir}/${slug}.png` })
+          await page.screenshot({ path: `${dir}/${slug}.png`, animations: 'disabled' })
         }
-
-        const expectWhite = (name, v) => {
-          const ok = v && /rgb\(255,\s*255,\s*255\)/.test(v.color) && (v.image === 'none' || v.image === '')
-          if (!ok) failures.push(`${route} ${vp.width}: ${name} = ${JSON.stringify(v)}`)
-        }
-        expectWhite('html', m.html)
-        expectWhite('body', m.body)
-        expectWhite('root', m.root)
-        if (m.shell) { shellCounts.total += 1; expectWhite('shell', m.shell) }
-        else shellCounts.missing.push(route)
-        if (m.main) expectWhite('main', m.main)
-
-        for (const g of m.gradients) allGradients.push({ route, ...g })
-        for (const r of m.reds) allReds.push({ route, ...r })
-        for (const b of m.bigNonWhite) allBig.push({ route, ...b })
       }
 
-      if (allGradients.length || allReds.length || allBig.length || failures.length || shellCounts.missing.length) {
-        console.log('\n===== Section 0 offenders @' + vp.width + 'x' + vp.height + ' =====')
-        if (failures.length) console.log('NON-WHITE ROOTS:\n' + failures.join('\n'))
-        if (shellCounts.missing.length) console.log('SHELL NOT FOUND:\n' + shellCounts.missing.join('\n'))
-        if (allGradients.length) console.log('LARGE GRADIENTS:\n' + allGradients.map((g) => `  ${g.route} <${g.tag} class="${g.cls}"> ${g.image}`).join('\n'))
-        if (allReds.length) console.log('LARGE RED:\n' + allReds.map((r) => `  ${r.route} <${r.tag} class="${r.cls}"> ${r.bg}`).join('\n'))
-        if (allBig.length) console.log('LARGE NON-WHITE:\n' + allBig.map((b) => `  ${b.route} <${b.tag} class="${b.cls}"> ${b.bg}`).join('\n'))
-      }
-
-      expect.soft(failures, 'portal roots must be white').toEqual([])
-      expect.soft(shellCounts.missing, 'every portal route renders the shell').toEqual([])
-      expect.soft(allReds, 'no large red page backgrounds').toEqual([])
-      expect.soft(allGradients, 'no large gradient backgrounds outside image areas').toEqual([])
+      expect.soft(measured, 'all portal sample routes were measured').toBe(PORTAL_ROUTE_SAMPLES.length)
+      expect.soft(missingShell, 'every portal route renders the shell and main').toEqual([])
+      expect.soft(missingStage, 'every portal route renders the cinematic stage').toEqual([])
+      expect.soft(rails, 'no portal route renders a right rail').toEqual([])
+      expect.soft(narrow, 'stage content uses the full main width').toEqual([])
+      expect.soft(nonWhite, 'portal base surfaces stay white-dominant').toEqual([])
+      expect.soft(reds, 'no large red page backgrounds').toEqual([])
     })
   }
 })

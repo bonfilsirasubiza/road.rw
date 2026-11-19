@@ -1,11 +1,12 @@
-import { useState } from 'react'
+﻿import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 import { useToast } from '../context/ToastContext'
 import { useDark } from '../components/landing/SectionShell'
 import useOtpFlow from '../components/auth/useOtpFlow'
 import OtpCodeInput from '../components/auth/OtpCodeInput'
-import { Phone, ShieldCheck, ArrowRight, ArrowLeft, BadgeCheck } from 'lucide-react'
+import { LoginField } from '../components/auth/AuthVisuals'
+import { Phone, ShieldCheck, ArrowRight, ArrowLeft, BadgeCheck, LoaderCircle } from 'lucide-react'
 
 export default function VerifyPhone() {
   const d = useDark()
@@ -47,119 +48,94 @@ export default function VerifyPhone() {
     }
   }
 
-  const card = `rounded-[1.75rem] p-6 shadow-md ring-1 ${d ? 'bg-night-900 ring-night-700' : 'bg-white ring-slate-100'}`
-
   if (done) {
     return (
-      <div className="mx-auto max-w-md px-4 py-10">
-        <div className={`${card} rd-anim-pop`}>
-          <div className="flex items-center gap-3">
-            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-emerald-500/15 text-emerald-600">
-              <BadgeCheck className="h-6 w-6" strokeWidth={2} />
-            </div>
-            <div>
-              <h2 className={`text-xl font-extrabold ${d ? 'text-white' : 'text-slate-900'}`}>Phone verified</h2>
-              <p className={`text-xs ${d ? 'text-[#9CA3AF]' : 'text-slate-500'}`}>Taking you back to settings…</p>
+      <div className="aj-embedded aj--verify">
+        <section className="aj-card" aria-label="Phone verification complete">
+          <div className="aj-card-shine" aria-hidden="true" />
+          <div className="aj-card-content">
+            <div className="aj-head au-card-head" style={{ textAlign: 'center' }}>
+              <div className="aj-success-seal" aria-hidden="true"><BadgeCheck size={28} /></div>
+              <span className="au-kicker-card">Verified</span>
+              <h1 className="au-title">Phone verified</h1>
+              <p className="au-subtitle">Taking you back to settings…</p>
             </div>
           </div>
-        </div>
+        </section>
       </div>
     )
   }
 
   return (
-    <div className="mx-auto max-w-md px-4 py-10">
-      <button
-        onClick={() => navigate('/settings')}
-        className={`mb-4 inline-flex items-center gap-1.5 text-sm font-semibold ${d ? 'text-[#9CA3AF] hover:text-white' : 'text-slate-500 hover:text-slate-900'}`}
-      >
-        <ArrowLeft className="h-4 w-4" /> Back to settings
-      </button>
-
-      <div className={card}>
-        <div className="mb-4 flex items-center gap-3">
-          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white text-primary shadow-lg shadow-primary/25">
-            <Phone className="h-5 w-5" strokeWidth={2} />
+    <div className="aj-embedded aj--verify">
+      <section className="aj-card" aria-label="Verify your phone">
+        <div className="aj-card-shine" aria-hidden="true" />
+        <div className="aj-card-content">
+          <div className="aj-head au-card-head">
+            <span className="au-kicker-card"><Phone size={13} aria-hidden="true" /> Secure verification</span>
+            <h1 className="au-title">Verify your phone</h1>
+            <p className="au-subtitle">Receive a one-time code by SMS</p>
           </div>
-          <div>
-            <h1 className={`text-xl font-extrabold ${d ? 'text-white' : 'text-slate-900'}`}>Verify your phone</h1>
-            <p className={`text-xs ${d ? 'text-[#9CA3AF]' : 'text-slate-500'}`}>Receiving a one-time code by SMS</p>
-          </div>
-        </div>
 
-        <form onSubmit={sent ? verify : sendCode} className="space-y-4">
-          {otp.error && (
-            <div className="rounded-xl border border-red-200 bg-red-50 px-3.5 py-2.5 text-xs font-medium text-red-600">
-              {otp.error}
-            </div>
-          )}
+          <button
+            type="button"
+            onClick={() => navigate('/settings')}
+            className="lg-back"
+          >
+            <ArrowLeft size={16} aria-hidden="true" /> Back to settings
+          </button>
 
-          {!sent ? (
-            <>
-              <div>
-                <label className={`mb-1.5 block text-xs font-semibold ${d ? 'text-[#9CA3AF]' : 'text-slate-600'}`}>Phone number</label>
-                <input
+          <form onSubmit={sent ? verify : sendCode} className="lg-form">
+            {otp.error && (
+              <div className="lg-status error" role="alert">
+                {otp.error}
+              </div>
+            )}
+
+            {!sent ? (
+              <>
+                <LoginField
+                  id="verify-phone"
+                  label="Phone number"
+                  icon={Phone}
                   name="phone"
                   type="tel"
                   inputMode="tel"
                   autoComplete="tel"
                   value={otp.target}
                   onChange={(e) => otp.setTarget(e.target.value)}
-                  placeholder="e.g. +33612345678"
-                  className={`w-full rounded-xl border px-4 py-3 text-sm outline-none transition focus:ring-2 focus:ring-primary/25 ${
-                    d ? 'border-night-700 bg-white/[0.04] text-white focus:border-primary/50' : 'border-slate-300 bg-white text-slate-900 focus:border-primary'
-                  }`}
+                  placeholder="e.g. +2507XXXXXXXX"
                 />
-              </div>
-              <button
-                type="submit"
-                disabled={otp.sending}
-                className="flex w-full items-center justify-center gap-2 rounded-xl bg-accent-gradient py-3 text-sm font-semibold text-white shadow-lg shadow-primary/25 transition hover:shadow-primary/40 disabled:opacity-60"
-              >
-                {otp.sending ? (
-                  <><span className="h-4 w-4 rounded-full border-2 border-white/40 border-t-white rd-spin" /> Sending code…</>
-                ) : (
-                  <>Send verification code <ArrowRight className="h-4 w-4" /></>
-                )}
-              </button>
-            </>
-          ) : (
-            <>
-              <div className={`flex items-center justify-between gap-2 rounded-xl px-4 py-3 ring-1 ${d ? 'bg-white/[0.04] ring-night-700' : 'bg-slate-50 ring-slate-100'}`}>
-                <div className="min-w-0">
-                  <p className={`truncate text-sm font-semibold ${d ? 'text-white' : 'text-slate-900'}`}>{otp.target}</p>
-                  <p className={`text-[11px] ${d ? 'text-[#9CA3AF]' : 'text-slate-500'}`}>Code expires in 15 minutes</p>
-                </div>
-                <button
-                  type="button"
-                  disabled={otp.sending || otp.cooldown > 0}
-                  onClick={() => otp.send().catch(() => {})}
-                  className={`shrink-0 rounded-lg px-3 py-1.5 text-xs font-semibold transition disabled:cursor-not-allowed ${d ? 'text-primary-light hover:bg-white/10 disabled:text-[#9CA3AF]' : 'text-primary hover:bg-slate-100 disabled:text-slate-400'}`}
-                >
-                  {otp.cooldown > 0 ? `Resend in ${otp.cooldown}s` : 'Resend code'}
+                <p className="au-subtitle">We’ll send a 6-digit code to confirm it’s you.</p>
+                <button type="submit" disabled={otp.sending} className="lg-submit">
+                  {otp.sending ? <><LoaderCircle size={18} className="lg-spin" aria-hidden="true" /><span>Sending code…</span></> : <><span>Send verification code</span><ArrowRight size={18} className="lg-arrow" aria-hidden="true" /></>}
                 </button>
-              </div>
+              </>
+            ) : (
+              <>
+                <div className="lg-notice" style={{ justifyContent: 'space-between', alignItems: 'center' }}>
+                  <span style={{ minWidth: 0 }}>
+                    <strong style={{ display: 'block', overflow: 'hidden', textOverflow: 'ellipsis' }}>{otp.target}</strong>
+                    <span className="aj-count">Code expires in 15 minutes</span>
+                  </span>
+                  <button type="button" disabled={otp.sending || otp.cooldown > 0} onClick={() => otp.send().catch(() => {})} className="lg-back aj-resend" style={{ minHeight: 36, padding: '0 12px', fontSize: 12, flex: 'none' }}>
+                    {otp.cooldown > 0 ? <span className="aj-count">Resend in {otp.cooldown}s</span> : otp.sending ? 'Sending…' : 'Resend code'}
+                  </button>
+                </div>
 
-              <div>
-                <label className={`mb-1.5 block text-xs font-semibold ${d ? 'text-[#9CA3AF]' : 'text-slate-600'}`}>Enter the 6-digit code</label>
-                <OtpCodeInput value={otp.code} onChange={otp.setCode} length={6} disabled={otp.verifying} autoFocus dark={d} />
-              </div>
+                <div className="aj-otp-wrap">
+                  <label className="lg-label" style={{ textAlign: 'center', display: 'block' }}>Enter the 6-digit code</label>
+                  <OtpCodeInput className="aj-otp" value={otp.code} onChange={otp.setCode} length={6} disabled={otp.verifying} autoFocus dark={d} />
+                </div>
 
-              <button
-                type="submit"
-                disabled={otp.verifying || otp.code.length === 0}
-                className="flex w-full items-center justify-center gap-2 rounded-xl bg-accent-gradient py-3 text-sm font-semibold text-white shadow-lg shadow-primary/25 transition hover:shadow-primary/40 disabled:opacity-60"
-              >
-                {otp.verifying ? (
-                  <><span className="h-4 w-4 rounded-full border-2 border-white/40 border-t-white rd-spin" /> Verifying…</>
-                ) : (
-                  <><ShieldCheck className="h-4 w-4" /> Confirm phone number</>
-                )}
-              </button>
-            </>
-          )}
-        </form>
-      </div>
+                <button type="submit" disabled={otp.verifying || otp.code.length === 0} className="lg-submit">
+                  {otp.verifying ? <><LoaderCircle size={18} className="lg-spin" aria-hidden="true" /><span>Verifying…</span></> : <><ShieldCheck size={18} aria-hidden="true" /><span>Confirm phone number</span></>}
+                </button>
+              </>
+            )}
+          </form>
+        </div>
+      </section>
     </div>
   )
 }

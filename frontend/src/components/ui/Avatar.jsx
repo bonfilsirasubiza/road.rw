@@ -1,11 +1,8 @@
 import { useState } from 'react'
-import { memberAvatars, imageFor } from '../../utils/imageLibrary'
+import { initialsFor } from '../../config/images'
 
 export default function Avatar({ name = '', src, size = 40, className = '' }) {
   const [broken, setBroken] = useState(false)
-  const idx = (name || '').length
-  const fallback = memberAvatars[idx % memberAvatars.length]
-  const fallbackImage = imageFor(fallback, { w: Math.max(size, 200), h: Math.max(size, 200) }).src
 
   if (src && !broken) {
     return (
@@ -22,11 +19,13 @@ export default function Avatar({ name = '', src, size = 40, className = '' }) {
   }
 
   return (
-    <img
-      src={fallbackImage}
-      alt={name || 'Profile'}
-      style={{ width: size, height: size }}
-      className={`shrink-0 rounded-full object-cover ring-1 ring-slate-200 dark:ring-portal-line-dark ${className}`}
-    />
+    <span
+      role="img"
+      aria-label={`${name || 'Profile'} (no photo)`}
+      style={{ width: size, height: size, background: 'var(--px-red-soft)', color: 'var(--px-red)' }}
+      className={`inline-flex shrink-0 items-center justify-center rounded-full text-[10px] font-semibold ring-1 ring-slate-200 dark:ring-portal-line-dark ${className}`}
+    >
+      {initialsFor(name)}
+    </span>
   )
 }

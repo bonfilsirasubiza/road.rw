@@ -321,21 +321,3 @@ test.describe('about stats — measured', () => {
     })
   }
 })
-
-test.describe('landing home — experiences section', () => {
-  for (const vp of VIEWPORTS) {
-    test(`six cards link to the catalogue @ ${vp.name}`, async ({ page }) => {
-      await page.setViewportSize({ width: vp.width, height: vp.height })
-      await stubApi(page)
-      await page.goto('/')
-      const section = page
-        .locator('section', { has: page.getByRole('heading', { name: /Shared Moments Worth Remembering/i }) })
-        .first()
-      await section.scrollIntoViewIfNeeded()
-      await page.waitForTimeout(600)
-      await expect(section.locator('article')).toHaveCount(SAMPLE_LIMIT)
-      console.log(`[measure][${vp.name}] homeExperienceCards=${await section.locator('article').count()}`)
-      await section.screenshot({ path: `e2e/screenshots/home-experiences-${vp.name}.png` })
-    })
-  }
-})

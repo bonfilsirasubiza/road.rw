@@ -2,9 +2,10 @@
 import { Link } from 'react-router-dom'
 import api from '../api/client'
 import { validateEmail } from '../utils/validation'
-import { AuthShell, LoginField, ThreeDCard } from '../components/auth/AuthVisuals'
+import { AuthJourneyShell } from '../components/auth/AuthJourneyShell'
+import { LoginField } from '../components/auth/AuthVisuals'
 import { StatusBanner } from '../components/auth/AuthSteps'
-import { Mail, KeyRound, ShieldCheck, ArrowLeft, Heart, LoaderCircle } from 'lucide-react'
+import { Mail, KeyRound, ShieldCheck, ArrowLeft, LoaderCircle, CheckCircle2 } from 'lucide-react'
 
 export default function ForgotPassword() {
   const [email, setEmail] = useState('')
@@ -15,15 +16,9 @@ export default function ForgotPassword() {
   const submit = async (e) => {
     e?.preventDefault()
     const value = email.trim()
-    if (!value) {
-      setError('Enter the email you signed up with.')
-      return
-    }
+    if (!value) { setError('Enter the email you signed up with.'); return }
     const emailCheck = validateEmail(value)
-    if (!emailCheck.valid) {
-      setError(emailCheck.message)
-      return
-    }
+    if (!emailCheck.valid) { setError(emailCheck.message); return }
     setError(null)
     setSending(true)
     try {
@@ -37,81 +32,69 @@ export default function ForgotPassword() {
   }
 
   return (
-    <AuthShell ariaLabel="Reset your password">
-      <ThreeDCard>
-        {sent ? (
-          <>
-            <header className="lg-head">
-              <div>
-                <h2 className="lg-title">Check your inbox</h2>
-                <p className="lg-sub">Reset instructions are headed your way.</p>
-              </div>
-              <div className="lg-orb success" aria-hidden="true">
-                <div className="lg-orb-body"><span className="lg-orb-core"><Heart fill="currentColor" strokeWidth={0} /></span></div>
-              </div>
-            </header>
+    <AuthJourneyShell
+      journey="recover"
+      ariaLabel="Reset your password"
+      slides={[{
+        id: 'recover',
+        eyebrow: 'Account recovery',
+        headline: ['Back in,', 'safely.'],
+        description: 'We’ll help you reset your password with a secure code sent to your email.',
+        steps: ['Enter the email on your account', 'Check your inbox for a reset code', 'Choose a new password you’ll remember'],
+        quote: 'A calm path back to your account.',
+        image: '/assets/images/4.png',
+      }]}
+    >
+      {sent ? (
+        <>
+          <div className="aj-head au-card-head" style={{ textAlign: 'center' }}>
+            <div className="aj-success-seal" aria-hidden="true"><CheckCircle2 size={28} /></div>
+            <h1 className="au-title">Check your inbox</h1>
+            <p className="au-subtitle">If an account exists for <strong>{email.trim()}</strong>, we’ve sent reset instructions.</p>
+          </div>
 
-            <p className="lg-notice">
-              <Mail size={16} aria-hidden="true" />
-              If an account exists for <strong>{email.trim()}</strong>, we&apos;ve sent a 6-digit reset code and a reset link to your inbox (it arrives from our Gmail-sending account). It should arrive within a few minutes â€” be sure to check your spam or promotions folder.
-            </p>
+          <p className="lg-notice"><Mail size={16} aria-hidden="true" /> Look for a 6-digit code or reset link. It may take a few minutes — check spam or promotions too.</p>
+          <p className="lg-notice"><ShieldCheck size={16} aria-hidden="true" /> Didn’t get it? Confirm the email is correct and you can request another.</p>
 
-            <p className="lg-notice">
-              <ShieldCheck size={16} aria-hidden="true" />
-              Didn&apos;t get an email? Confirm you used the email you signed up with, check spam/junk, then try requesting again in a few minutes.
-            </p>
+          <button type="button" disabled={sending} onClick={submit} className="lg-submit" style={{ marginTop: 8 }}>
+            {sending ? <><LoaderCircle size={18} className="lg-spin" aria-hidden="true" /><span>Resending…</span></> : <><Mail size={18} aria-hidden="true" /><span>Resend reset email</span></>}
+          </button>
 
-            <button type="button" disabled={sending} onClick={submit} className="lg-submit" style={{ marginTop: 16 }}>
-              {sending
-                ? <><LoaderCircle size={18} className="lg-spin" aria-hidden="true" /><span>Resendingâ€¦</span></>
-                : <><span>Resend reset email</span><Mail size={18} aria-hidden="true" /></>}
+          <Link to="/login" className="lg-back" style={{ marginTop: 10, width: '100%', textDecoration: 'none' }}>
+            <ArrowLeft size={16} aria-hidden="true" /> Back to login
+          </Link>
+          <p className="lg-foot"><Link to="/" className="lg-link">Back to home</Link></p>
+        </>
+
+      ) : (
+        <>
+          <div className="aj-head au-card-head">
+            <span className="au-kicker-card"><KeyRound size={13} aria-hidden="true" /> Password recovery</span>
+            <h1 className="au-title" style={{ marginTop: 10 }}>Forgot your password?</h1>
+            <p className="au-subtitle">Enter your email and we’ll send a 6-digit code to reset it.</p>
+          </div>
+
+          <StatusBanner status="error" message={error} />
+
+          <form onSubmit={submit} noValidate className="lg-form">
+            <LoginField
+              id="forgot-email" label="Email address" icon={Mail}
+              type="email" name="email" autoComplete="email" inputMode="email"
+              placeholder="you@example.com" value={email}
+              onChange={(e) => { setEmail(e.target.value); setError(null) }}
+            />
+            <button type="submit" disabled={sending} className="lg-submit">
+              {sending ? <><LoaderCircle size={18} className="lg-spin" aria-hidden="true" /><span>Sending…</span></> : <><KeyRound size={18} aria-hidden="true" /><span>Send reset code</span></>}
             </button>
+          </form>
 
-            <Link to="/login" className="lg-submit" style={{ marginTop: 10, textDecoration: 'none' }}>
-              <ArrowLeft size={18} aria-hidden="true" /><span>Back to login</span>
-            </Link>
-          </>
-        ) : (
-          <>
-            <header className="lg-head">
-              <div>
-                <h2 className="lg-title">Reset your password</h2>
-                <p className="lg-sub">We&apos;ll email you a 6-digit code to set a new one.</p>
-              </div>
-              <div className={`lg-orb ${error ? 'error' : sending ? 'typing' : ''}`} aria-hidden="true">
-                <div className="lg-orb-body"><span className="lg-orb-core"><Heart fill="currentColor" strokeWidth={0} /></span></div>
-              </div>
-            </header>
+          <p className="lg-foot">Remembered it? <Link to="/login" className="lg-link">Back to login</Link></p>
+        </>
+      )}
 
-            <StatusBanner status="error" message={error} />
-
-            <form onSubmit={submit} noValidate className="lg-form">
-              <LoginField
-                id="forgot-email" label="Email address" icon={Mail}
-                type="email" name="email" autoComplete="email" inputMode="email"
-                placeholder="you@example.com" value={email}
-                onChange={(e) => { setEmail(e.target.value); setError(null) }}
-              />
-
-              <button type="submit" disabled={sending} className="lg-submit">
-                {sending
-                  ? <><LoaderCircle size={18} className="lg-spin" aria-hidden="true" /><span>Sendingâ€¦</span></>
-                  : <><KeyRound size={18} aria-hidden="true" /><span>Send reset code</span></>}
-              </button>
-            </form>
-
-            <p className="lg-foot">
-              Remembered it after all? <Link to="/login" className="lg-link">Back to login</Link>
-            </p>
-          </>
-        )}
-
-        <p className="lg-foot" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6, flexWrap: 'wrap' }}>
-          <ShieldCheck size={14} aria-hidden="true" />
-          For security, we never reveal whether an account exists.
-          <Link to="/" className="lg-link">â† Back to home</Link>
-        </p>
-      </ThreeDCard>
-    </AuthShell>
+      <p className="lg-foot" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6, flexWrap: 'wrap', marginTop: 12 }}>
+        <ShieldCheck size={14} aria-hidden="true" /> For security, we never reveal whether an account exists.
+      </p>
+    </AuthJourneyShell>
   )
 }

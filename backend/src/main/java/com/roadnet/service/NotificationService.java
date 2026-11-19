@@ -109,6 +109,9 @@ public class NotificationService {
             case FANTASY_INVITATION_RECEIVED, FANTASY_INVITATION_ACCEPTED, FANTASY_INVITATION_DECLINED,
                  FANTASY_INVITATION_WITHDRAWN ->
                     NotificationAction.FANTASY_INVITATIONS;
+            case FANTASY_MATCH_FOUND -> NotificationAction.FANTASY_MATCHES;
+            case FANTASY_PLAN_CREATED, FANTASY_PLAN_REMINDER, FANTASY_PLAN_CANCELLED -> NotificationAction.FANTASY_PLANS;
+            case FANTASY_SAFETY -> NotificationAction.FANTASY_SAFETY;
         };
     }
 

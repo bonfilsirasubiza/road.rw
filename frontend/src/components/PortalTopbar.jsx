@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import {
   Bell,
@@ -8,8 +8,6 @@ import {
   Mail,
   Menu,
   Moon,
-  PanelRightClose,
-  PanelRightOpen,
   Search,
   Settings,
   Sun,
@@ -17,15 +15,13 @@ import {
   X,
 } from 'lucide-react'
 import useClickOutside from '../hooks/useClickOutside'
-import RoadNetLogoSvg from './RoadNetLogoSvg'
 import roadnetLogo from '../assets/logo.png'
 import AnnouncementMarquee from './AnnouncementMarquee'
 import ShellIconButton from './shell/IconButton'
-import SearchBox from './ui/SearchBox'
 import NotificationsBell from './shell/NotificationsBell'
-import UserMenu from './shell/UserMenu'
 import PhotoUploadModal from './PhotoUploadModal'
 import api from '../api/client'
+import { initialsFor, resolveMediaUrl } from '../config/images'
 
 const REDUCED_MOTION =
   typeof window !== 'undefined'
@@ -43,34 +39,44 @@ function useReducedMotion() {
   return reduced
 }
 
-function AvatarButton({ user, dark, className = 'h-9 w-9', onClick }) {
-  const [broken, setBroken] = useState(false)
-  const displayName = user?.displayName || user?.username
-  const ringCls = dark ? 'ring-white/15' : 'ring-slate-200'
+const TOPBAR_AVATAR_FIELDS = ['profileImage', 'photoUrl', 'avatar', 'imageUrl']
+
+function useAvatarSource(user) {
+  const sources = TOPBAR_AVATAR_FIELDS
+    .map((field) => user?.[field])
+    .filter(Boolean)
+    .map((value) => resolveMediaUrl(value))
+    .filter(Boolean)
+  const key = sources.join('|')
+  const [attempt, setAttempt] = useState(0)
+  useEffect(() => setAttempt(0), [key])
+  return [sources[attempt] || '', () => setAttempt((n) => n + 1)]
+}
+
+function AvatarImage({ user, dark, className = 'h-9 w-9' }) {
+  const [src, onError] = useAvatarSource(user)
+  const displayName = user?.displayName || user?.username || 'Member'
+
+  if (src) {
+    return (
+      <img
+        src={src}
+        alt={displayName}
+        onError={onError}
+        className={`${className} shrink-0 rounded-full object-cover`}
+      />
+    )
+  }
 
   return (
-    <button
-      type="button"
-      onClick={onClick}
-      aria-label={user?.displayName || user?.username ? `Profile photo of ${user.displayName || user.username}` : 'Upload profile photo'}
-      className={`relative flex shrink-0 items-center justify-center rounded-full ring-2 ${ringCls} transition hover:scale-105 ${onClick ? 'cursor-pointer' : ''} ${className}`}
+    <span
+      aria-label={displayName}
+      className={`${className} inline-flex shrink-0 items-center justify-center rounded-full text-[11px] font-bold ${
+        dark ? 'bg-white/10 text-white' : 'bg-[#FFF1F4] text-[#E11D48]'
+      }`}
     >
-      {user?.profileImage && !broken ? (
-        <img
-          src={user.profileImage}
-          alt={displayName || 'User'}
-          onError={() => setBroken(true)}
-          className="h-full w-full object-cover"
-        />
-      ) : (
-        <span className={`flex h-full w-full items-center justify-center rounded-full ${dark ? 'bg-white/10 text-slate-300' : 'bg-slate-100 text-slate-500'}`}>
-          <UserRound className="h-5 w-5" strokeWidth={1.8} aria-hidden="true" />
-        </span>
-      )}
-      <span className="absolute -right-1 -bottom-1 h-5 w-5 rounded-full bg-white shadow-sm flex items-center justify-center">
-        <Camera size={12} className="text-[#E11D2E]" />
-      </span>
-    </button>
+      {initialsFor(displayName)}
+    </span>
   )
 }
 
@@ -131,39 +137,36 @@ function AccountDropdown({ user, dark, onLogout, profilePath, settingsPath, onPh
 
   return (
     <div className="relative" ref={ref}>
-      <div className="flex items-center gap-2">
-        <AvatarButton user={user} dark={dark} onClick={onPhotoUpload} />
-        <button
-          type="button"
-          onClick={() => setOpen((o) => !o)}
-          aria-expanded={open}
-          aria-haspopup="menu"
-          className={`flex items-center gap-2.5 rounded-xl border p-1 pr-2.5 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-portal-accent ${
-            dark
-              ? 'border-white/15 bg-white/10 hover:border-white/25'
-              : 'border-slate-200 bg-white hover:border-slate-300 hover:bg-slate-50'
-          }`}
-        >
-          <span className="hidden min-w-0 text-left sm:block">
-            <span
-              className={`block truncate text-[13px] font-semibold leading-snug ${
-                dark ? 'text-white' : 'text-slate-900'
-              }`}
-            >
-              {displayName}
-            </span>
-            {contact && <span className={`block truncate text-[10px] leading-snug tracking-wide ${mutedCls}`}>
-              {contact}
-            </span>}
+      <button
+        type="button"
+        onClick={() => setOpen((o) => !o)}
+        aria-expanded={open}
+        aria-haspopup="menu"
+        aria-label={`Account menu for ${displayName}`}
+        className={`flex items-center gap-2 rounded-full border p-1 pr-2.5 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-portal-accent ${
+          dark
+            ? 'border-white/15 bg-white/10 hover:border-white/25'
+            : 'border-slate-200 bg-white hover:border-[#F3C4CF] hover:bg-[#FFF7F9]'
+        }`}
+      >
+        <span className="relative">
+          <AvatarImage user={user} dark={dark} className="h-8 w-8" />
+          <span className={`absolute -bottom-0.5 -right-0.5 flex h-4 w-4 items-center justify-center rounded-full ring-2 ${dark ? 'ring-night-800' : 'ring-white'} bg-[#E11D48]`}>
+            <Camera size={9} className="text-white" aria-hidden="true" />
           </span>
-          <ChevronDown
-            size={15}
-            className={`shrink-0 transition-transform duration-200 ${
-              open ? 'rotate-180' : ''
-            } ${mutedCls}`}
-          />
-        </button>
-      </div>
+        </span>
+        <span className="hidden min-w-0 text-left sm:block">
+          <span className={`block truncate text-[13px] font-semibold leading-snug ${dark ? 'text-white' : 'text-slate-900'}`}>
+            {displayName}
+          </span>
+          {contact && <span className={`block truncate text-[10px] leading-snug ${mutedCls}`}>{contact}</span>}
+        </span>
+        <ChevronDown
+          size={15}
+          className={`shrink-0 transition-transform duration-200 ${open ? 'rotate-180' : ''} ${mutedCls}`}
+          aria-hidden="true"
+        />
+      </button>
 
       {open && (
         <div
@@ -176,7 +179,7 @@ function AccountDropdown({ user, dark, onLogout, profilePath, settingsPath, onPh
               dark ? 'border-white/10' : 'border-slate-100'
             }`}
           >
-            <AvatarButton user={user} dark={dark} />
+            <AvatarImage user={user} dark={dark} className="h-10 w-10" />
             <div className="min-w-0">
               <p className={`truncate text-sm font-semibold ${dark ? 'text-white' : 'text-slate-900'}`}>
                 {displayName}
@@ -184,6 +187,20 @@ function AccountDropdown({ user, dark, onLogout, profilePath, settingsPath, onPh
               {contact && <p className={`truncate text-xs ${mutedCls}`}>{contact}</p>}
             </div>
           </div>
+
+          {onPhotoUpload && (
+            <button
+              type="button"
+              role="menuitem"
+              onClick={() => {
+                setOpen(false)
+                onPhotoUpload()
+              }}
+              className={`flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-sm transition ${itemCls}`}
+            >
+              <Camera size={16} /> Change photo
+            </button>
+          )}
 
           {profilePath && (
             <button
@@ -281,6 +298,225 @@ function SearchBar({ dark, onSearch, searchPlaceholder = 'Search...' }) {
   )
 }
 
+const RECENT_SEARCHES_KEY = 'roadnet:recent-searches'
+
+function readRecentSearches() {
+  try {
+    const parsed = JSON.parse(window.localStorage.getItem(RECENT_SEARCHES_KEY) || '[]')
+    return Array.isArray(parsed) ? parsed.filter((item) => typeof item === 'string').slice(0, 5) : []
+  } catch {
+    return []
+  }
+}
+
+function saveRecentSearches(searches) {
+  try {
+    window.localStorage.setItem(RECENT_SEARCHES_KEY, JSON.stringify(searches.slice(0, 5)))
+  } catch {
+    return
+  }
+}
+
+function PortalSearch({ dark, items = [], placeholder = 'Search...', onSubmit }) {
+  const navigate = useNavigate()
+  const [query, setQuery] = useState('')
+  const [open, setOpen] = useState(false)
+  const [activeIndex, setActiveIndex] = useState(-1)
+  const [recents, setRecents] = useState(readRecentSearches)
+  const ref = useRef(null)
+  const inputRef = useRef(null)
+  useClickOutside(ref, () => setOpen(false), open)
+
+  const normalized = query.trim().toLowerCase()
+  const results = useMemo(
+    () => items.filter((item) => `${item.label} ${item.to}`.toLowerCase().includes(normalized)).slice(0, 8),
+    [items, normalized],
+  )
+  const rows = useMemo(() => {
+    const recentRows = recents.map((term) => ({
+      kind: 'recent',
+      label: term,
+      subtitle: 'Recent search',
+      to: `/search?q=${encodeURIComponent(term)}`,
+    }))
+    if (normalized) return results
+    const seen = new Set(recentRows.map((row) => row.label.toLowerCase()))
+    return [
+      ...recentRows,
+      ...results.filter((item) => !seen.has(item.label.toLowerCase())).slice(0, 6 - recentRows.length),
+    ]
+  }, [normalized, recents, results])
+
+  useEffect(() => setActiveIndex(-1), [query])
+
+  const remember = (term) => {
+    const next = [term, ...recents.filter((item) => item.toLowerCase() !== term.toLowerCase())].slice(0, 5)
+    setRecents(next)
+    saveRecentSearches(next)
+  }
+
+  const submitSearch = (term) => {
+    const value = term.trim()
+    if (!value) return
+    remember(value)
+    setQuery(value)
+    setOpen(false)
+    onSubmit?.(value)
+  }
+
+  const goToRow = (row) => {
+    setOpen(false)
+    if (!row) return
+    if (row.kind === 'recent') submitSearch(row.label)
+    else navigate(row.to)
+  }
+
+  const handleSubmit = (e) => {
+    e.preventDefault()
+    if (activeIndex >= 0 && rows[activeIndex]) goToRow(rows[activeIndex])
+    else if (query.trim()) submitSearch(query)
+    else setOpen(true)
+  }
+
+  const handleKeyDown = (e) => {
+    if (e.key === 'Escape') {
+      setOpen(false)
+      setActiveIndex(-1)
+      return
+    }
+    if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return
+    e.preventDefault()
+    if (!rows.length) return
+    setOpen(true)
+    setActiveIndex((index) => {
+      if (e.key === 'ArrowDown') return index >= rows.length - 1 ? 0 : index + 1
+      return index <= 0 ? rows.length - 1 : index - 1
+    })
+  }
+
+  const handleClear = () => {
+    setQuery('')
+    setActiveIndex(-1)
+    inputRef.current?.focus()
+  }
+
+  const dropdownCls = dark
+    ? 'border-white/10 bg-night-800 shadow-xl shadow-black/40'
+    : 'border-[#F3D9E0] bg-white shadow-xl shadow-rose-500/10'
+  const rowBase = dark ? 'text-slate-200 hover:bg-white/10' : 'text-slate-700 hover:bg-[#FFF1F4]'
+  const rowActive = dark ? 'bg-white/10 text-white' : 'bg-[#FFF1F4] text-[#1F1116]'
+
+  return (
+    <div ref={ref} className="relative w-full">
+      <form onSubmit={handleSubmit} role="search">
+        <Search
+          className={`pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 ${dark ? 'text-slate-400' : 'text-[#A88C95]'}`}
+          aria-hidden="true"
+        />
+        <input
+          ref={inputRef}
+          type="search"
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+          onFocus={() => setOpen(true)}
+          onKeyDown={handleKeyDown}
+          placeholder={placeholder}
+          aria-label={placeholder}
+          role="combobox"
+          aria-expanded={open}
+          aria-controls="portal-search-results"
+          aria-autocomplete="list"
+          aria-activedescendant={activeIndex >= 0 ? `portal-search-row-${activeIndex}` : undefined}
+          className={`w-full rounded-xl border py-2 pl-9 pr-9 text-sm outline-none transition focus-visible:ring-2 focus-visible:ring-[#E11D48] ${
+            dark
+              ? 'border-white/10 bg-white/5 text-white placeholder-slate-400 focus:border-white/25'
+              : 'border-[#F3D9E0] bg-[#FFF7F9] text-slate-900 placeholder-[#A88C95] focus:border-[#E11D48] focus:bg-white'
+          }`}
+        />
+        {query && (
+          <button
+            type="button"
+            data-testid="search-clear"
+            onClick={handleClear}
+            aria-label="Clear search"
+            className={`absolute right-2 top-1/2 -translate-y-1/2 rounded-full p-1 ${dark ? 'text-slate-400 hover:text-white' : 'text-[#A88C95] hover:text-[#E11D48]'}`}
+          >
+            <X className="h-3.5 w-3.5" aria-hidden="true" />
+          </button>
+        )}
+      </form>
+
+      {open && (
+        <div
+          id="portal-search-results"
+          data-testid="search-dropdown"
+          role="listbox"
+          className={`absolute left-0 right-0 top-full z-50 mt-2 overflow-hidden rounded-2xl border p-1.5 ${dropdownCls}`}
+        >
+          {rows.length === 0 ? (
+            <p className={`px-3 py-3 text-sm ${dark ? 'text-slate-400' : 'text-[#A88C95]'}`}>
+              No matches found
+            </p>
+          ) : (
+            rows.map((row, index) => {
+              const RowIcon = row.Icon || Search
+              return (
+                <button
+                  key={`${row.to}-${row.label}`}
+                  id={`portal-search-row-${index}`}
+                  type="button"
+                  role="option"
+                  aria-selected={index === activeIndex}
+                  data-testid={row.kind === 'recent' ? undefined : 'search-for-row'}
+                  onMouseEnter={() => setActiveIndex(index)}
+                  onClick={() => goToRow(row)}
+                  className={`flex w-full items-center gap-3 rounded-xl px-3 py-2 text-left text-sm transition ${index === activeIndex ? rowActive : rowBase}`}
+                >
+                  <RowIcon size={16} className={`shrink-0 ${dark ? 'text-slate-400' : 'text-[#E11D48]'}`} aria-hidden="true" />
+                  <span className="min-w-0 flex-1">
+                    <span data-testid="search-row-title" className="block truncate font-semibold">{row.label}</span>
+                    <span data-testid="search-row-subtitle" className={`block truncate text-[11px] ${dark ? 'text-slate-400' : 'text-[#A88C95]'}`}>
+                      {row.subtitle || row.to}
+                    </span>
+                  </span>
+                </button>
+              )
+            })
+          )}
+
+          <div
+            data-testid="search-quick-actions"
+            className={`mt-1 flex items-center gap-2 border-t px-2 pt-2 ${dark ? 'border-white/10' : 'border-[#F3D9E0]'}`}
+          >
+            <button
+              type="button"
+              data-testid="search-quick-moment"
+              onClick={() => {
+                setOpen(false)
+                navigate('/moments')
+              }}
+              className={`flex-1 rounded-lg px-2 py-1.5 text-xs font-semibold transition ${dark ? 'bg-white/10 text-white hover:bg-white/20' : 'bg-[#FFF1F4] text-[#E11D48] hover:bg-[#FCE4EA]'}`}
+            >
+              Create a moment
+            </button>
+            <button
+              type="button"
+              data-testid="search-quick-friend"
+              onClick={() => {
+                setOpen(false)
+                navigate('/matches')
+              }}
+              className={`flex-1 rounded-lg px-2 py-1.5 text-xs font-semibold transition ${dark ? 'bg-white/10 text-white hover:bg-white/20' : 'bg-[#FFF1F4] text-[#E11D48] hover:bg-[#FCE4EA]'}`}
+            >
+              Find friends
+            </button>
+          </div>
+        </div>
+      )}
+    </div>
+  )
+}
+
 export default function PortalTopbar({
   onMenuToggle,
   title = 'ROAD.rw',
@@ -304,8 +540,6 @@ export default function PortalTopbar({
   liveSearch = false,
   notificationsPopover = false,
   onUnreadChange,
-  railOpen = true,
-  onToggleRail,
 }) {
   const navigate = useNavigate()
   const dark = theme === 'dark'
@@ -375,16 +609,6 @@ export default function PortalTopbar({
         </IconButton>
       )}
 
-      {onToggleRail && (
-        <IconButton
-          dark={dark}
-          label={railOpen ? 'Hide right panel' : 'Show right panel'}
-          onClick={onToggleRail}
-        >
-          {railOpen ? <PanelRightClose className="h-5 w-5" /> : <PanelRightOpen className="h-5 w-5" />}
-        </IconButton>
-      )}
-
       {toggleTheme && (
         <IconButton
           dark={dark}
@@ -428,7 +652,7 @@ export default function PortalTopbar({
             <button
               type="button"
               onClick={onMenuToggle}
-              className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-full border transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-info-500 focus-visible:ring-offset-2 lg:hidden ${plainBtnCls}`}
+              className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-full border transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-info-500 focus-visible:ring-offset-2 min-[800px]:hidden ${plainBtnCls}`}
               aria-label="Open navigation"
             >
               <Menu size={20} />
@@ -438,13 +662,11 @@ export default function PortalTopbar({
           {/* Search: inline field on tablet+, icon-triggered sheet on phones. */}
           {liveSearch && (
             <div className="relative hidden min-w-0 max-w-[400px] flex-1 sm:block">
-              <SearchBox
-                global
-                size="sm"
+              <PortalSearch
+                dark={dark}
+                items={searchItems}
                 placeholder="Search people, activities, events…"
                 onSubmit={(q) => navigate(`/search?q=${encodeURIComponent(q)}`)}
-                onCreateMoment={() => navigate('/moments')}
-                onAddFriend={() => navigate('/matches')}
               />
             </div>
           )}
@@ -491,21 +713,6 @@ export default function PortalTopbar({
               </ShellIconButton>
             )}
 
-            {onToggleRail && (
-              <ShellIconButton
-                label={railOpen ? 'Hide right panel' : 'Show right panel'}
-                dark={dark}
-                pressed={railOpen}
-                onClick={onToggleRail}
-              >
-                {railOpen ? (
-                  <PanelRightClose className="h-5 w-5" aria-hidden="true" />
-                ) : (
-                  <PanelRightOpen className="h-5 w-5" aria-hidden="true" />
-                )}
-              </ShellIconButton>
-            )}
-
             {toggleTheme && (
               <ShellIconButton
                 label={dark ? 'Switch to light mode' : 'Switch to dark mode'}
@@ -521,7 +728,14 @@ export default function PortalTopbar({
               </ShellIconButton>
             )}
 
-            <UserMenu user={user} dark={dark} onLogout={onLogout} />
+            <AccountDropdown
+              user={user}
+              dark={dark}
+              onLogout={onLogout}
+              profilePath={profilePath}
+              settingsPath={settingsPath}
+              onPhotoUpload={() => setPhotoModalOpen(true)}
+            />
           </div>
         </div>
 
@@ -543,13 +757,11 @@ export default function PortalTopbar({
           >
             <div className="flex items-center gap-2">
               <div className="min-w-0 flex-1">
-                <SearchBox
-                  global
-                  size="sm"
+                <PortalSearch
+                  dark={dark}
+                  items={searchItems}
                   placeholder="Search people, activities, events…"
                   onSubmit={(q) => navigate(`/search?q=${encodeURIComponent(q)}`)}
-                  onCreateMoment={() => navigate('/moments')}
-                  onAddFriend={() => navigate('/matches')}
                 />
               </div>
               <button

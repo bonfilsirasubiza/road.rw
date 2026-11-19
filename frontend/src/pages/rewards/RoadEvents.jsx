@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback } from 'react'
 import api from '../../api/client'
-import { MapPin, CalendarDays, Users, Loader2, QrCode, BookmarkCheck, CheckCircle2, ArrowRight, PartyPopper, Target, Building2 } from 'lucide-react'
+import { MapPin, CalendarDays, Users, Loader2, QrCode, BookmarkCheck, CheckCircle2, ArrowRight, Target, Building2 } from 'lucide-react'
 
 const fmtMoney = (v) => Number(v || 0).toLocaleString('en-US')
 const fmtDate = (iso) =>
@@ -108,38 +108,24 @@ export default function RoadEvents() {
   }
 
   return (
-    <div className="min-h-screen bg-white">
-      <div className="relative overflow-hidden border-b border-slate-100 bg-white">
-        <div className="relative mx-auto max-w-5xl px-6 py-8">
-          <div className="flex flex-col items-center text-center">
-            <span className="inline-flex items-center gap-2 rounded-full bg-primary/10 px-3 py-1.5 text-xs font-semibold text-primary ring-1 ring-primary/15">
-              <PartyPopper className="h-3.5 w-3.5" /> Road Events
-            </span>
-            <h1 className="mt-3 text-3xl font-extrabold tracking-tight text-slate-900 lg:text-4xl">
-              Experiences worth <span className="bg-accent-gradient bg-clip-text text-transparent">showing up for</span>
-            </h1>
-            <p className="mt-2 max-w-xl text-sm text-slate-500">
-              Book, attend, and check in with the venue QR to earn +20 experience points per event.
-            </p>
-          </div>
-        </div>
-      </div>
-
-      <main className="mx-auto max-w-5xl px-6 py-8">
-        <div className="flex flex-wrap gap-2 border-b border-slate-200 pb-px">
+    <div className="px-cine-page">
+      <main className="px-cine-page">
+        <div className="px-cine-tabs">
           {[['upcoming', 'Upcoming events'], ['mine', 'My bookings']].map(([k, l]) => (
-            <button key={k} onClick={() => setTab(k)}
-              className={`rounded-t-xl px-4 py-2.5 text-sm font-semibold transition ${tab === k ? 'border-b-2 border-primary text-slate-500' : 'border-b-2 border-transparent text-slate-500 hover:text-slate-800'}`}>
+            <button key={k} onClick={() => setTab(k)} aria-pressed={tab === k}>
               {l}
             </button>
           ))}
         </div>
 
-        <div className="mt-6">
+        <div className="mt-6" data-px-reveal>
           {tab === 'upcoming' && (
-            <div className="grid gap-4 sm:grid-cols-2">
+            events.length === 0 ? (
+              <div className="px-cine-empty"><p>No upcoming events right now.</p></div>
+            ) : (
+            <div className="px-cine-grid">
               {events.map((e) => (
-                <div key={e.id} className="flex flex-col rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition hover:shadow-md">
+                <div key={e.id} className="px-cine-card px-cine-card--pad flex flex-col">
                   <div className="flex items-center justify-between">
                     <span className={`inline-flex rounded-full px-2.5 py-1 text-xs font-bold ring-1 ${CATEGORY_META[e.category]}`}>{e.category}</span>
                     <span className="inline-flex items-center gap-1 text-xs text-slate-400"><Users className="h-3.5 w-3.5" /> {e.bookedCount}/{e.capacity}</span>
@@ -151,7 +137,7 @@ export default function RoadEvents() {
                       {e.sponsorLevel && <span className="text-amber-600">· {e.sponsorLevel}</span>}
                     </div>
                   )}
-                  <h3 className="mt-3 text-lg font-bold text-slate-900">{e.title}</h3>
+                  <h3 className="px-cine-title mt-3">{e.title}</h3>
                   <p className="mt-1 flex-1 text-sm text-slate-500">{e.description}</p>
                   {e.challenge && (
                     <p className="mt-2 inline-flex items-center gap-1.5 rounded-lg bg-slate-50 px-2.5 py-1.5 text-xs font-semibold text-slate-600 ring-1 ring-slate-200">
@@ -171,7 +157,7 @@ export default function RoadEvents() {
                     ) : (
                       <button onClick={() => book(e.id)} disabled={busy}
                         title={payableFor(e) > 0 ? `Charges ${fmtMoney(payableFor(e))} RWF from your Road Wallet` : 'Free to book'}
-                        className="inline-flex items-center gap-1.5 rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-white transition hover:bg-primary/90 disabled:opacity-50">
+                        className="inline-flex items-center gap-1.5 rounded-lg bg-gradient-to-r from-rose-500 to-[#B31222] px-4 py-2 text-sm font-semibold text-white disabled:opacity-50">
                         {payableFor(e) > 0 ? `Book seat · ₣${fmtMoney(payableFor(e))}` : 'Book seat'} <ArrowRight className="h-4 w-4" />
                       </button>
                     )}
@@ -191,12 +177,16 @@ export default function RoadEvents() {
                 </div>
               ))}
             </div>
+            )
           )}
 
           {tab === 'mine' && (
-            <div className="grid gap-4 sm:grid-cols-2">
+            mine.length === 0 ? (
+              <div className="px-cine-empty"><p>You have not booked any events yet.</p></div>
+            ) : (
+            <div className="px-cine-grid">
               {mine.map((m) => (
-                <div key={m.eventId} className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+                <div key={m.eventId} className="px-cine-card px-cine-card--pad">
                   <div className="flex items-center justify-between">
                     <h3 className="font-bold text-slate-900">{m.title}</h3>
                     <span className={`rounded-full px-2.5 py-1 text-xs font-bold ring-1 ${m.status === 'ATTENDED' ? 'bg-emerald-50 text-emerald-700 ring-emerald-200' : m.status === 'CANCELLED' ? 'bg-red-50 text-red-600 ring-red-200' : 'bg-amber-50 text-amber-700 ring-amber-200'}`}>
@@ -224,6 +214,7 @@ export default function RoadEvents() {
                 </div>
               ))}
             </div>
+            )
           )}
         </div>
 

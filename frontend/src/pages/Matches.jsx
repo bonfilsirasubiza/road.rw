@@ -14,9 +14,9 @@ const EMPTY_FILTERS = { distance: 'any', minAge: null, maxAge: null, interest: '
 
 function SkeletonGrid() {
   return (
-    <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3" role="status" aria-label={matchesCopy.grid.loading}>
+    <div className="px-cine-grid" role="status" aria-label={matchesCopy.grid.loading}>
       {[0, 1, 2, 3, 4, 5].map((i) => (
-        <div key={i} className="overflow-hidden rounded-3xl bg-[#FFFFFF] shadow-portal-sm ring-1 ring-black/5">
+        <div key={i} className="px-cine-card overflow-hidden">
           <div className="aspect-[4/5] w-full animate-pulse bg-slate-100" />
           <div className="space-y-2 p-3.5">
             <div className="h-3 w-2/3 animate-pulse rounded bg-slate-100" />
@@ -159,16 +159,16 @@ export default function Matches() {
   }, [toast])
 
   return (
-    <div className="mx-auto w-full max-w-6xl space-y-5 px-4 py-5 sm:px-6 sm:py-8">
-      <header className="flex flex-wrap items-end justify-between gap-3">
+    <div className="px-cine-page" data-px-reveal>
+      <header className="px-cine-head">
         <div>
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-[#FDECEE] px-3 py-1 text-[11px] font-bold uppercase tracking-wide text-[#B71C2C]">
+          <span className="px-cine-badge inline-flex items-center gap-1.5">
             <Heart className="h-3.5 w-3.5" aria-hidden="true" /> {matchesCopy.label}
           </span>
-          <h1 className="mt-3 text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl">{matchesCopy.headline}</h1>
-          <p className="mt-1.5 max-w-2xl text-sm text-slate-500">{matchesCopy.subtitle}</p>
+          <h1 className="px-cine-title mt-3">{matchesCopy.headline}</h1>
+          <p className="px-cine-copy">{matchesCopy.subtitle}</p>
         </div>
-        <p className="text-sm font-semibold text-slate-400" aria-live="polite">
+        <p className="px-cine-badge" aria-live="polite">
           {fill(matchesCopy.grid.results, { n: visible.length })}
         </p>
       </header>
@@ -185,8 +185,8 @@ export default function Matches() {
       {loading ? (
         <SkeletonGrid />
       ) : error ? (
-        <div role="alert" className="rounded-3xl bg-[#FFFFFF] p-8 text-center shadow-portal-sm ring-1 ring-black/5">
-          <p className="text-sm text-slate-600">{matchesCopy.grid.error}</p>
+        <div role="alert" className="px-cine-empty">
+          <p className="px-cine-copy">{matchesCopy.grid.error}</p>
           <button
             type="button"
             onClick={load}
@@ -196,10 +196,10 @@ export default function Matches() {
           </button>
         </div>
       ) : visible.length === 0 ? (
-        <div className="rounded-3xl bg-[#FFFFFF] p-10 text-center shadow-portal-sm ring-1 ring-black/5">
-          <Heart className="mx-auto h-9 w-9 text-[#E11D2E]" aria-hidden="true" />
-          <p className="mt-4 text-lg font-extrabold text-slate-900">{matchesCopy.grid.empty}</p>
-          <p className="mt-1 text-sm text-slate-500">{matchesCopy.grid.emptyHint}</p>
+        <div className="px-cine-empty">
+          <Heart className="h-9 w-9 text-[#E11D2E]" aria-hidden="true" />
+          <h3>{matchesCopy.grid.empty}</h3>
+          <p>{matchesCopy.grid.emptyHint}</p>
           <button
             type="button"
             onClick={() => { setFilters(EMPTY_FILTERS); setSort('best') }}
@@ -209,7 +209,7 @@ export default function Matches() {
           </button>
         </div>
       ) : (
-        <div data-testid="matches-grid" className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+        <div data-testid="matches-grid" className="px-cine-grid" data-px-reveal>
           {visible.map((match) => (
             <MatchCard
               key={match.id}

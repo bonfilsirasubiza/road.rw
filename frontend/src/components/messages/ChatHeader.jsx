@@ -8,115 +8,61 @@ import VerificationTick from '../VerificationTick'
 const MENU_ITEM =
   'rd-msg-focus group flex w-full items-center gap-2.5 rounded-lg px-3 py-2.5 text-left text-xs font-semibold text-[color:var(--c-ink)] transition-all duration-200 hover:translate-x-0.5 hover:bg-[color:var(--c-hover)]'
 
-/* ------------------------------------------------------------------ *
- * Inline keyframes — keeps everything self-contained in this file.
- * ------------------------------------------------------------------ */
 const HEADER_CSS = `
-@keyframes chFloat { 0%,100% { transform: translateY(0) } 50% { transform: translateY(-6px) } }
-@keyframes chPulse { 0% { box-shadow: 0 0 0 0 rgba(34,197,94,.6) } 70% { box-shadow: 0 0 0 8px rgba(34,197,94,0) } 100% { box-shadow: 0 0 0 0 rgba(34,197,94,0) } }
-@keyframes chBeat { 0%,100% { transform: scale(1) } 20% { transform: scale(1.15) } 40% { transform: scale(.96) } 60% { transform: scale(1.08) } }
-@keyframes chShimmer { 0% { background-position: -200% 0 } 100% { background-position: 200% 0 } }
-@keyframes chMenuIn { from { opacity: 0; transform: translateY(-8px) scale(.96) } to { opacity: 1; transform: translateY(0) scale(1) } }
-@keyframes chRipple { 0% { transform: scale(.4); opacity: .6 } 100% { transform: scale(2.4); opacity: 0 } }
-@keyframes chWave { 0%,100% { transform: scaleY(.5) } 50% { transform: scaleY(1) } }
-@keyframes chDot { 0%,100% { opacity: .35 } 50% { opacity: 1 } }
+@keyframes chIn { from { opacity: 0 } to { opacity: 1 } }
+@keyframes chMenuIn { from { opacity: 0; transform: translateY(-6px) } to { opacity: 1; transform: none } }
+@keyframes chDot { 0%, 100% { opacity: .45; transform: translateY(0) } 50% { opacity: 1; transform: translateY(-3px) } }
 
 .rd-ch {
   position: relative;
-  background: linear-gradient(180deg, rgba(255,255,255,.94), rgba(255,255,255,.86));
-  backdrop-filter: blur(14px) saturate(1.4);
-  -webkit-backdrop-filter: blur(14px) saturate(1.4);
-  border-bottom: 1px solid rgba(216, 15, 69, .12);
-  box-shadow: 0 10px 30px -18px rgba(216,15,69,.35), 0 1px 0 rgba(255,255,255,.9) inset;
-  transition: box-shadow .3s ease;
-}
-.rd-ch:hover { box-shadow: 0 14px 36px -18px rgba(216,15,69,.45), 0 1px 0 rgba(255,255,255,.9) inset }
-
-/* ambient floating orbs behind the header content */
-.rd-ch::before, .rd-ch::after {
-  content: ""; position: absolute; border-radius: 999px; filter: blur(28px);
-  pointer-events: none; z-index: 0; opacity: .55;
-}
-.rd-ch::before {
-  width: 180px; height: 180px; top: -90px; left: 8%;
-  background: radial-gradient(circle, rgba(255,51,102,.35), transparent 70%);
-  animation: chFloat 8s ease-in-out infinite;
-}
-.rd-ch::after {
-  width: 160px; height: 160px; top: -70px; right: 10%;
-  background: radial-gradient(circle, rgba(122,168,255,.30), transparent 70%);
-  animation: chFloat 9s ease-in-out infinite reverse;
+  background: var(--c-card);
+  border-bottom: 1px solid var(--c-border);
+  animation: chIn .25s ease-out both;
 }
 
 .rd-ch-inner { position: relative; z-index: 1 }
 
-/* avatar wrapper gets a subtle halo */
-.rd-ch-avatar { position: relative; transition: transform .35s cubic-bezier(.2,.8,.2,1) }
-.rd-ch-avatar:hover { transform: scale(1.06) }
-.rd-ch-avatar::after {
-  content: ""; position: absolute; inset: -4px; border-radius: 999px; z-index: -1;
-  background: conic-gradient(from 90deg, #ff3366, #ff9ab8, #ff3366);
-  opacity: 0; transition: opacity .3s ease; filter: blur(6px);
-}
-.rd-ch-avatar:hover::after { opacity: .7 }
+.rd-ch-avatar { transition: transform .2s ease }
+.rd-ch-avatar:hover { transform: scale(1.04) }
 
-/* the identity button lifts gently */
-.rd-ch-id { transition: transform .25s cubic-bezier(.2,.8,.2,1) }
-.rd-ch-id:hover { transform: translateX(2px) }
+.rd-ch-id { transition: opacity .2s ease }
+.rd-ch-id:hover { opacity: .88 }
 
-/* presence dot */
-.rd-ch-dot { width: 9px; height: 9px; border-radius: 999px; display: inline-block }
-.rd-ch-dot[data-live="1"] { background: #22c55e; animation: chPulse 2s infinite }
-.rd-ch-dot[data-live="0"] { background: #b9b9c1 }
+.rd-ch-dot { width: 8px; height: 8px; border-radius: 999px; display: inline-block }
+.rd-ch-dot[data-live="1"] { background: var(--c-online, #16a34a) }
+.rd-ch-dot[data-live="0"] { background: #cbd5e1 }
 
-/* "typing" wave */
-.rd-ch-wave { display: inline-flex; align-items: flex-end; gap: 2px; height: 12px }
-.rd-ch-wave i { width: 3px; height: 100%; background: var(--c-crimson); border-radius: 2px; animation: chWave .9s ease-in-out infinite }
-.rd-ch-wave i:nth-child(2) { animation-delay: .15s }
-.rd-ch-wave i:nth-child(3) { animation-delay: .3s }
+.rd-ch-wave { display: inline-flex; align-items: flex-end; gap: 2px; height: 11px }
+.rd-ch-wave i { width: 3px; height: 100%; background: var(--c-crimson, #d80f45); border-radius: 2px; animation: chDot .9s ease-in-out 3 }
+.rd-ch-wave i:nth-child(2) { animation-delay: .12s }
+.rd-ch-wave i:nth-child(3) { animation-delay: .24s }
 
-/* 3D buttons */
 .rd-ch-btn {
   position: relative; display: grid; place-items: center;
-  border-radius: 14px; border: 1px solid transparent;
-  background: linear-gradient(180deg, rgba(255,255,255,.9), rgba(255,240,245,.85));
-  color: var(--c-ink, #1f1f24);
-  box-shadow: 0 2px 0 rgba(255,255,255,.9) inset, 0 6px 14px -8px rgba(0,0,0,.18), 0 1px 0 rgba(255,255,255,.7);
-  transition: transform .2s cubic-bezier(.2,.8,.2,1), box-shadow .25s, background .2s, color .2s;
+  border-radius: 12px; border: 1px solid var(--c-border);
+  background: var(--c-card); color: var(--c-muted, #4b5563);
+  transition: background .18s ease, color .18s ease, border-color .18s ease, transform .18s ease;
 }
-.rd-ch-btn:hover { transform: translateY(-2px) scale(1.05); color: var(--c-crimson, #d80f45); box-shadow: 0 2px 0 rgba(255,255,255,.9) inset, 0 12px 20px -10px rgba(216,15,69,.45) }
-.rd-ch-btn:active { transform: translateY(0) scale(.94) }
+.rd-ch-btn:hover { background: var(--c-hover); color: var(--c-crimson, #d80f45); border-color: var(--c-crimson, #d80f45) }
+.rd-ch-btn:active { transform: scale(.96) }
 .rd-ch-btn:focus-visible { outline: 2px solid var(--c-crimson, #d80f45); outline-offset: 2px }
+.rd-ch-btn[data-active="1"] { background: var(--c-blush); border-color: var(--c-crimson, #d80f45); color: var(--c-crimson, #d80f45) }
 
-/* pulsing ring on active call button */
-.rd-ch-btn[data-active="1"] { background: linear-gradient(180deg,#ff3366,#d80f45); color: #fff }
-.rd-ch-btn[data-active="1"]::before {
-  content: ""; position: absolute; inset: 0; border-radius: inherit;
-  border: 2px solid rgba(216,15,69,.6); animation: chRipple 1.8s ease-out infinite;
-}
-
-/* premium kebab menu */
 .rd-ch-menu {
-  animation: chMenuIn .22s cubic-bezier(.2,.8,.2,1);
-  background: linear-gradient(180deg, rgba(255,255,255,.98), rgba(255,244,248,.96));
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  border: 1px solid rgba(216,15,69,.14);
-  box-shadow: 0 20px 40px -16px rgba(216,15,69,.35), 0 1px 0 rgba(255,255,255,.9) inset;
+  animation: chMenuIn .18s ease-out both;
+  background: var(--c-card);
+  border: 1px solid var(--c-border);
+  box-shadow: 0 18px 40px -18px rgba(140, 20, 55, .35);
 }
 .rd-ch-menu::before {
   content: ""; position: absolute; top: -6px; right: 14px; width: 12px; height: 12px;
-  background: inherit; border-top: 1px solid rgba(216,15,69,.14);
-  border-left: 1px solid rgba(216,15,69,.14); transform: rotate(45deg);
+  background: var(--c-card); border-top: 1px solid var(--c-border);
+  border-left: 1px solid var(--c-border); transform: rotate(45deg);
 }
 
-/* destructive item tint on hover */
-.rd-ch-danger { color: #b3261e }
-.rd-ch-danger:hover { background: rgba(179,38,30,.08) !important }
-
-/* title shimmer (subtle) */
-.rd-ch-name { background-image: linear-gradient(90deg,#1f1f24 0%,#1f1f24 45%,#d80f45 50%,#1f1f24 55%,#1f1f24 100%); background-size: 200% auto; -webkit-background-clip: text; background-clip: text; color: transparent; transition: background-position .6s ease }
-.rd-ch-id:hover .rd-ch-name { background-position: -100% 0 }
+.rd-ch-name { font-family: 'Playfair Display', Georgia, 'Times New Roman', serif; font-weight: 600 }
+.rd-ch-danger { color: var(--c-danger-ink, #b3123a) }
+.rd-ch-danger:hover { background: var(--c-danger-bg) !important }
 
 @media (prefers-reduced-motion: reduce) {
   .rd-ch *, .rd-ch::before, .rd-ch::after { animation: none !important; transition: none !important }
@@ -164,7 +110,7 @@ export default function ChatHeader({
     <>
       <style>{HEADER_CSS}</style>
 
-      <div className="rd-ch flex shrink-0 items-center gap-3 px-3 py-2.5 sm:px-4">
+      <div className="rd-ch flex shrink-0 items-center gap-2.5 px-3 py-2.5 sm:px-4">
         <div className="rd-ch-inner flex w-full items-center gap-3">
           {/* Back (mobile) */}
           <button
@@ -188,7 +134,7 @@ export default function ChatHeader({
             </span>
             <span className="min-w-0">
               <span className="flex min-w-0 items-center gap-1.5">
-                <span className="rd-ch-name truncate text-base font-extrabold tracking-tight">
+                <span className="rd-ch-name truncate text-[17px] leading-tight">
                   {otherUser?.displayName || 'Member'}
                 </span>
                 <VerificationTick user={otherUser} size="md" />
@@ -269,7 +215,7 @@ export default function ChatHeader({
                     className={MENU_ITEM}
                     onClick={() => { setMenuOpen(false); onSearch?.() }}
                   >
-                    <span className="grid h-6 w-6 place-items-center rounded-md bg-pink-50 text-[color:var(--c-crimson)]">
+                    <span className="grid h-6 w-6 place-items-center rounded-md rd-msg-blush text-[color:var(--c-crimson)]">
                       <Search className="h-3.5 w-3.5" />
                     </span>
                     Search messages
@@ -280,7 +226,7 @@ export default function ChatHeader({
                     className={MENU_ITEM}
                     onClick={() => { setMenuOpen(false); onToggleMute?.() }}
                   >
-                    <span className="grid h-6 w-6 place-items-center rounded-md bg-pink-50 text-[color:var(--c-crimson)]">
+                    <span className="grid h-6 w-6 place-items-center rounded-md rd-msg-blush text-[color:var(--c-crimson)]">
                       {muted ? <Bell className="h-3.5 w-3.5" /> : <BellOff className="h-3.5 w-3.5" />}
                     </span>
                     {muted ? 'Unmute notifications' : 'Mute notifications'}
@@ -291,7 +237,7 @@ export default function ChatHeader({
                     className={MENU_ITEM}
                     onClick={() => { setMenuOpen(false); onOpenProfile?.() }}
                   >
-                    <span className="grid h-6 w-6 place-items-center rounded-md bg-pink-50 text-[color:var(--c-crimson)]">
+                    <span className="grid h-6 w-6 place-items-center rounded-md rd-msg-blush text-[color:var(--c-crimson)]">
                       <UserRound className="h-3.5 w-3.5" />
                     </span>
                     View profile
@@ -302,7 +248,7 @@ export default function ChatHeader({
                     className={MENU_ITEM}
                     onClick={() => { setMenuOpen(false); onToggleDetails?.() }}
                   >
-                    <span className="grid h-6 w-6 place-items-center rounded-md bg-pink-50 text-[color:var(--c-crimson)]">
+                    <span className="grid h-6 w-6 place-items-center rounded-md rd-msg-blush text-[color:var(--c-crimson)]">
                       <Info className="h-3.5 w-3.5" />
                     </span>
                     Conversation details
@@ -314,7 +260,7 @@ export default function ChatHeader({
                     className={`${MENU_ITEM} rd-ch-danger`}
                     onClick={() => { setMenuOpen(false); onEndConnection?.() }}
                   >
-                    <span className="grid h-6 w-6 place-items-center rounded-md bg-red-50 text-[color:var(--c-danger-ink,#b3261e)]">
+                    <span className="grid h-6 w-6 place-items-center rounded-md rd-msg-blush text-[color:var(--c-danger-ink)]">
                       <HeartOff className="h-3.5 w-3.5" />
                     </span>
                     End connection

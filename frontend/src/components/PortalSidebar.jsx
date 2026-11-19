@@ -5,51 +5,57 @@ import {
   PanelLeftOpen,
   Settings,
   LogOut,
-  UserRound,
   Heart,
   ChevronDown,
   Lock,
-  BadgeCheck,
-  TreePine,
-  Camera,
 } from 'lucide-react'
 import useFocusTrap from './shell/useFocusTrap'
 import useClickOutside from '../hooks/useClickOutside'
-import LogoTipo from './LogoTipo'
 import RoadNetLogoSvg from './RoadNetLogoSvg'
 import { formatBadge } from '../utils/badge'
-import { isRouteActive } from '../utils/routing'
 import { USER_MENU_ITEMS } from './shell/navConfig'
 import api from '../api/client'
 import PhotoUploadModal from './PhotoUploadModal'
 import AvatarUpload from './ui/AvatarUpload'
-import { resolveMediaUrl } from '../config/images'
-import { imageFor, memberAvatars } from '../utils/imageLibrary'
+import { initialsFor, resolveMediaUrl } from '../config/images'
+
+const AVATAR_FIELDS = ['profileImage', 'photoUrl', 'avatar', 'imageUrl']
+
+function useAvatarSource(user) {
+  const sources = AVATAR_FIELDS
+    .map((field) => user?.[field])
+    .filter(Boolean)
+    .map((value) => resolveMediaUrl(value))
+    .filter(Boolean)
+  const key = sources.join('|')
+  const [attempt, setAttempt] = useState(0)
+  useEffect(() => setAttempt(0), [key])
+  return [sources[attempt] || '', () => setAttempt((n) => n + 1)]
+}
 
 function SidebarAvatar({ user, size = 'h-9 w-9' }) {
-  const [broken, setBroken] = useState(false)
+  const [src, onError] = useAvatarSource(user)
   const displayName = user?.displayName || user?.username || 'Member'
-  const profileImage = user?.profileImage ? resolveMediaUrl(user.profileImage) : ''
-  const fallbackAvatar = memberAvatars[displayName.length % memberAvatars.length]
-  const fallbackSrc = imageFor(fallbackAvatar, { w: 150, h: 150 }).src
 
-  if (profileImage && !broken) {
+  if (src) {
     return (
       <img
-        src={profileImage}
+        src={src}
         alt={displayName}
-        onError={() => setBroken(true)}
+        onError={onError}
         className={`${size} shrink-0 rounded-full object-cover border-2 border-rose-500/20 shadow-sm`}
       />
     )
   }
 
   return (
-    <img
-      src={fallbackSrc}
-      alt={displayName}
-      className={`${size} shrink-0 rounded-full object-cover border-2 border-rose-500/20 shadow-sm`}
-    />
+    <span
+      aria-label={displayName}
+      className={`${size} inline-flex shrink-0 items-center justify-center rounded-full border-2 border-[color:var(--px-red-line)] text-[10px] font-semibold shadow-sm`}
+      style={{ background: 'var(--px-red-soft)', color: 'var(--px-red)' }}
+    >
+      {initialsFor(displayName)}
+    </span>
   )
 }
 
@@ -334,48 +340,7 @@ export function PortalSidebarLegacy({
 }
 
 function MemberAvatar({ user, size = 'h-9 w-9' }) {
-  const [broken, setBroken] = useState(false)
-  const displayName = user?.displayName || user?.username || 'Member'
-  const profileImage = user?.profileImage ? resolveMediaUrl(user.profileImage) : ''
-  const fallbackAvatar = memberAvatars[displayName.length % memberAvatars.length]
-  const fallbackSrc = imageFor(fallbackAvatar, { w: 150, h: 150 }).src
-
-  if (profileImage && !broken) {
-    return (
-      <img
-        src={profileImage}
-        alt={displayName}
-        onError={() => setBroken(true)}
-        className={`${size} shrink-0 rounded-full object-cover border-2 border-rose-500/20 shadow-sm`}
-      />
-    )
-  }
-
-  return (
-    <img
-      src={fallbackSrc}
-      alt={displayName}
-      className={`${size} shrink-0 rounded-full object-cover border-2 border-rose-500/20 shadow-sm`}
-    />
-  )
-}
-
-const WEALTH_TIERS = [
-  { min: 120_001, level: 3 },
-  { min: 90_001, level: 2 },
-  { min: 70_000, level: 1 },
-]
-
-function wealthTierFor(balance) {
-  if (!Number.isFinite(Number(balance))) return null
-  return WEALTH_TIERS.find((tier) => Number(balance) >= tier.min) || null
-}
-
-function greetingFor(date = new Date()) {
-  const hour = date.getHours()
-  if (hour < 12) return 'Good morning'
-  if (hour < 18) return 'Good afternoon'
-  return 'Good evening'
+  return <SidebarAvatar user={user} size={size} />
 }
 
 /**
@@ -418,7 +383,6 @@ function MemberSidebar({
       ?? null,
   )
   const [menuOpen, setMenuOpen] = useState(false)
-  const [walletBalance, setWalletBalance] = useState(null)
   const [touchStartX, setTouchStartX] = useState(null)
   const [photoModalOpen, setPhotoModalOpen] = useState(false)
   const [mounted, setMounted] = useState(false)
@@ -459,25 +423,6 @@ function MemberSidebar({
     if (hit) setOpenId(hit.id)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [pathname])
-
-  useEffect(() => {
-    if (!user?.id) return undefined
-    let active = true
-    const load = () => {
-      api.get('/me/access')
-        .then((res) => { if (active) setWalletBalance(res.data?.walletBalance ?? null) })
-        .catch(() => {})
-    }
-    const onWallet = () => load()
-    load()
-    window.addEventListener('roadnet:notification', onWallet)
-    window.addEventListener('roadnet:badges', onWallet)
-    return () => {
-      active = false
-      window.removeEventListener('roadnet:notification', onWallet)
-      window.removeEventListener('roadnet:badges', onWallet)
-    }
-  }, [user?.id])
 
   const handleSavePhoto = useCallback(async (photoFile) => {
     if (!user?.id) return
@@ -564,10 +509,12 @@ function MemberSidebar({
         ) : (
           <NavLink
             to={child.to}
+            end
             onClick={onClose}
             data-testid="sidebar-sublink"
+            aria-current={active ? 'page' : undefined}
             className={className}
-            style={({ isActive }) => (isActive ? { background: GRADIENT } : undefined)}
+            style={active ? { background: GRADIENT } : undefined}
           >
             {content}
           </NavLink>
@@ -731,7 +678,7 @@ function MemberSidebar({
                   </span>
                   <span className="min-w-0 leading-tight">
                     <span className="block truncate text-[17px] font-extrabold tracking-tight text-[#1F1116]">
-                      ROAD<span className="text-[#E11D48]">.</span>NET
+                      ROAD<span className="text-[#E11D48]">.</span>rw
                     </span>
                     <span className="block truncate text-[9.5px] font-semibold uppercase tracking-[0.16em] text-[#A88C95]">
                       Connect · Share · Grow
@@ -774,33 +721,6 @@ function MemberSidebar({
           >
             {groups.map(renderGroup)}
           </nav>
-
-          {!mini && (
-            <div
-              className="relative mx-2 mb-2 shrink-0 overflow-hidden rounded-3xl p-4 text-white shadow-lg shadow-rose-500/25 animate-[scaleIn_0.5s_ease-out_both]"
-              style={{ background: GRADIENT, animationDelay: '350ms' }}
-            >
-              <Heart
-                className="pointer-events-none absolute -right-2 -top-2 h-16 w-16 fill-white/15 text-white/15 animate-[floatHeart_4s_ease-in-out_infinite]"
-                aria-hidden="true"
-              />
-              <Heart
-                className="pointer-events-none absolute right-7 top-5 h-5 w-5 fill-white/25 text-white/25 animate-[floatHeart_3.2s_ease-in-out_infinite]"
-                aria-hidden="true"
-              />
-              <p className="relative text-[14.5px] font-extrabold leading-snug">
-                Find your<br />perfect match!
-              </p>
-              <button
-                type="button"
-                onClick={() => navigate('/plans')}
-                className="relative mt-3 inline-flex items-center gap-1.5 rounded-full bg-white px-3.5 py-1.5 text-[12px] font-bold text-[#E11D48] shadow-sm transition hover:scale-[1.03] hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70"
-              >
-                Upgrade Now
-                <span aria-hidden="true">→</span>
-              </button>
-            </div>
-          )}
 
           <div ref={menuRef} className="relative shrink-0 border-t border-[#F3D9E0] p-2">
             <button
