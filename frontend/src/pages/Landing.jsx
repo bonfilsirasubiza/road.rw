@@ -380,7 +380,7 @@ export default function Landing() {
             </div>
             <div className="rp-feature-grid" data-animate-stagger data-stagger-step="90">
               {FEATURES.map(({ Icon, title, text, image, imageAlt }) => (
-                <Link className="rp-feature-card" to="/features" key={title} data-tilt>
+                <Link className={`rp-feature-card${image ? ' rp-feature-card--visual' : ''}`} to="/features" key={title} data-tilt>
                   <span className="rp-feature-icon"><Icon size={22} aria-hidden="true" /></span>
                   {image && (
                     <div className="rp-feature-image">

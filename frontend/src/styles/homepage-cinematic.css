@@ -641,6 +641,353 @@
   gap: 6px;
 }
 
+.rp-hero {
+  min-height: clamp(780px, 88vh, 900px);
+  padding: 112px 0 72px;
+}
+
+.rp-hero-grid {
+  gap: clamp(52px, 6vw, 104px);
+}
+
+.rp-hero-title {
+  max-width: 900px;
+  font-size: clamp(48px, 5.4vw, 76px);
+  line-height: 1.05;
+}
+
+.rp-hero-copy {
+  max-width: 660px;
+  margin-top: 22px;
+  font-size: clamp(16px, 1.25vw, 18px);
+  line-height: 1.85;
+}
+
+.rp-hero-actions {
+  margin-top: 32px;
+}
+
+.rp-hero-proof {
+  margin-top: 30px;
+}
+
+.rp-proof-chip {
+  padding: 9px 14px;
+}
+
+.rp-hero-visual {
+  min-height: 640px;
+}
+
+.rp-photo-card {
+  width: min(100%, 440px);
+  height: clamp(380px, 34vw, 470px);
+  border-radius: 32px;
+}
+
+.rp-photo-card,
+.rp-feature-card,
+.rp-step-card,
+.rp-gallery-card,
+.rp-about-photo,
+.rp-community-photo,
+.rp-final-card {
+  transition:
+    transform 0.5s var(--rp-ease),
+    translate 0.5s var(--rp-ease),
+    scale 0.5s var(--rp-ease),
+    opacity 0.7s var(--rp-ease),
+    filter 0.7s var(--rp-ease),
+    box-shadow 0.5s var(--rp-ease),
+    border-color 0.5s var(--rp-ease);
+}
+
+.rp-hero-light--warm {
+  animation: rp-romantic-breathe 9s ease-in-out infinite;
+}
+
+.rp-hero-light--cool {
+  animation: rp-romantic-breathe 11s ease-in-out infinite reverse;
+}
+
+.rp-orb {
+  animation: rp-orb-breathe 16s ease-in-out infinite alternate;
+}
+
+.rp-float-mark,
+.rp-community-mark {
+  animation: rp-heart-drift 7s ease-in-out infinite alternate;
+}
+
+.rp-float-mark--two {
+  animation-delay: -2.4s;
+}
+
+.rp-float-mark--three {
+  animation-delay: -4.8s;
+}
+
+@keyframes rp-romantic-breathe {
+  0%,
+  100% {
+    opacity: 0.72;
+    scale: 1;
+  }
+
+  50% {
+    opacity: 1;
+    scale: 1.08;
+  }
+}
+
+@keyframes rp-orb-breathe {
+  to {
+    opacity: 0.72;
+    scale: 1.08;
+  }
+}
+
+@keyframes rp-heart-drift {
+  from {
+    translate: 0 0;
+  }
+
+  to {
+    translate: 0 -14px;
+  }
+}
+
+.rp-section,
+.rp-section--soft,
+.rp-community,
+.rp-final-cta {
+  padding: clamp(56px, 6vw, 88px) 0;
+}
+
+.rp-about,
+.rp-gallery-section {
+  padding: clamp(64px, 7vw, 96px) 0;
+}
+
+.rp-section-head {
+  margin-bottom: clamp(36px, 4vw, 56px);
+}
+
+.rp-section-title {
+  font-size: clamp(34px, 4.2vw, 58px);
+  line-height: 1.1;
+}
+
+.rp-section-lead {
+  max-width: 760px;
+  margin-top: 22px;
+  font-size: clamp(15px, 1.2vw, 17px);
+  line-height: 1.85;
+}
+
+.rp-kicker {
+  margin-bottom: 18px;
+}
+
+.rp-about-grid,
+.rp-community-grid {
+  gap: clamp(48px, 6vw, 100px);
+}
+
+.rp-about-visual,
+.rp-community-photos {
+  min-height: 640px;
+}
+
+.rp-about-photo--main {
+  width: 84%;
+  height: 76%;
+  transform: rotate(-2deg);
+}
+
+.rp-about-photo--small {
+  width: 58%;
+  height: 54%;
+  transform: rotate(3deg);
+}
+
+.rp-about-badge {
+  padding: 14px 18px;
+}
+
+.rp-about-copy .rp-btn,
+.rp-community .rp-btn {
+  margin-top: 28px;
+}
+
+.rp-steps {
+  gap: 18px;
+  margin-top: 28px;
+}
+
+.rp-step-card {
+  min-height: 300px;
+  padding: 28px 24px;
+}
+
+.rp-step-icon {
+  width: 60px;
+  height: 60px;
+  margin-top: 54px;
+  transition: scale 0.5s var(--rp-ease), rotate 0.5s var(--rp-ease);
+}
+
+.rp-step-line {
+  top: 160px;
+}
+
+.rp-gallery {
+  grid-auto-rows: 240px;
+  gap: 18px;
+}
+
+.rp-gallery-card {
+  border-radius: 30px;
+}
+
+.rp-gallery-card .rp-gallery-caption strong {
+  font-size: 24px;
+}
+
+.rp-feature-grid {
+  gap: 22px;
+}
+
+.rp-feature-card {
+  min-height: 340px;
+  padding: 28px;
+}
+
+.rp-feature-card--visual {
+  padding-top: 156px;
+}
+
+.rp-feature-image {
+  top: 24px;
+  right: 24px;
+  width: 116px;
+  height: 116px;
+  border-radius: 26px;
+  transform: rotate(6deg);
+}
+
+.rp-feature-icon,
+.rp-feature-card h3,
+.rp-feature-card p {
+  z-index: 2;
+}
+
+.rp-feature-image {
+  z-index: 3;
+}
+
+.rp-feature-card:hover .rp-feature-image {
+  rotate: -3deg;
+  scale: 1.05;
+}
+
+.rp-feature-card:hover .rp-feature-icon,
+.rp-step-card:hover .rp-step-icon {
+  scale: 1.06;
+  rotate: -7deg;
+}
+
+.rp-community-photo--one {
+  transform: rotate(-4deg);
+}
+
+.rp-community-photo--two {
+  transform: rotate(5deg);
+}
+
+.rp-final-card {
+  min-height: 300px;
+  padding: clamp(36px, 5vw, 72px);
+  gap: 32px;
+}
+
+.rp-final-card p {
+  max-width: 640px;
+  font-size: 17px;
+}
+
+.rp-photo-card[data-role="active"]:hover,
+.rp-feature-card:hover,
+.rp-step-card:hover,
+.rp-gallery-card:hover,
+.rp-about-photo:hover,
+.rp-community-photo:hover,
+.rp-final-card:hover {
+  translate: 0 -8px;
+}
+
+.rp-gallery-card:hover img,
+.rp-about-photo:hover img,
+.rp-community-photo:hover img,
+.rp-photo-card[data-role="active"]:hover img {
+  transform: scale(1.1);
+}
+
+.rp-gallery-card .rp-gallery-caption strong,
+.rp-gallery-card .rp-gallery-caption > span {
+  position: relative;
+  transition: translate 0.5s var(--rp-ease);
+}
+
+.rp-gallery-card:hover .rp-gallery-caption strong,
+.rp-gallery-card:hover .rp-gallery-caption > span {
+  translate: 0 -3px;
+}
+
+.rp-step-card::after,
+.rp-gallery-card::before,
+.rp-community-photo::before,
+.rp-final-card::before {
+  content: "";
+  position: absolute;
+  inset: -40% -60%;
+  z-index: 1;
+  background: linear-gradient(115deg, transparent 38%, rgba(255, 255, 255, 0.4) 50%, transparent 62%);
+  transform: translateX(-135%) skewX(-14deg);
+  pointer-events: none;
+}
+
+.rp-feature-card::after {
+  transform: translateX(-135%) skewX(-14deg);
+}
+
+.rp-feature-card:hover::after,
+.rp-step-card:hover::after,
+.rp-gallery-card:hover::before,
+.rp-community-photo:hover::before,
+.rp-final-card:hover::before {
+  transform: translateX(135%) skewX(-14deg);
+}
+
+.rp-feature-grid.is-in > .rp-feature-card::after,
+.rp-steps.is-in > .rp-step-card::after,
+.rp-gallery.is-in > .rp-gallery-card::before,
+.rp-community-photos.is-in > .rp-community-photo::before,
+.rp-final-card.is-in::before {
+  animation: rp-premium-shine 1.15s var(--rp-ease);
+  animation-delay: calc(var(--rnet-stagger-i, 0) * 90ms + 180ms);
+}
+
+@keyframes rp-premium-shine {
+  from {
+    transform: translateX(-135%) skewX(-14deg);
+  }
+
+  to {
+    transform: translateX(135%) skewX(-14deg);
+  }
+}
+
 @media (max-width: 1180px) {
   .rp-feature-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -659,10 +1006,10 @@
 
 @media (max-width: 760px) {
   .rp-photo-card {
-    width: min(100%, 300px);
-    height: 320px;
+    width: min(100%, 340px);
+    height: 420px;
     border-width: 5px;
-    border-radius: 24px;
+    border-radius: 28px;
   }
 
   .rp-photo-card[data-role="prev"] {
@@ -674,18 +1021,21 @@
   }
 
   .rp-hero {
-    padding: 76px 0 22px;
+    min-height: 720px;
+    padding: 108px 0 64px;
   }
 
   .rp-hero-visual {
-    min-height: 340px;
+    min-height: 520px;
   }
 
   .rp-section,
   .rp-section--soft,
+  .rp-about,
+  .rp-gallery-section,
   .rp-community,
   .rp-final-cta {
-    padding: 30px 0;
+    padding: 56px 0;
   }
 
   .rp-feature-grid {
@@ -694,8 +1044,17 @@
   }
 
   .rp-feature-card {
-    min-height: 0;
-    padding: 24px;
+    min-height: 320px;
+    padding: 26px;
+  }
+
+  .rp-feature-card--visual {
+    padding-top: 140px;
+  }
+
+  .rp-feature-image {
+    width: 104px;
+    height: 104px;
   }
 
   .rp-about-grid,
@@ -705,23 +1064,28 @@
 
   .rp-about-visual,
   .rp-community-photos {
-    min-height: 300px;
+    min-height: 520px;
   }
 
   .rp-steps {
     grid-template-columns: 1fr;
-    gap: 12px;
+    gap: 14px;
+  }
+
+  .rp-step-card {
+    min-height: 250px;
   }
 
   .rp-gallery {
-    grid-auto-rows: 150px;
+    grid-auto-rows: 220px;
+    gap: 16px;
   }
 }
 
 @media (max-width: 520px) {
   .rp-photo-card {
-    width: min(100%, 280px);
-    height: 300px;
+    width: min(100%, 320px);
+    height: 400px;
   }
 
   .rp-hero-word {
@@ -734,11 +1098,11 @@
 
   .rp-about-visual,
   .rp-community-photos {
-    min-height: 280px;
+    min-height: 500px;
   }
 
   .rp-gallery {
-    grid-auto-rows: 130px;
+    grid-auto-rows: 220px;
   }
 }
 
@@ -748,11 +1112,18 @@
   .rp-copy-swap,
   .rp-photo-card,
   .rp-photo-caption,
-  .rp-final-card {
-    animation: none !important;
-  }
-
-  .rp-feature-card {
+  .rp-feature-card,
+  .rp-final-card,
+  .rp-hero-light--warm,
+  .rp-hero-light--cool,
+  .rp-orb,
+  .rp-float-mark,
+  .rp-community-mark,
+  .rp-feature-card::after,
+  .rp-step-card::after,
+  .rp-gallery-card::before,
+  .rp-community-photo::before,
+  .rp-final-card::before {
     animation: none !important;
   }
 
@@ -761,9 +1132,22 @@
   .rp-feature-card h3,
   .rp-feature-card p,
   .rp-feature-image,
+  .rp-about-photo,
+  .rp-community-photo,
   .rp-final-card,
   .rp-final-card > div,
   .rp-final-card .rp-btn {
     transform: none !important;
+  }
+
+  .rp-photo-card[data-role="active"]:hover,
+  .rp-feature-card:hover,
+  .rp-step-card:hover,
+  .rp-gallery-card:hover,
+  .rp-about-photo:hover,
+  .rp-community-photo:hover,
+  .rp-final-card:hover {
+    translate: 0 0;
+    scale: 1;
   }
 }
