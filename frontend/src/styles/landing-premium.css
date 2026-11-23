@@ -252,10 +252,13 @@
 }
 
 .rp-nav-link:hover,
+.rp-nav-link:focus-visible,
 .rp-nav-link.is-active {
   color: var(--rp-red-deep);
 }
 
+.rp-nav-link:hover::after,
+.rp-nav-link:focus-visible::after,
 .rp-nav-link.is-active::after {
   transform: scaleX(1);
 }
@@ -303,17 +306,23 @@
   z-index: 8999;
   display: grid;
   gap: 6px;
-  padding: 18px clamp(20px, 4vw, 56px) 28px;
+  max-height: calc(100vh - 84px);
+  max-height: calc(100dvh - 84px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 18px clamp(20px, 4vw, 56px) max(28px, env(safe-area-inset-bottom));
   border-bottom: 1px solid var(--rp-line);
   background: rgba(255, 255, 255, 0.97);
   backdrop-filter: blur(18px);
   -webkit-backdrop-filter: blur(18px);
   box-shadow: 0 30px 70px -40px rgba(17, 17, 17, 0.4);
   animation: rp-mobile-in 0.32s var(--rp-ease) both;
+  scrollbar-width: thin;
 }
 
 .rp-mobile-link {
   position: relative;
+  min-height: 46px;
   padding: 12px 4px;
   border-bottom: 1px solid var(--rp-line);
   font-size: 15px;
@@ -334,10 +343,14 @@
   transition: transform 0.35s var(--rp-ease);
 }
 
+.rp-mobile-link:hover,
+.rp-mobile-link:focus-visible,
 .rp-mobile-link.is-active {
   color: var(--rp-red);
 }
 
+.rp-mobile-link:hover::after,
+.rp-mobile-link:focus-visible::after,
 .rp-mobile-link.is-active::after {
   transform: scaleX(1);
 }
@@ -1620,6 +1633,8 @@
 
   .rp-mobile-panel {
     top: 74px;
+    max-height: calc(100vh - 74px);
+    max-height: calc(100dvh - 74px);
   }
 
   .rp-brand-word {
@@ -1629,6 +1644,11 @@
   .rp-brand-mark {
     width: 36px;
     height: 36px;
+  }
+
+  .rp-menu-btn {
+    width: 46px;
+    height: 46px;
   }
 
   .rp-hero {
