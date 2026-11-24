@@ -532,7 +532,7 @@ export default function MemberDashboard() {
           eyebrow="Your space"
           title={<>{greeting()}, <em>{displayName}</em></>}
           description="Your connections, introductions and profile progress in one calm place. Every meaningful journey begins with showing up."
-          visual={<PremiumVisualCollage images={['/assets/images/1529156069898-49953e39b3ac.jpg', '/assets/images/1516589178581-6cd7833ae3b2.jpg', '/assets/images/1529634597503-139d3726fed5.jpg']} />}
+          visual={<PremiumVisualCollage variant="dashboard" images={['/assets/images/1516589178581-6cd7833ae3b2.jpg', '/assets/images/1529156069898-49953e39b3ac.jpg', '/assets/images/1522673607200-164d1b6ce486.jpg']} />}
           chips={[
             { label: 'Your community', icon: <Users size={13} />, accent: true },
             { label: 'Live updates', icon: <Bell size={13} /> },

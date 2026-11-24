@@ -199,10 +199,10 @@ export function PremiumStatGrid({ items = [], className = '' }) {
   )
 }
 
-export function PremiumVisualCollage({ images = [], className = '' }) {
+export function PremiumVisualCollage({ images = [], className = '', variant = '' }) {
   if (!images.length) return null
   return (
-    <div className={`px-collage ${className}`} aria-hidden="true">
+    <div className={`px-collage ${variant ? `px-collage--${variant}` : ''} ${className}`.trim()} aria-hidden="true">
       {images.slice(0, 3).map((src, index) => (
         <div className={`px-collage-card px-collage-card--${index + 1}`} key={src}>
           <img src={src} alt="" loading="lazy" />
