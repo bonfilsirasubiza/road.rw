@@ -45,3 +45,6 @@ frontend/e2e/_*.mjs
 # Harness plus its SSR build output — neither is part of the shipped app.
 frontend/.smoke/
 frontend/.smoke-dist/
+
+# Python virtualenv (restored workspaces do not keep it; never commit it)
+.venv/
